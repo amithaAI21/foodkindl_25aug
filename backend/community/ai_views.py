@@ -6,7 +6,10 @@ import subprocess
 import tempfile
 import traceback
 from pathlib import Path
-
+from .recipe_throttles import (
+    GuestRecipeThrottle,
+    MemberRecipeThrottle,
+)
 import requests
 from django.http import FileResponse
 from huggingface_hub import InferenceClient
@@ -838,12 +841,15 @@ def generate_recipe(
 # API VIEW
 # ============================================================
 
-class AIRecipeGenerateView(
-    APIView
-):
+class AIRecipeGenerateView(APIView):
 
     permission_classes = [
-        permissions.IsAuthenticated,
+        permissions.AllowAny,
+    ]
+
+    throttle_classes = [
+        GuestRecipeThrottle,
+        MemberRecipeThrottle,
     ]
 
 

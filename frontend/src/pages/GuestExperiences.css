@@ -1,0 +1,497 @@
+/* FoodKindl guest experiences — matching the existing dark landing hero.
+   Replace GuestExperiences.css only. Styles are scoped to this section. */
+.fkg-explore,
+.fkg-explore * {
+  box-sizing: border-box;
+}
+
+.fkg-explore {
+  --fkg-ink: #fff7ef;
+  --fkg-muted: #c1afa2;
+  --fkg-orange: #ff6029;
+  --fkg-border: rgba(231, 117, 57, .42);
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(38px, 4vw, 64px) clamp(16px, 3.6vw, 56px);
+  background: radial-gradient(ellipse at 75% 50%, rgba(88, 38, 14, .10), transparent 62%),
+              linear-gradient(120deg, #0d0907, #080706 62%);
+  color: var(--fkg-ink);
+  color-scheme: dark;
+  font-family: inherit;
+  text-align: left;
+}
+
+.fkg-explore .fkg-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(240px, .78fr) minmax(0, 1.72fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 66px);
+}
+
+.fkg-explore .fkg-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+}
+
+.fkg-explore .fkg-kicker {
+  margin: 0 0 10px;
+  color: #ff7943;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.fkg-explore .fkg-heading h2 {
+  margin: 0;
+  color: var(--fkg-ink);
+  font-family: inherit;
+  font-size: clamp(34px, 3.8vw, 56px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.04;
+  text-transform: none;
+}
+
+.fkg-explore .fkg-intro {
+  max-width: 400px;
+  margin: 0;
+  color: var(--fkg-muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.fkg-explore .fkg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  min-width: 0;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid var(--fkg-border);
+  border-radius: 22px;
+  background: linear-gradient(150deg, #1b100b, #0b0907 62%);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, .28);
+}
+
+.fkg-explore .fkg-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 14px;
+  padding: clamp(14px, 1.3vw, 22px);
+  border: 1px solid rgba(125, 170, 112, .40);
+  border-radius: 16px;
+  background: linear-gradient(150deg, rgba(26, 44, 28, .42), #110d09 70%);
+  box-shadow: none;
+}
+
+.fkg-explore .fkg-kitchen {
+  border-color: rgba(230, 111, 54, .44);
+  background: linear-gradient(145deg, rgba(84, 33, 15, .46), #110c09 70%);
+}
+
+.fkg-explore .fkg-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fkg-explore .fkg-card-heading h3 {
+  margin: 0;
+  color: var(--fkg-ink);
+  font-family: inherit;
+  font-size: clamp(23px, 1.8vw, 29px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.fkg-explore .fkg-guest {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: auto;
+  padding: 5px 10px;
+  border: 1px solid rgba(133, 190, 112, .35);
+  border-radius: 999px;
+  background: rgba(89, 140, 64, .13);
+  color: #a9d999;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.fkg-explore .fkg-kitchen .fkg-guest {
+  border-color: rgba(255, 126, 77, .35);
+  background: rgba(255, 102, 41, .12);
+  color: #ffb58b;
+}
+
+.fkg-explore .fkg-description {
+  margin: 0;
+  color: var(--fkg-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.fkg-explore .fkg-preview {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid rgba(211, 125, 71, .19);
+  border-radius: 13px;
+  background: #0b0907;
+}
+
+.fkg-explore .fkg-walk-preview {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Dark illustrative map, not a live route. */
+.fkg-explore .fkg-map {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 135px;
+  border: 1px solid rgba(113, 153, 90, .19);
+  border-radius: 9px;
+  background:
+    linear-gradient(113deg, transparent 30%, #323a2b 30%, #323a2b 36%, transparent 36%),
+    linear-gradient(20deg, transparent 52%, #30372a 52%, #30372a 59%, transparent 59%),
+    linear-gradient(165deg, #1b2b20, #17231a 65%, #132017);
+}
+
+.fkg-explore .fkg-route {
+  position: absolute;
+  inset: 0;
+}
+.fkg-explore .fkg-route-leg {
+  position: absolute;
+  display: block;
+  height: 3px;
+  border-radius: 4px;
+  background: #ff873b;
+  box-shadow: 0 0 7px rgba(255, 114, 37, .52);
+  transform-origin: left center;
+}
+.fkg-explore .fkg-route-leg-one {
+  left: 22%;
+  top: 26%;
+  width: 34%;
+  transform: rotate(57deg);
+}
+.fkg-explore .fkg-route-leg-two {
+  left: 40%;
+  top: 87%;
+  width: 51%;
+  transform: rotate(-14deg);
+}
+.fkg-explore .fkg-route-pin {
+  position: absolute;
+  display: block;
+  width: 17px;
+  height: 17px;
+  border: 2px solid #ffe4c7;
+  border-radius: 50%;
+  background: #ff632a;
+  box-shadow: 0 0 8px #ff7b3c99;
+  transform: translate(-50%, -50%);
+}
+.fkg-explore .fkg-route-pin-one { left: 22%; top: 26%; }
+.fkg-explore .fkg-route-pin-two { left: 34%; top: 58%; }
+.fkg-explore .fkg-route-pin-three { left: 79%; top: 71%; }
+
+.fkg-explore .fkg-map-note {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  max-width: calc(100% - 14px);
+  z-index: 1;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: rgba(12, 17, 12, .9);
+  color: #d3d9cb;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.fkg-explore .fkg-stops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 7px;
+  min-width: 0;
+}
+.fkg-explore .fkg-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+}
+.fkg-explore .fkg-stop-icon,
+.fkg-explore .fkg-recipe-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #2b1c12;
+  color: var(--fkg-ink);
+  font-size: 19px;
+  line-height: 1;
+}
+.fkg-explore .fkg-stop-copy,
+.fkg-explore .fkg-recipe-copy { min-width: 0; }
+
+.fkg-explore .fkg-stop-copy strong,
+.fkg-explore .fkg-recipe-copy strong,
+.fkg-explore .fkg-preview-title {
+  display: block;
+  color: var(--fkg-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.fkg-explore .fkg-stop-copy small,
+.fkg-explore .fkg-recipe-copy small {
+  display: block;
+  margin-top: 4px;
+  color: #bba99a;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.fkg-explore .fkg-kitchen-preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+  padding: 14px;
+  background: radial-gradient(ellipse at 70% 30%, #24140c, #0c0907 70%);
+}
+.fkg-explore .fkg-preview-title { font-size: 16px; }
+
+.fkg-explore .fkg-ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fkg-explore .fkg-ingredient {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid rgba(223, 128, 71, .29);
+  border-radius: 999px;
+  background: #21160f;
+  color: #ead9c9;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.fkg-explore .fkg-recipe {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(223, 128, 71, .22);
+  border-radius: 12px;
+  background: linear-gradient(120deg, #372317, #25170f);
+}
+.fkg-explore .fkg-recipe-icon {
+  width: 48px;
+  height: 48px;
+  background: #50301a;
+  font-size: 26px;
+}
+.fkg-explore .fkg-recipe-copy strong { font-size: 16px; }
+
+.fkg-explore .fkg-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 152, 103, .55);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff702f, #ee4c1e);
+  color: #170d06;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-transform: none;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+.fkg-explore .fkg-button:hover {
+  color: #170d06;
+  background: linear-gradient(135deg, #ff9a54, #ff6429);
+  box-shadow: 0 5px 18px rgba(255, 98, 41, .2);
+}
+.fkg-explore .fkg-button:focus-visible {
+  outline: 3px solid #ffb581;
+  outline-offset: 3px;
+}
+
+/* Tablet: heading above the grouped cards. */
+@media (max-width: 1050px) {
+  .fkg-explore .fkg-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .fkg-explore .fkg-intro { max-width: 620px; }
+  .fkg-explore .fkg-card { padding: 18px; }
+  .fkg-explore .fkg-walk-preview {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    align-items: stretch;
+  }
+  .fkg-explore .fkg-stops {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .fkg-explore .fkg-stop { flex-direction: row; align-items: center; }
+}
+
+/* Mobile: cards stack with no horizontal scrolling. */
+@media (max-width: 720px) {
+  .fkg-explore .fkg-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+    gap: 12px;
+  }
+  .fkg-explore .fkg-heading { gap: 11px; }
+  .fkg-explore .fkg-card { padding: 16px; }
+  .fkg-explore .fkg-map { min-height: 150px; }
+}
+
+@media (max-width: 400px) {
+  .fkg-explore .fkg-walk-preview { grid-template-columns: minmax(0, 1fr); }
+  .fkg-explore .fkg-stops { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fkg-explore .fkg-stop { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fkg-explore .fkg-button { transition: none; }
+}
+
+.fkg-explore .fkg-foodwalk-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0c0b08;
+}
+
+.fkg-explore .fkg-foodwalk-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.fkg-explore .fkg-walk-preview {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fkg-explore .fkg-stops {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* FOOD WALK AND AI KITCHEN IMAGES */
+
+.fkg-explore .fkg-preview.fkg-photo-preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #100c09;
+  border: 1px solid rgba(255, 140, 70, 0.18);
+}
+
+.fkg-explore .fkg-feature-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.35s ease;
+}
+
+.fkg-explore .fkg-image-caption {
+  position: relative;
+  padding: 12px;
+  background: #100c09;
+  color: #c1afa2;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Equal card heights */
+
+.fkg-explore .fkg-grid {
+  align-items: stretch;
+}
+
+.fkg-explore .fkg-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 14px;
+}
+
+.fkg-explore .fkg-button {
+  margin-top: auto;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 760px) {
+  .fkg-explore .fkg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fkg-explore .fkg-feature-image {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fkg-explore .fkg-feature-image {
+    transition: none;
+  }
+}

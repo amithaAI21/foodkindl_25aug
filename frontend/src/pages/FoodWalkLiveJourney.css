@@ -1,0 +1,47 @@
+.fj-page{max-width:1420px;margin:auto;padding:24px;color:#2a211d;background:#fffaf6;min-height:90vh;font:15px/1.5 system-ui,sans-serif;box-sizing:border-box}
+.fj-page *{box-sizing:border-box}
+.fj-page h1,.fj-page h2,.fj-page h3,.fj-page p{margin:0 0 8px;color:inherit}
+.fj-page a{color:#a33c1f}
+.fj-header,.fj-summary,.fj-actions,.fj-legend,.fj-details-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fj-header{justify-content:space-between;margin-bottom:20px}
+.fj-brand,.fj-kicker{color:#b34426;font-weight:800;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+.fj-summary,.fj-target,.fj-itinerary,.fj-gps,.fj-steps{background:white;border:1px solid #e8d8cd;border-radius:14px;padding:16px}
+.fj-summary{margin-bottom:16px}
+.fj-summary div{display:grid;gap:2px;min-width:160px}
+.fj-summary span,.fj-page small{color:#62564e}
+.fj-summary progress{flex:1;min-width:100px;height:12px;accent-color:#16866b}
+.fj-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:18px;align-items:start}
+.fj-map-panel{display:grid;gap:12px;min-width:0}
+.fj-map-wrap{position:relative;border:1px solid #e8d8cd;border-radius:14px;overflow:hidden}
+.fj-map{width:100%;height:clamp(340px,55vh,620px);background:#eee}
+.fj-map-wrap p{padding:12px}
+.fj-center{position:absolute;bottom:25px;left:10px;background:white;color:#2a211d;border:1px solid #b4a49b;border-radius:8px;padding:9px;box-shadow:0 2px 8px #0002}
+.fj-page button,.fj-page .fj-secondary,.fj-page .fj-primary{font:inherit;font-weight:700;cursor:pointer;text-decoration:none;white-space:normal}
+.fj-page button:disabled{opacity:.55;cursor:not-allowed}
+.fj-primary,.fj-secondary{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;border:1px solid transparent;min-height:42px}
+.fj-primary{background:#df5b38;color:#fff}
+.fj-secondary{background:#fff;color:#593528!important;border-color:#e3c9bb}
+.fj-actions{margin-top:14px}
+.fj-notice{padding:10px;background:#fff2dd;border-radius:8px;color:#77420c!important;margin:8px 0!important}
+.fj-legend{font-size:13px;gap:14px}
+.fj-gps{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.fj-gps small,.fj-gps p{flex-basis:100%}
+.fj-itinerary{display:grid;gap:10px}
+.fj-stop{display:flex;gap:10px;padding:12px;border-radius:12px;border:1px solid #e5dcd4;background:white;align-items:flex-start}
+.fj-stop-info{min-width:0;overflow-wrap:anywhere;flex:1;display:grid;gap:5px}
+.fj-number{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#806646;color:white;font-weight:bold}
+.fj-active{border-color:#e65c37;background:#fff2e9;box-shadow:0 0 0 1px #e65c37}
+.fj-active .fj-number{background:#e65c37}
+.fj-visited .fj-number{background:#16866b}
+.fj-skipped .fj-number{background:#78818c}
+.fj-destination{background:#375bd4}
+.fj-stop-actions{display:flex;gap:6px;flex-wrap:wrap}
+.fj-stop-actions button,.fj-text-button,.fj-details button{border:1px solid #e3c9bb;border-radius:7px;background:white;color:#593528;padding:6px 9px;font-size:12px}
+.fj-text-button{justify-self:start}
+.fj-details{background:#fff7ef;padding:14px;border:1px solid #efd2be;border-radius:12px}
+.fj-details-header{justify-content:space-between}
+.fj-details dl{display:grid;grid-template-columns: minmax(90px,1fr) 2fr;gap:7px}
+.fj-details dt{font-weight:700}
+.fj-details dd{margin:0;overflow-wrap:anywhere}
+.fj-steps li{margin:8px 0}
+@media(max-width:800px){.fj-page{padding:12px}.fj-layout{grid-template-columns:1fr}.fj-map{height:380px}.fj-header{align-items:flex-start}.fj-summary progress{flex-basis:100%}.fj-actions{gap:8px}.fj-actions>*{flex:1 1 140px}}

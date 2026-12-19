@@ -2,6 +2,8 @@ import {
 
   useEffect,
 
+  useRef,
+
   useState,
 
 } from "react";
@@ -45,6 +47,7 @@ import {
 } from "../context/AuthContext";
 
 import "../styles/profile.css";
+import "../styles/ProfileEditorial.css";
 
 const initialFiles = {
 
@@ -325,6 +328,7 @@ export default function Profile() {
   const profile =
 
     user?.profile || {};
+  const primaryPhotoRef = useRef(null);
 
   const API_BASE = (import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
@@ -1528,1250 +1532,183 @@ export default function Profile() {
 
   // ==========================================================
 
-  // PAGE
-
+  // PAGE — FoodKindl editorial profile
   // ==========================================================
+  const dietLabel = {
+    vegetarian: "Vegetarian",
+    non_vegetarian: "Non-vegetarian",
+    other: "Other food preferences",
+  }[form.dietary_preference];
+  const photoFields = ["profile_image_1", "profile_image_2", "profile_image_3"];
+  const photoCount = photoFields.filter(field => Boolean(previews[field])).length;
 
   return (
-
-    <main className="app-page foodkindl-profile-page fk-profile-layout fk-profile-fixed">
-
-      <aside className="fk-profile-sidebar" aria-label="Profile sections">
-
-        <div className="fk-profile-sidebar-brand"><ChefHat size={22} /> FoodKindl</div>
-
-        <p className="fk-profile-sidebar-caption">MY PROFILE</p>
-
-        <a href="#profile-about"><UserRound size={18} /> About You</a>
-
-        <a href="#profile-food"><ChefHat size={18} /> Food Identity</a>
-
-        <a href="#profile-privacy"><LockKeyhole size={18} /> Privacy & Safety</a>
-
-        <a href="#profile-gallery"><Camera size={18} /> My Gallery</a>
-
-        <div className="fk-profile-sidebar-bottom">Meet people through food.</div>
-
-      </aside>
-
-      <div className="fk-profile-main">
-
-      {/* ======================================================
-
-          TOP NAVIGATION
-
-      ====================================================== */}
-
-      <div className="profile-page-actions">
-
-        <Link
-
-          to="/dashboard"
-
-          className="secondary-button"
-
-        >
-
-          <ArrowLeft
-
-            size={18}
-
-          />
-
-          Back to Dashboard
-
-        </Link>
-
-        <button
-
-          type="button"
-
-          className="secondary-button"
-
-          onClick={
-
-            refreshProfile
-
-          }
-
-          disabled={
-
-            refreshing ||
-
-            submitting
-
-          }
-
-        >
-
-          <RefreshCw
-
-            size={18}
-
-            className={
-
-              refreshing
-
-                ? "spin"
-
-                : ""
-
-            }
-
-          />
-
-          {
-
-            refreshing
-
-              ? "Refreshing..."
-
-              : "Refresh"
-
-          }
-
-        </button>
-
-      </div>
-
-      {/* ======================================================
-
-          IDENTITY HERO
-
-      ====================================================== */}
-
-      <section className="profile-identity-hero">
-
-        <div className="profile-identity-avatar">
-
-          {
-
-            previews.profile_image_1
-
-              ? (
-
-                <img
-
-                  src={
-
-                    previews.profile_image_1
-
-                  }
-
-                  alt={
-
-                    displayName
-
-                  }
-
-                />
-
-              )
-
-              : (
-
-                <div className="profile-identity-placeholder">
-
-                  <UserRound
-
-                    size={55}
-
-                    strokeWidth={1.4}
-
-                  />
-
-                </div>
-
-              )
-
-          }
-
-        </div>
-
-        <div className="profile-identity-copy">
-
-          <span className="profile-kicker">
-
-            Your FoodKindl Identity
-
+    <main className="fk-profile-editorial">
+      <div className="fkp-wrap">
+        <header className="fkp-page-actions">
+          <Link to="/dashboard" className="fkp-secondary"><ArrowLeft size={17} /> Back to dashboard</Link>
+          <button type="button" className="fkp-secondary" onClick={refreshProfile} disabled={refreshing || submitting}>
+            <RefreshCw size={17} className={refreshing ? "fkp-spin" : ""} />{refreshing ? "Refreshing…" : "Refresh"}
+          </button>
+        </header>
+
+        <section className="fkp-hero" aria-label="Your profile">
+          <div className="fkp-hero-copy">
+            <div className="fkp-avatar">
+              {previews.profile_image_1 ? <img src={previews.profile_image_1} alt={`${displayName}'s profile photo`} /> : <UserRound size={52} strokeWidth={1.5} aria-hidden="true" />}
+              <button type="button" className="fkp-avatar-edit" aria-label="Change primary photo" title="Change primary photo" onClick={() => primaryPhotoRef.current?.click()} disabled={submitting || refreshing}><Camera size={17} aria-hidden="true" /></button>
+            </div>
+            <div className="fkp-identity">
+              <p className="fkp-kicker">YOUR FOODKINDL PROFILE</p>
+              <h1>{displayName}</h1>
+              {user?.email && <p className="fkp-email">{user.email}</p>}
+              <div className="fkp-identity-meta">
+                {form.role && <span><UserRound size={14} />{form.role}</span>}
+                {form.city && <span><MapPin size={14} />{form.city}</span>}
+                {dietLabel && <span><ChefHat size={14} />{dietLabel}</span>}
+              </div>
+            </div>
+          </div>
+          <span className="fkp-visibility-pill">
+            {form.profile_visibility === "private" ? <LockKeyhole size={14} /> : <Globe2 size={14} />}
+            {form.profile_visibility === "private" ? "Private profile" : "Public profile"}
           </span>
-
-          <h1>
-
-            {displayName}
-
-          </h1>
-
-          <p className="profile-email">
-
-            {user?.email}
-
-          </p>
-
-          <div className="profile-meta-row">
-
-            {
-
-              form.role &&
-
-              (
-
-                <span>
-
-                  {form.role}
-
-                </span>
-
-              )
-
-            }
-
-            {
-
-              form.city &&
-
-              (
-
-                <span>
-
-                  <MapPin
-
-                    size={13}
-
-                  />
-
-                  {form.city}
-
-                </span>
-
-              )
-
-            }
-
-            {
-
-              form.dietary_preference &&
-
-              (
-
-                <span>
-
-                  <ChefHat
-
-                    size={13}
-
-                  />
-
-                  {
-
-                    form
-
-                      .dietary_preference
-
-                      .replaceAll(
-
-                        "_",
-
-                        " "
-
-                      )
-
-                  }
-
-                </span>
-
-              )
-
-            }
-
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* ======================================================
-
-          FORM
-
-      ====================================================== */}
-
-      <form
-
-        className="professional-profile-form"
-
-        onSubmit={
-
-          submit
-
-        }
-
-        encType="multipart/form-data"
-
-      >
-
-        <div className="profile-settings-grid">
-
-          {/* ==================================================
-
-              ABOUT YOU
-
-          ================================================== */}
-
-          <section id="profile-about" className="profile-settings-card">
-
-            <div className="profile-section-heading">
-
-              <span>
-
-                01
-
-              </span>
-
-              <div>
-
-                <h2>
-
-                  About You
-
-                </h2>
-
-                <p>
-
-                  Help the community know
-
-                  who they're connecting with.
-
-                </p>
-
-              </div>
-
-            </div>
-
-            <div className="profile-two-column">
-
-              <label>
-
-                City
-
-                <input
-
-                  type="text"
-
-                  name="city"
-
-                  value={
-
-                    form.city
-
-                  }
-
-                  onChange={
-
-                    handleInputChange
-
-                  }
-
-                  placeholder="Bengaluru"
-
-                />
-
-              </label>
-
-              <label>
-
-                Locality
-
-                <input
-
-                  type="text"
-
-                  name="locality"
-
-                  value={
-
-                    form.locality
-
-                  }
-
-                  onChange={
-
-                    handleInputChange
-
-                  }
-
-                  placeholder="Indiranagar"
-
-                />
-
-              </label>
-
-            </div>
-
-            <div className="profile-two-column">
-
-              <label>
-
-                Postcode
-
-                <input
-
-                  type="text"
-
-                  name="postcode"
-
-                  value={
-
-                    form.postcode
-
-                  }
-
-                  onChange={
-
-                    handleInputChange
-
-                  }
-
-                  placeholder="560038"
-
-                  maxLength={12}
-
-                />
-
-              </label>
-
-              <label>
-
-                College or Workplace
-
-                <input
-
-                  type="text"
-
-                  name="college_workplace"
-
-                  value={
-
-                    form.college_workplace
-
-                  }
-
-                  onChange={
-
-                    handleInputChange
-
-                  }
-
-                  placeholder="Scaler, university..."
-
-                />
-
-              </label>
-
-            </div>
-
-            <label>
-
-              Role
-
-              <input
-
-                type="text"
-
-                name="role"
-
-                value={
-
-                  form.role
-
-                }
-
-                onChange={
-
-                  handleInputChange
-
-                }
-
-                placeholder="Software Engineer, Chef..."
-
-              />
-
-            </label>
-
-            <label>
-
-              Bio
-
-              <textarea
-
-                name="bio"
-
-                value={
-
-                  form.bio
-
-                }
-
-                onChange={
-
-                  handleInputChange
-
-                }
-
-                placeholder="Tell the FoodKindl community about yourself..."
-
-              />
-
-            </label>
-
-          </section>
-
-          {/* ==================================================
-
-              FOOD IDENTITY
-
-          ================================================== */}
-
-          <section id="profile-food" className="profile-settings-card">
-
-            <div className="profile-section-heading">
-
-              <span>
-
-                02
-
-              </span>
-
-              <div>
-
-                <h2>
-
-                  Food Identity
-
-                </h2>
-
-                <p>
-
-                  Help FoodKindl find people
-
-                  who share your food tastes
-
-                  and interests.
-
-                </p>
-
-              </div>
-
-            </div>
-
-            <label>
-
-              Gender
-
-              <select
-
-                name="gender"
-
-                value={
-
-                  form.gender
-
-                }
-
-                onChange={
-
-                  handleInputChange
-
-                }
-
-              >
-
-                <option value="">
-
-                  Select gender
-
-                </option>
-
-                <option value="male">
-
-                  Male
-
-                </option>
-
-                <option value="female">
-
-                  Female
-
-                </option>
-
-                <option value="other">
-
-                  Other
-
-                </option>
-
-                <option value="prefer_not_to_say">
-
-                  Prefer not to say
-
-                </option>
-
-              </select>
-
-            </label>
-
-            <label>
-
-              Dietary Preference
-
-              <select
-
-                name="dietary_preference"
-
-                value={
-
-                  form.dietary_preference
-
-                }
-
-                onChange={
-
-                  handleInputChange
-
-                }
-
-              >
-
-                <option value="non_vegetarian">Non-Veg</option>
-
-                <option value="vegetarian">Veg</option>
-
-                <option value="other">Others</option>
-
-              </select>
-
-            </label>
-
-            {/* ================================================
-
-                FAVOURITE CUISINES
-
-            ================================================ */}
-
-            <div className="food-match-field">
-
-              <div className="food-match-field-heading">
-
-                <strong>
-
-                  Favourite Cuisines
-
-                </strong>
-
-                <span>
-
-                  Select the cuisines you enjoy.
-
-                </span>
-
-              </div>
-
-              <div className="food-option-grid">
-
-                {
-
-                  CUISINE_OPTIONS.map(
-
-                    (
-
-                      option
-
-                    ) => {
-
-                      const selected =
-
-                        isFoodOptionSelected(
-
-                          "favorite_cuisines",
-
-                          option
-
-                        );
-
-                      return (
-
-                        <button
-
-                          key={
-
-                            option
-
-                          }
-
-                          type="button"
-
-                          className={
-
-                            selected
-
-                              ? "food-option selected"
-
-                              : "food-option"
-
-                          }
-
-                          onClick={
-
-                            () =>
-
-                              toggleFoodOption(
-
-                                "favorite_cuisines",
-
-                                option
-
-                              )
-
-                          }
-
-                        >
-
-                          {
-
-                            selected &&
-
-                            (
-
-                              <CheckCircle2
-
-                                size={14}
-
-                              />
-
-                            )
-
-                          }
-
-                          {option}
-
-                        </button>
-
-                      );
-
-                    }
-
-                  )
-
-                }
-
-              </div>
-
-            </div>
-
-            {/* ================================================
-
-                PROFILE PRIVACY
-
-            ================================================ */}
-
-            <div id="profile-privacy" className="profile-privacy-setting">
-
-              <div className="food-match-field-heading">
-
-                <strong>
-
-                  Profile Privacy
-
-                </strong>
-
-                <span>
-
-                  Choose who can see the details on your FoodKindl profile.
-
-                </span>
-
-              </div>
-
-              <div className="profile-privacy-options">
-
-                <button
-
-                  type="button"
-
-                  className={
-
-                    form.profile_visibility === "public"
-
-                      ? "profile-privacy-option selected"
-
-                      : "profile-privacy-option"
-
-                  }
-
-                  onClick={() =>
-
-                    setForm((previousForm) => ({
-
-                      ...previousForm,
-
-                      profile_visibility: "public",
-
-                    }))
-
-                  }
-
-                >
-
-                  <Globe2 size={20} />
-
-                  <span>
-
-                    <strong>Public Profile</strong>
-
-                    <small>
-
-                      FoodKindl members can discover your profile and food interests.
-
-                    </small>
-
-                  </span>
-
-                  <span className="profile-privacy-radio">
-
-                    {form.profile_visibility === "public" ? "✓" : ""}
-
-                  </span>
-
-                </button>
-
-                <button
-
-                  type="button"
-
-                  className={
-
-                    form.profile_visibility === "private"
-
-                      ? "profile-privacy-option selected"
-
-                      : "profile-privacy-option"
-
-                  }
-
-                  onClick={() =>
-
-                    setForm((previousForm) => ({
-
-                      ...previousForm,
-
-                      profile_visibility: "private",
-
-                    }))
-
-                  }
-
-                >
-
-                  <LockKeyhole size={20} />
-
-                  <span>
-
-                    <strong>Private Profile</strong>
-
-                    <small>
-
-                      Only connected members can see your full profile details.
-
-                    </small>
-
-                  </span>
-
-                  <span className="profile-privacy-radio">
-
-                    {form.profile_visibility === "private" ? "✓" : ""}
-
-                  </span>
-
-                </button>
-
-              </div>
-
-              <p className="profile-privacy-note">
-
-                {form.profile_visibility === "private"
-
-                  ? "Your profile is private. People who are not connected with you will see only limited profile information."
-
-                  : "Your profile is public. FoodKindl members can see the profile information you choose to share."}
-
-              </p>
-
-            </div>
-
-            {/* ================================================
-
-                WOMEN ONLY SAFETY
-
-            ================================================ */}
-
-            <label className="profile-safety-option">
-
-              <div className="profile-safety-icon">
-
-                <ShieldCheck
-
-                  size={23}
-
-                />
-
-              </div>
-
-              <div className="profile-safety-copy">
-
-                <strong>
-
-                  Women-Only Preference
-
-                </strong>
-
-                <span>
-
-                  Limit applicable gatherings
-
-                  to female members
-
-                  for added comfort and safety.
-
-                </span>
-
-              </div>
-
-              <input
-
-                type="checkbox"
-
-                name="women_only_mode"
-
-                checked={
-
-                  form.women_only_mode
-
-                }
-
-                onChange={
-
-                  handleInputChange
-
-                }
-
-              />
-
-            </label>
-
-          </section>
-
-        </div>
-
-        {/* ====================================================
-
-            GALLERY
-
-        ==================================================== */}
-
-        <section id="profile-gallery" className="profile-wide-card">
-
-          <div className="profile-section-heading">
-
-            <span>
-
-              03
-
-            </span>
-
-            <div>
-
-              <h2>
-
-                Your FoodKindl Gallery
-
-              </h2>
-
-              <p>
-
-                Add up to three photos that
-
-                help people recognise you.
-
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="professional-photo-grid">
-
-            {
-
-              [
-
-                "profile_image_1",
-
-                "profile_image_2",
-
-                "profile_image_3",
-
-              ].map(
-
-                (
-
-                  field,
-
-                  index
-
-                ) => (
-
-                  <label
-
-                    key={
-
-                      field
-
-                    }
-
-                    className="professional-photo-card"
-
-                  >
-
-                    <div className="professional-photo-preview">
-
-                      {
-
-                        previews[field]
-
-                          ? (
-
-                            <img
-
-                              src={
-
-                                previews[field]
-
-                              }
-
-                              alt={
-
-                                `Profile ${
-
-                                  index + 1
-
-                                }`
-
-                              }
-
-                            />
-
-                          )
-
-                          : (
-
-                            <div className="professional-photo-placeholder">
-
-                              <Camera
-
-                                size={30}
-
-                              />
-
-                              <span>
-
-                                Add photo
-
-                              </span>
-
-                            </div>
-
-                          )
-
-                      }
-
-                    </div>
-
-                    <div className="photo-upload-label">
-
-                      <Camera
-
-                        size={15}
-
-                      />
-
-                      {
-
-                        index === 0
-
-                          ? "Primary photo"
-
-                          : `Photo ${index + 1}`
-
-                      }
-
-                    </div>
-
-                    <input
-
-                      type="file"
-
-                      name={
-
-                        field
-
-                      }
-
-                      accept="image/jpeg,image/png,image/webp"
-
-                      onChange={
-
-                        handleFileChange
-
-                      }
-
-                    />
-
-                  </label>
-
-                )
-
-              )
-
-            }
-
-          </div>
-
         </section>
 
-        {/* ====================================================
+        <nav className="fkp-section-nav" aria-label="Profile sections">
+          <a href="#profile-about"><UserRound size={17} />About you</a>
+          <a href="#profile-food"><ChefHat size={17} />Food identity</a>
+          <a href="#profile-privacy"><ShieldCheck size={17} />Privacy & safety</a>
+          <a href="#profile-gallery"><Camera size={17} />Gallery</a>
+          <button type="submit" form="fkp-profile-form" className="fkp-primary" disabled={submitting || refreshing}>{submitting ? "Saving…" : "Save changes"}</button>
+        </nav>
 
-            STATUS
+        <form id="fkp-profile-form" className="fkp-form" onSubmit={submit} encType="multipart/form-data">
+          <div className="fkp-details-grid">
+            <section id="profile-about" className="fkp-card">
+              <div className="fkp-card-heading">
+                <span className="fkp-section-icon"><UserRound size={23} /></span>
+                <div><h2>About you</h2><p>Introduce yourself to the FoodKindl community.</p></div>
+              </div>
+              <div className="fkp-fields">
+                <label>City<input type="text" name="city" value={form.city} onChange={handleInputChange} placeholder="Bengaluru" /></label>
+                <label>Locality<input type="text" name="locality" value={form.locality} onChange={handleInputChange} placeholder="Indiranagar" /></label>
+                <label>Postcode<input type="text" name="postcode" value={form.postcode} onChange={handleInputChange} placeholder="560038" maxLength={12} /></label>
+                <label>College or workplace<input type="text" name="college_workplace" value={form.college_workplace} onChange={handleInputChange} placeholder="Your workplace or university" /></label>
+                <label className="fkp-field-wide">Role<input type="text" name="role" value={form.role} onChange={handleInputChange} placeholder="Software engineer, chef…" /></label>
+                <label className="fkp-field-wide">Bio<textarea name="bio" value={form.bio} onChange={handleInputChange} placeholder="Tell people a little about yourself…" rows={4} /></label>
+              </div>
+            </section>
 
-        ==================================================== */}
-
-        {
-
-          uploadStatus &&
-
-          (
-
-            <div className="profile-status-message">
-
-              <RefreshCw
-
-                size={17}
-
-                className="spin"
-
-              />
-
-              {uploadStatus}
-
-            </div>
-
-          )
-
-        }
-
-        {
-
-          error &&
-
-          (
-
-            <p className="error-message">
-
-              {error}
-
-            </p>
-
-          )
-
-        }
-
-        {
-
-          message &&
-
-          (
-
-            <p className="form-message">
-
-              {message}
-
-            </p>
-
-          )
-
-        }
-
-        {/* ====================================================
-
-            SAVE
-
-        ==================================================== */}
-
-        <div className="profile-save-area">
-
-          <div>
-
-            <strong>
-
-              Keep your profile current
-
-            </strong>
-
-            <span>
-
-              Better food preferences help
-
-              FoodKindl find more relevant
-
-              connections for you.
-
-            </span>
-
+            <section id="profile-food" className="fkp-card">
+              <div className="fkp-card-heading">
+                <span className="fkp-section-icon"><ChefHat size={24} /></span>
+                <div><h2>Food identity</h2><p>Share your tastes and discover common interests.</p></div>
+              </div>
+              <div className="fkp-fields">
+                <label>Gender
+                  <select name="gender" value={form.gender} onChange={handleInputChange}>
+                    <option value="">Select gender</option>
+                    <option value="male">Male</option><option value="female">Female</option>
+                    <option value="other">Other</option><option value="prefer_not_to_say">Prefer not to say</option>
+                  </select>
+                </label>
+                <label>Dietary preference
+                  <select name="dietary_preference" value={form.dietary_preference} onChange={handleInputChange}>
+                    <option value="non_vegetarian">Non-vegetarian</option>
+                    <option value="vegetarian">Vegetarian</option><option value="other">Other</option>
+                  </select>
+                </label>
+              </div>
+              <div className="fkp-cuisine">
+                <h3>Favourite cuisines</h3>
+                <p>Choose the cuisines you enjoy.</p>
+                <div className="fkp-cuisine-list" role="group" aria-label="Favourite cuisines">
+                  {CUISINE_OPTIONS.map(option => {
+                    const selected = isFoodOptionSelected("favorite_cuisines", option);
+                    return (
+                      <button key={option} type="button" className={`fkp-cuisine-option${selected ? " is-selected" : ""}`} aria-pressed={selected}
+                        onClick={() => toggleFoodOption("favorite_cuisines", option)}>
+                        {selected && <CheckCircle2 size={15} aria-hidden="true" />}{option}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
           </div>
 
-          <button
+          <section id="profile-privacy" className="fkp-card">
+            <div className="fkp-card-heading">
+              <span className="fkp-section-icon"><ShieldCheck size={24} /></span>
+              <div><h2>Privacy & safety</h2><p>Choose how your profile is shared and set your gathering preferences.</p></div>
+            </div>
+            <div className="fkp-privacy-options" role="group" aria-label="Profile visibility">
+              {[{
+                value: "public", Icon: Globe2, title: "Public profile",
+                copy: "FoodKindl members can discover your profile and food interests.",
+              }, {
+                value: "private", Icon: LockKeyhole, title: "Private profile",
+                copy: "Only connected members can see your full profile details.",
+              }].map(({ value, Icon, title, copy }) => {
+                const selected = form.profile_visibility === value;
+                return (
+                  <button key={value} type="button" className={`fkp-privacy-choice${selected ? " is-selected" : ""}`} aria-pressed={selected}
+                    onClick={() => setForm(prev => ({ ...prev, profile_visibility: value }))}>
+                    <Icon size={23} aria-hidden="true" />
+                    <span className="fkp-privacy-text"><strong>{title}</strong><small>{copy}</small></span>
+                    <span className="fkp-radio" aria-hidden="true">{selected ? "✓" : ""}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <label className="fkp-safety-setting">
+              <span className="fkp-safety-icon"><ShieldCheck size={21} /></span>
+              <span className="fkp-safety-copy"><strong>Women-only preference</strong><small>Limit applicable gatherings to female members for added comfort.</small></span>
+              <input type="checkbox" name="women_only_mode" checked={form.women_only_mode} onChange={handleInputChange} />
+            </label>
+          </section>
 
-            type="submit"
+          <section id="profile-gallery" className="fkp-card fkp-gallery-card">
+            <div className="fkp-card-heading fkp-gallery-heading">
+              <span className="fkp-section-icon"><Camera size={24} /></span>
+              <div><h2>Your gallery</h2><p>Add photos that help people recognise you. JPG, PNG or WebP, up to 4 MB each.</p></div>
+              <span className="fkp-photo-count">{photoCount} / 3 photos</span>
+            </div>
+            <div className="fkp-gallery-grid">
+              {photoFields.map((field, index) => (
+                <div className="fkp-photo" key={field}>
+                  <label className="fkp-photo-label" htmlFor={`fkp-photo-${index}`}>
+                    <span className="fkp-photo-preview">
+                      {previews[field] ? <img src={previews[field]} alt={index === 0 ? "Primary profile photo" : `Profile photo ${index + 1}`} /> : (
+                        <span className="fkp-empty-photo"><Camera size={30} aria-hidden="true" /><span>Add photo</span></span>
+                      )}
+                    </span>
+                    <span className="fkp-photo-toolbar">
+                      <span>{index === 0 ? "Primary photo" : `Photo ${index + 1}`}</span>
+                      <span className="fkp-photo-action"><Camera size={15} />{previews[field] ? "Replace" : "Upload"}</span>
+                    </span>
+                    {files[field] && <span className="fkp-photo-pending">Ready to upload when you save</span>}
+                  </label>
+                  <input ref={index === 0 ? primaryPhotoRef : undefined} id={`fkp-photo-${index}`} className="fkp-file-input" type="file" name={field}
+                    accept="image/jpeg,image/png,image/webp" onChange={handleFileChange}
+                    aria-label={index === 0 ? "Upload primary profile photo" : `Upload profile photo ${index + 1}`}
+                    disabled={submitting || refreshing} />
+                </div>
+              ))}
+            </div>
+          </section>
 
-            className="primary-button profile-save-button"
+          {uploadStatus && <div className="fkp-status" role="status"><RefreshCw size={17} className="fkp-spin" />{uploadStatus}</div>}
+          {error && <p className="fkp-message fkp-error" role="alert">{error}</p>}
+          {message && <p className="fkp-message fkp-success" role="status"><CheckCircle2 size={18} />{message}</p>}
 
-            disabled={
-
-              submitting
-
-            }
-
-          >
-
-            {
-
-              submitting
-
-                ? "Saving Profile..."
-
-                : "Save Changes"
-
-            }
-
-          </button>
-
-        </div>
-
-      </form>
-
-    </div>
-
+          <div className="fkp-save">
+            <div><strong>Keep your profile up to date</strong><p>Save your changes to update your FoodKindl profile.</p></div>
+            <button type="submit" className="fkp-primary" disabled={submitting || refreshing}>{submitting ? "Saving profile…" : "Save changes"}</button>
+          </div>
+        </form>
+      </div>
     </main>
-
   );
-
 }

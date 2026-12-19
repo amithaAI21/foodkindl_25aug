@@ -1,0 +1,101 @@
+
+.fk-restaurant-details {
+    width: 100%;
+    max-width: 290px;
+    max-height: 320px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #252525;
+    padding: 6px 2px;
+    box-sizing: border-box;
+}
+
+.fk-restaurant-details p {
+    margin: 7px 0;
+}
+
+.fk-restaurant-details a {
+    color: #1769aa;
+    text-decoration: none;
+}
+
+.fk-restaurant-details a:hover {
+    text-decoration: underline;
+}
+
+.fk-rd-cuisine {
+    color: #555;
+}
+
+.fk-rd-rating {
+    font-weight: 600;
+}
+
+.fk-rd-open {
+    color: #188038;
+    font-weight: 600;
+}
+
+.fk-rd-closed {
+    color: #c62828;
+    font-weight: 600;
+}
+
+.fk-rd-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.fk-rd-services span {
+    background: #f0f5ee;
+    color: #365d35;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+}
+
+.fk-rd-hours {
+    border-top: 1px solid #e5e5e5;
+    padding-top: 8px;
+    margin-top: 10px;
+}
+
+.fk-rd-hours summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.fk-rd-hours p {
+    font-size: 12px;
+    margin: 5px 0;
+}
+
+.fk-rd-maps-button {
+    display: block;
+    text-align: center;
+    background: #edf4ff;
+    border-radius: 7px;
+    padding: 10px;
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+.fk-rd-source {
+    display: block;
+    font-size: 10px;
+    color: #777;
+    margin-top: 10px;
+}
+
+.fk-rd-loading {
+    color: #777;
+}
+
+.fk-rd-error {
+    color: #b45309;
+}

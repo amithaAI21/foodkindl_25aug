@@ -1,0 +1,209 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Bell, ChefHat, Utensils, X } from "lucide-react";
+import api from "../api";
+import "../styles/InvitationNotifications.css";
+
+const sources = [
+  { name: "Cook Together", type: "cook_together", prefix: "cook", url: "/cook-togethers/my-invitations/?status=pending" },
+  { name: "Dine Out", type: "dine_out", prefix: "dine", url: "/dineout/dine-outs/invitations/" },
+];
+const Context = createContext(null);
+const emptySources = () => ({ cook: [], dine: [] });
+
+function readSaved(key) {
+  if (!key) return [];
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value.filter(item => typeof item === "string") : [];
+  } catch { return []; }
+}
+
+export function invitationPath(item) {
+  return item.notificationType === "dine_out" ? "/dine-out/" + encodeURIComponent(item.id) : "/food-invites/" + encodeURIComponent(item.id);
+}
+
+function hostName(item) {
+  const name = item.host_name || item.host?.name || item.host?.full_name || item.host?.username;
+  return typeof name === "string" && !name.includes("@") ? name : "A FoodKindl member";
+}
+
+async function fetchSource(source, userId, signal) {
+  let path = source.url;
+  const items = new Map();
+  const visited = new Set();
+  while (path) {
+    if (visited.has(path) || visited.size >= 100) throw new Error("Incomplete invitation list");
+    visited.add(path);
+    const { data } = await api.get(path, { signal, timeout: 12000 });
+    const rows = Array.isArray(data) ? data : data?.results;
+    if (!Array.isArray(rows)) throw new Error("Unexpected invitation response");
+    for (const event of rows) {
+      if (!event || event.id == null || event.is_host || String(event.host?.id ?? event.host_id ?? "") === String(userId)) continue;
+      const response = String(source.prefix === "dine" ? event.my_response_status || "" : event.my_invitation_status || "pending").toLowerCase();
+      if (response !== "pending" || (event.status && String(event.status).toLowerCase() !== "published")) continue;
+      const key = source.prefix + "-" + event.id;
+      items.set(key, { ...event, key, notificationType: source.type });
+    }
+    // DRF supplies next as a full URL. Reuse only the query string with
+    // our original trusted endpoint; never send auth to an arbitrary URL.
+    if (!Array.isArray(data) && data.next) {
+      const next = new URL(data.next, window.location.origin);
+      const base = source.url.split("?")[0];
+      if (!next.pathname.endsWith(base)) throw new Error("Unexpected pagination URL");
+      const params = new URLSearchParams(next.search);
+      if (source.prefix === "cook") params.set("status", "pending");
+      path = base + "?" + params.toString();
+    } else path = null;
+  }
+  return [...items.values()];
+}
+
+export function InvitationNotificationsProvider({ userId, children }) {
+  const location = useLocation();
+  const storageKey = userId == null ? null : "foodkindl:invitation-read:v1:" + userId;
+  const [readKeys, setReadKeys] = useState(() => readSaved(storageKey));
+  const readRef = useRef(readKeys);
+  const [bySource, setBySource] = useState(emptySources);
+  const [failedSources, setFailedSources] = useState([]);
+  const [loading, setLoading] = useState(userId != null);
+  const [toast, setToast] = useState(null);
+  const snapshot = useRef(emptySources());
+  const seen = useRef(new Set());
+  const requestRef = useRef(null);
+  const generation = useRef(0);
+  const mounted = useRef(false);
+
+  const markRead = useCallback((keys) => {
+    const merged = [...new Set([...readRef.current, ...readSaved(storageKey), ...keys])];
+    readRef.current = merged;
+    setReadKeys(merged);
+    if (storageKey) try { localStorage.setItem(storageKey, JSON.stringify(merged)); } catch {}
+    setToast(previous => previous ? previous.filter(item => !keys.includes(item.key)) : previous);
+  }, [storageKey]);
+
+  const refresh = useCallback(async (force = false) => {
+    if (userId == null || !mounted.current) return;
+    if (requestRef.current && !force) return;
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const serial = ++generation.current;
+    const results = await Promise.allSettled(sources.map(source => fetchSource(source, userId, controller.signal)));
+    if (!mounted.current || serial !== generation.current) return;
+    requestRef.current = null;
+    const next = { ...snapshot.current };
+    const failed = [];
+    const newlySeen = [];
+    results.forEach((result, index) => {
+      const source = sources[index];
+      if (result.status === "fulfilled") {
+        next[source.prefix] = result.value;
+        for (const item of result.value) {
+          if (!seen.current.has(item.key) && !readRef.current.includes(item.key)) newlySeen.push(item);
+          seen.current.add(item.key);
+        }
+      } else {
+        failed.push(source.name);
+        if ([401, 403].includes(result.reason?.response?.status)) next[source.prefix] = [];
+      }
+    });
+    snapshot.current = next;
+    setBySource(next);
+    setFailedSources(failed);
+    setLoading(false);
+    setToast(previous => {
+      const active = new Set(Object.values(next).flat().map(item => item.key));
+      const retained = (previous || []).filter(item => active.has(item.key) && !readRef.current.includes(item.key));
+      const merged = [...new Map([...retained, ...newlySeen].map(item => [item.key, item])).values()];
+      return merged.length ? merged : null;
+    });
+  }, [userId]);
+
+  useEffect(() => {
+    mounted.current = true;
+    if (userId == null) return () => { mounted.current = false; };
+    refresh();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") refresh();
+    }, 15000);
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
+    const onStorage = event => {
+      if (event.key !== storageKey) return;
+      const keys = readSaved(storageKey);
+      readRef.current = keys;
+      setReadKeys(keys);
+      setToast(previous => previous?.filter(item => !keys.includes(item.key)) || null);
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      mounted.current = false;
+      generation.current += 1;
+      requestRef.current?.abort();
+      requestRef.current = null;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [userId, refresh, storageKey]);
+
+  useEffect(() => { refresh(); }, [location.pathname, refresh]);
+
+  const removeInvitation = useCallback(item => {
+    const prefix = item.notificationType === "dine_out" ? "dine" : "cook";
+    const next = { ...snapshot.current, [prefix]: snapshot.current[prefix].filter(value => value.key !== item.key) };
+    snapshot.current = next;
+    setBySource(next);
+    markRead([item.key]);
+  }, [markRead]);
+
+  const invitations = useMemo(() => [...bySource.cook, ...bySource.dine], [bySource]);
+  const unread = useMemo(() => invitations.filter(item => !readKeys.includes(item.key)), [invitations, readKeys]);
+  const markAllRead = useCallback(() => markRead(invitations.map(item => item.key)), [invitations, markRead]);
+  const dismiss = useCallback(() => setToast(null), []);
+  const value = { invitations, unreadCount: unread.length, unreadKeys: new Set(unread.map(item => item.key)),
+    loading, failedSources, refresh, markRead, markAllRead, removeInvitation };
+  return <Context.Provider value={value}>
+    {children}
+    {userId != null && <InvitationToast items={toast} dismiss={dismiss} markRead={markRead}/>}
+  </Context.Provider>;
+}
+
+export function useInvitationNotifications() {
+  const value = useContext(Context);
+  if (!value) throw new Error("InvitationNotificationsProvider must wrap App");
+  return value;
+}
+
+function InvitationToast({ items, dismiss, markRead }) {
+  const location = useLocation();
+  const [paused, setPaused] = useState(false);
+  const visible = items?.length > 0 && location.pathname !== "/notifications" &&
+    !location.pathname.startsWith("/partner");
+  useEffect(() => {
+    if (!visible || paused) return;
+    const timer = window.setTimeout(dismiss, 8000);
+    return () => window.clearTimeout(timer);
+  }, [visible, items, dismiss, paused]);
+  if (!visible) return null;
+  const item = items[0];
+  const multiple = items.length > 1;
+  const Icon = multiple ? Bell : item.notificationType === "dine_out" ? Utensils : ChefHat;
+  const label = item.notificationType === "dine_out" ? "Dine Out" : "Cook Together";
+  return <div className="fk-invite-toast" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+    onFocus={() => setPaused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
+    <span className="fk-invite-toast-icon"><Icon size={23} aria-hidden="true"/></span>
+    <div className="fk-invite-toast-body" role="status" aria-live="polite">
+      <strong>{multiple ? items.length + " new food invitations" : "You're invited to " + label + "!"}</strong>
+      <span>{multiple ? "Your next shared food experience awaits." : hostName(item) + " invited you to join."}</span>
+      <Link to={multiple ? "/notifications" : invitationPath(item)}
+        onClick={() => { if (!multiple) markRead([item.key]); dismiss(); }}>
+        {multiple ? "View notifications" : "View invitation"} <span aria-hidden="true">→</span>
+      </Link>
+    </div>
+    <button type="button" className="fk-invite-toast-close" onClick={dismiss} aria-label="Dismiss invitation alert"><X size={18}/></button>
+  </div>;
+}

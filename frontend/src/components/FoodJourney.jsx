@@ -637,8 +637,8 @@ export default function FoodJourney({
 
       try {
         // Routes API: calculate one segment per food stop.
-        // The existing /dineout/route/ endpoint supports
-        // an origin, a destination and a travel mode.
+        // Public Food Walk endpoint: same route and step response shape
+        // without requiring a Dine Out login.
         const pointsToVisit = [
           ...stopPoints,
           destinationPoint,
@@ -655,7 +655,7 @@ export default function FoodJourney({
           if (controller.signal.aborted) return;
 
           const response = await api.post(
-            "/dineout/route/",
+            "/foodwalk/navigation-route/",
             {
               origin: {
                 latitude: currentPoint.lat,

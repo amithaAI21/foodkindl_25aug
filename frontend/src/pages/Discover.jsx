@@ -75,7 +75,7 @@ export default function Discover() {
 
           {/* COMMUNITY TAB */}
 
-          <button
+          {/* <button
             type="button"
             className={
               activeSection === "community"
@@ -86,11 +86,11 @@ export default function Discover() {
           >
             <MessageCircle size={20} />
             <span>Community</span>
-          </button>
+          </button> */}
 
           {/* CONNECT TAB */}
 
-          <button
+          {/* <button
             type="button"
             className={
               activeSection === "connect"
@@ -101,7 +101,7 @@ export default function Discover() {
           >
             <UsersRound size={20} />
             <span>Connect</span>
-          </button>
+          </button> */}
 
         </div>
       </div>

@@ -1,0 +1,6 @@
+# Add to your existing Django environment, do not replace requirements.txt.
+requests>=2.32,<3
+Pillow>=10.4,<14
+torch>=2.6,<3
+transformers>=4.48,<5
+faster-whisper>=1.1,<2

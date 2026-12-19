@@ -1,10 +1,25 @@
 from rest_framework import serializers
-from .models import WaitlistEntry, Feedback, HomepageVideo
+
+from .models import (
+    WaitlistEntry,
+    Feedback,
+    HomepageVideo,
+    LearnShareContent,
+)
 
 
-class WaitlistEntrySerializer(serializers.ModelSerializer):
+# ============================================================
+# WAITLIST SERIALIZER
+# ============================================================
+
+class WaitlistEntrySerializer(
+    serializers.ModelSerializer
+):
+
     class Meta:
+
         model = WaitlistEntry
+
         fields = (
             "id",
             "full_name",
@@ -12,12 +27,25 @@ class WaitlistEntrySerializer(serializers.ModelSerializer):
             "city",
             "created_at",
         )
-        read_only_fields = ("id", "created_at")
+
+        read_only_fields = (
+            "id",
+            "created_at",
+        )
 
 
-class FeedbackSerializer(serializers.ModelSerializer):
+# ============================================================
+# FEEDBACK SERIALIZER
+# ============================================================
+
+class FeedbackSerializer(
+    serializers.ModelSerializer
+):
+
     class Meta:
+
         model = Feedback
+
         fields = (
             "id",
             "name",
@@ -27,12 +55,25 @@ class FeedbackSerializer(serializers.ModelSerializer):
             "message",
             "created_at",
         )
-        read_only_fields = ("id", "created_at")
+
+        read_only_fields = (
+            "id",
+            "created_at",
+        )
 
 
-class HomepageVideoSerializer(serializers.ModelSerializer):
+# ============================================================
+# HOMEPAGE VIDEO SERIALIZER
+# ============================================================
+
+class HomepageVideoSerializer(
+    serializers.ModelSerializer
+):
+
     class Meta:
+
         model = HomepageVideo
+
         fields = (
             "id",
             "title",
@@ -40,4 +81,34 @@ class HomepageVideoSerializer(serializers.ModelSerializer):
             "poster_url",
             "updated_at",
         )
+
+        read_only_fields = fields
+
+
+# ============================================================
+# LEARN & SHARE SERIALIZER
+# ============================================================
+
+class LearnShareContentSerializer(
+    serializers.ModelSerializer
+):
+
+    class Meta:
+
+        model = LearnShareContent
+
+        fields = (
+            "id",
+            "title",
+            "description",
+            "content_type",
+            "video_url",
+            "image_url",
+            "poster_url",
+            "source_name",
+            "source_url",
+            "display_order",
+            "updated_at",
+        )
+
         read_only_fields = fields

@@ -16,8 +16,16 @@ from .models import (
     Invitation,
     Post,
     PostComment,
+    PostReport,
     SharedPost,
 )
+
+
+class PostReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PostReport
+        fields = ("reason", "details")
+        extra_kwargs = {"details": {"required": False, "allow_blank": True}}
 
 
 class PostCommentSerializer(serializers.ModelSerializer):
@@ -76,6 +84,9 @@ class PostSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "author",
+            "moderation_status",
+            "moderation_score",
+            "moderation_reason",
             "post_type",
             "title",
             "text",
@@ -105,6 +116,11 @@ class PostSerializer(serializers.ModelSerializer):
         )
 
         read_only_fields = (
+            "image_url", "image_blob_key", "image_original_name", "image_content_type",
+            "video_url", "video_blob_key", "video_original_name", "video_content_type",
+            "moderation_status",
+            "moderation_score",
+            "moderation_reason",
             "id",
             "author",
             "reaction_count",
@@ -282,11 +298,11 @@ class PostSerializer(serializers.ModelSerializer):
         if not uploaded_file:
             return uploaded_file
 
-        maximum_size = 50 * 1024 * 1024
+        maximum_size = 15 * 1024 * 1024
 
         if uploaded_file.size > maximum_size:
             raise serializers.ValidationError(
-                "Video must be smaller than 50 MB."
+                "Video must be smaller than 15 MB for automated moderation."
             )
 
         allowed_content_types = {
@@ -328,7 +344,7 @@ class PostSerializer(serializers.ModelSerializer):
 
         image = attrs.get(
             "image",
-            getattr(instance, "image", None),
+            getattr(instance, "image", None) or getattr(instance, "moderation_image", None),
         )
 
         image_url = attrs.get(
@@ -338,7 +354,7 @@ class PostSerializer(serializers.ModelSerializer):
 
         video = attrs.get(
             "video",
-            getattr(instance, "video", None),
+            getattr(instance, "video", None) or getattr(instance, "moderation_video", None),
         )
 
         video_url = attrs.get(
@@ -407,6 +423,11 @@ class PostSerializer(serializers.ModelSerializer):
                     )
                 }
             )
+
+        if attrs.get("image") and attrs.get("video"):
+            raise serializers.ValidationError("Upload one image or one video per post.")
+        if (post_type == "image" and attrs.get("video")) or (post_type == "video" and attrs.get("image")):
+            raise serializers.ValidationError("The uploaded file must match the post type.")
 
         attrs["title"] = title
         attrs["text"] = text
@@ -683,6 +704,36 @@ class MemberSerializer(serializers.ModelSerializer):
             return connection.id
 
         return None
+
+
+class CookTogetherMemberSerializer(serializers.ModelSerializer):
+    """Minimal invite-picker data, without emails, phone numbers or raw gender."""
+    full_name = serializers.SerializerMethodField()
+    eligible_for_women_only = serializers.SerializerMethodField()
+    profile = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ("id", "full_name", "eligible_for_women_only", "profile")
+        read_only_fields = fields
+
+    def get_full_name(self, obj):
+        name = obj.get_full_name().strip()
+        return name if name and "@" not in name else "FoodKindl Member"
+
+    def get_eligible_for_women_only(self, obj):
+        profile = getattr(obj, "profile", None)
+        return bool(profile and str(profile.gender or "").strip().lower() == "female")
+
+    def get_profile(self, obj):
+        profile = getattr(obj, "profile", None)
+        if not profile:
+            return {}
+        result = {"account_type": profile.account_type}
+        # Location is not included for private profiles in the invite picker.
+        if profile.profile_visibility == "public":
+            result.update({"locality": profile.locality, "city": profile.city})
+        return result
 
 
 class ConnectionSerializer(serializers.ModelSerializer):

@@ -25,6 +25,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import api from "../api";
+import ReportPostButton from "../components/ReportPostButton";
 import { useAuth } from "../context/AuthContext";
 
 import "../styles/Community.css";
@@ -178,242 +179,6 @@ const TRENDING_TOPICS = [
 ];
 
 /* ============================================================
-   NETLIFY MEDIA UPLOAD
-============================================================ */
-
-async function uploadMediaToNetlify(file) {
-  if (!file) {
-    throw new Error("Please select a file.");
-  }
-
-  const allowedImageTypes = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-  ];
-
-  const allowedVideoTypes = [
-    "video/mp4",
-    "video/webm",
-    "video/quicktime",
-  ];
-
-  const isImage =
-    allowedImageTypes.includes(file.type);
-
-  const isVideo =
-    allowedVideoTypes.includes(file.type);
-
-  if (!isImage && !isVideo) {
-    throw new Error(
-      "Unsupported file type. Use JPG, PNG, WebP, MP4, WebM or MOV."
-    );
-  }
-
-  const maxImageSize =
-    4 * 1024 * 1024;
-
-    const maxVideoSize = 4 * 1024 * 1024;
-
-  if (
-    isImage &&
-    file.size > maxImageSize
-  ) {
-    throw new Error(
-      "Image must be smaller than 4 MB."
-    );
-  }
-
-  if (
-    isVideo &&
-    file.size > maxVideoSize
-  ) {
-    throw new Error(
-      "Video must be smaller than 4 MB."
-    );
-  }
-
-  const formData =
-    new FormData();
-
-  formData.append(
-    "file",
-    file
-  );
-
-  formData.append(
-    "upload_type",
-    "public"
-  );
-
-  formData.append(
-    "media_type",
-    isVideo
-      ? "video"
-      : "image"
-  );
-
-  console.log(
-    "MEDIA UPLOAD START:",
-    {
-      name: file.name,
-      type: file.type,
-      size: file.size,
-      sizeMB:
-        (
-          file.size /
-          1024 /
-          1024
-        ).toFixed(2),
-      mediaType:
-        isVideo
-          ? "video"
-          : "image",
-    }
-  );
-
-  let response;
-
-  try {
-    response =
-      await fetch(
-        "/.netlify/functions/media-upload",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-  } catch (networkError) {
-    console.error(
-      "NETLIFY MEDIA UPLOAD NETWORK ERROR:",
-      networkError
-    );
-
-    throw new Error(
-      "Unable to connect to the FoodKindl media upload service."
-    );
-  }
-
-  const responseText =
-    await response.text();
-
-  console.log(
-    "MEDIA UPLOAD HTTP STATUS:",
-    response.status
-  );
-
-  console.log(
-    "MEDIA UPLOAD RAW RESPONSE:",
-    responseText
-  );
-
-  let data = null;
-
-  if (responseText) {
-    try {
-      data =
-        JSON.parse(
-          responseText
-        );
-    } catch (parseError) {
-      console.error(
-        "MEDIA UPLOAD RESPONSE IS NOT JSON:",
-        responseText
-      );
-
-      throw new Error(
-        `Media upload returned an invalid response (${response.status}).`
-      );
-    }
-  }
-
-  if (!response.ok) {
-    console.error(
-      "MEDIA UPLOAD FAILED:",
-      {
-        status:
-          response.status,
-        data,
-        responseText,
-      }
-    );
-
-    const errorMessage =
-      data?.error ||
-      data?.detail ||
-      data?.message ||
-      `Media upload failed with status ${response.status}.`;
-
-    throw new Error(
-      errorMessage
-    );
-  }
-
-  const uploadedUrl =
-    data?.url ||
-    data?.public_url ||
-    data?.publicUrl ||
-    data?.download_url ||
-    data?.downloadUrl ||
-    "";
-
-  const uploadedKey =
-    data?.key ||
-    data?.blob_key ||
-    data?.blobKey ||
-    "";
-
-  if (!uploadedKey) {
-    console.error(
-      "MEDIA UPLOAD MISSING BLOB KEY:",
-      data
-    );
-
-    throw new Error(
-      "The file uploaded, but Netlify did not return a Blob key."
-    );
-  }
-
-  if (!uploadedUrl) {
-    console.error(
-      "MEDIA UPLOAD MISSING PUBLIC URL:",
-      data
-    );
-
-    throw new Error(
-      "The file uploaded, but Netlify did not return a public media URL."
-    );
-  }
-
-  const result = {
-    ...data,
-
-    key:
-      uploadedKey,
-
-    url:
-      uploadedUrl,
-
-    filename:
-      data?.filename ||
-      file.name,
-
-    contentType:
-      data?.contentType ||
-      data?.content_type ||
-      file.type,
-  };
-
-  console.log(
-    "MEDIA UPLOAD SUCCESS:",
-    result
-  );
-
-  return result;
-}
-
-
-/* ============================================================
    EMPTY FORM
 ============================================================ */
 
@@ -439,6 +204,7 @@ export default function Community({
       ? "div"
       : "main";
 
+  const HeroHeading = embedded ? "h2" : "h1";
   const { user } =
     useAuth();
 
@@ -483,6 +249,21 @@ export default function Community({
   const [success, setSuccess] =
     useState("");
 
+  const [moderationAlert, setModerationAlert] = useState(null);
+  const moderationStatuses = useRef(new Map());
+
+  function showModerationAlert(post) {
+    const reason = post?.moderation_reason || "";
+    const offTopic = /foodkindl is exclusively|unrelated to food|not related to food/i.test(reason);
+    setModerationAlert({
+      title: "Post not published",
+      message: offTopic
+        ? "FoodKindl is exclusively for food-related content. Please upload a photo, video or post about food, cooking, dining or food experiences."
+        : "Your post did not meet our community guidelines. Please revise your content and try again, or contact support if you believe this is a mistake.",
+    });
+    setSuccess("");
+  }
+
   const [
     openReactionPostId,
     setOpenReactionPostId,
@@ -502,6 +283,15 @@ export default function Community({
     selectedTrendingTopic,
     setSelectedTrendingTopic,
   ] = useState(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const composerRef = useRef(null);
+
+  useEffect(() => {
+    if (!composerOpen) return;
+    composerRef.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
+    composerRef.current?.querySelector("input.fk-composer-input, textarea")?.focus({ preventScroll: true });
+  }, [composerOpen, form.post_type]);
 
   const imageInputRef =
     useRef(null);
@@ -553,8 +343,6 @@ export default function Community({
       ]
         .filter(Boolean)
         .join(" ") ||
-
-      author?.email ||
 
       "FoodKindl Member"
     );
@@ -731,11 +519,30 @@ export default function Community({
         response.data?.results ||
         response.data;
 
-      setMyPosts(
-        Array.isArray(postList)
-          ? postList
-          : []
-      );
+      const incoming = Array.isArray(postList) ? postList : [];
+
+      // A rejection arrives asynchronously from the Python worker. Show one
+      // friendly notification per transition, not a rejected blank post card.
+      for (const post of incoming) {
+        const id = String(post.id);
+        const previous = moderationStatuses.current.get(id);
+        const marker = `foodkindl:moderation-rejected:${id}`;
+        if (post.moderation_status === "pending_review") {
+          try { sessionStorage.removeItem(marker); } catch { /* storage optional */ }
+        }
+        if (post.moderation_status === "rejected" &&
+            previous !== "rejected") {
+          let alreadyShown = false;
+          try { alreadyShown = sessionStorage.getItem(marker) === "1"; } catch { /* optional */ }
+          if (!alreadyShown) {
+            showModerationAlert(post);
+            try { sessionStorage.setItem(marker, "1"); } catch { /* optional */ }
+          }
+        }
+        moderationStatuses.current.set(id, post.moderation_status);
+      }
+
+      setMyPosts(incoming);
     } catch (requestError) {
       console.error(
         "Unable to load my posts:",
@@ -795,6 +602,17 @@ export default function Community({
   useEffect(() => {
     loadCommunity();
   }, []);
+
+  const hasQueuedPosts = myPosts.some(
+    (post) => post.moderation_status === "pending_review" &&
+      ["Queued for automated review.", "Automatic review in progress."].includes(post.moderation_reason)
+  );
+
+  useEffect(() => {
+    if (!hasQueuedPosts) return;
+    const timer = window.setInterval(() => { loadMyPosts(); }, 10000);
+    return () => window.clearInterval(timer);
+  }, [hasQueuedPosts]);
 
 
   /* ==========================================================
@@ -864,6 +682,13 @@ export default function Community({
 
 
   function validateBeforeSubmit() {
+    if (image && image.size > 5 * 1024 * 1024) {
+      return "Image must be smaller than 5 MB.";
+    }
+    if (video && video.size > 15 * 1024 * 1024) {
+      return "Video must be smaller than 15 MB.";
+    }
+
     const title =
       form.title.trim();
 
@@ -936,34 +761,6 @@ export default function Community({
     setPublishing(true);
 
     try {
-      let uploadedImage =
-        null;
-
-      let uploadedVideo =
-        null;
-
-      if (image) {
-        console.log(
-          "Uploading image to Netlify Blob..."
-        );
-
-        uploadedImage =
-          await uploadMediaToNetlify(
-            image
-          );
-      }
-
-      if (video) {
-        console.log(
-          "Uploading video to Netlify Blob..."
-        );
-
-        uploadedVideo =
-          await uploadMediaToNetlify(
-            video
-          );
-      }
-
       const formData =
         new FormData();
 
@@ -1001,67 +798,10 @@ export default function Community({
         );
       }
 
-      if (uploadedImage) {
-        formData.append(
-          "image_blob_key",
-          uploadedImage.key
-        );
-
-        formData.append(
-          "image_url",
-          uploadedImage.url
-        );
-
-        formData.append(
-          "image_original_name",
-          uploadedImage.filename ||
-            image.name
-        );
-
-        formData.append(
-          "image_content_type",
-          uploadedImage.contentType ||
-            image.type
-        );
-      }
-
-      if (uploadedVideo) {
-        formData.append(
-          "video_blob_key",
-          uploadedVideo.key
-        );
-
-        formData.append(
-          "video_url",
-          uploadedVideo.url
-        );
-
-        formData.append(
-          "video_original_name",
-          uploadedVideo.filename ||
-            video.name
-        );
-
-        formData.append(
-          "video_content_type",
-          uploadedVideo.contentType ||
-            video.type
-        );
-      }
-
-      console.log(
-        "SENDING POST TO DJANGO:"
-      );
-
-      for (
-        const pair of
-        formData.entries()
-      ) {
-        console.log(
-          pair[0],
-          pair[1]
-        );
-      }
+      // Submit directly to Django's private moderation storage.
+      // The worker publishes the exact reviewed media only after checks pass.
+      if (image) formData.append("image", image, image.name);
+      if (video) formData.append("video", video, video.name);
 
       const response =
         await api.post(
@@ -1089,9 +829,19 @@ export default function Community({
 
       resetPublisher();
 
-      setSuccess(
-        `${publishedType} published successfully.`
-      );
+      const moderationStatus = response.data?.moderation_status;
+      const id = String(response.data?.id || "");
+      if (id) moderationStatuses.current.set(id, moderationStatus);
+      if (moderationStatus === "published") {
+        setSuccess(`${publishedType} published successfully.`);
+      } else if (moderationStatus === "rejected") {
+        showModerationAlert(response.data);
+        try {
+          sessionStorage.setItem(`foodkindl:moderation-rejected:${id}`, "1");
+        } catch { /* optional */ }
+      } else {
+        setSuccess(`${publishedType} queued for automatic AI review. Refresh My Posts to see the status.`);
+      }
 
       await loadCommunity();
     } catch (requestError) {
@@ -1469,6 +1219,8 @@ export default function Community({
   async function recordUniqueView(
     post
   ) {
+    if (!post?.id || (post.moderation_status &&
+        post.moderation_status !== "published")) return;
     const storageKey =
       `foodkindl-view-${post.id}`;
 
@@ -1775,39 +1527,26 @@ export default function Community({
             createdAt: post.created_at,
             post,
           }))
-        : myPosts.map((post) => ({
+        : myPosts.filter((post) => post.moderation_status !== "rejected").map((post) => ({
             itemType: "post",
             createdAt: post.created_at,
             post,
           }));
 
-  const visibleFeed = selectedTrendingTopic
-    ? baseVisibleFeed.filter((item) => {
-        const post = item?.post;
-
-        if (!post) {
-          return false;
-        }
-
-        const searchableText = [
-          post.title,
-          post.text,
-          post.location_name,
-          post.post_type,
-          getAuthorName(post.author),
-          Array.isArray(post.tags)
-            ? post.tags.join(" ")
-            : post.tags || "",
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-
-        return selectedTrendingTopic.keywords.some((keyword) =>
-          searchableText.includes(keyword.toLowerCase())
-        );
-      })
-    : baseVisibleFeed;
+  const query = searchQuery.trim().toLowerCase();
+  const visibleFeed = baseVisibleFeed.filter((item) => {
+    const post = item?.post;
+    if (!post) return false;
+    const searchableText = [
+      post.title, post.text, post.location_name, post.post_type,
+      getAuthorName(post.author),
+      Array.isArray(post.tags) ? post.tags.join(" ") : post.tags || "",
+    ].filter(Boolean).join(" ").toLowerCase();
+    const topicMatches = !selectedTrendingTopic ||
+      selectedTrendingTopic.keywords.some(keyword => searchableText.includes(keyword.toLowerCase()));
+    const searchMatches = !query || query.split(/\s+/).every(word => searchableText.includes(word));
+    return topicMatches && searchMatches;
+  });
 
 
   /* ==========================================================
@@ -1832,6 +1571,9 @@ export default function Community({
     if (!post) {
       return null;
     }
+
+    const unpublished = Boolean(post.moderation_status &&
+      post.moderation_status !== "published");
 
     const authorName =
       getAuthorName(
@@ -2110,6 +1852,19 @@ export default function Community({
         </div>
 
 
+        {unpublished && (
+          <div className="fk-moderation-status" role="status" style={{
+            margin: "10px 0", padding: "10px 12px",
+            border: "1px solid currentColor", borderRadius: 8,
+            opacity: 0.9
+          }}>
+            <strong>{post.moderation_status === "rejected"
+              ? "Not published — rejected" : "Awaiting moderation"}</strong>
+            <p>Your post is being reviewed and is not visible to other members yet.</p>
+          </div>
+        )}
+
+        {!unpublished && (
         <div className="fk-interaction-bar">
 
           <div className="fk-reaction-control">
@@ -2300,6 +2055,17 @@ export default function Community({
           </button>
 
         </div>
+        )}
+
+        {user?.id && post.author?.id &&
+          String(post.author.id) !== String(user.id) &&
+          post.moderation_status === "published" && (
+            <ReportPostButton
+              key={`report-${post.id}`}
+              postId={post.id}
+              onReported={() => Promise.all([loadPosts(), loadReposts()])}
+            />
+          )}
 
       </article>
     );
@@ -2315,8 +2081,8 @@ export default function Community({
     <PageTag
       className={
         embedded
-          ? "community-page community-page-embedded"
-          : "app-page community-page"
+          ? "community-page community-page-embedded fkc-editorial"
+          : "app-page community-page fkc-editorial"
       }
     >
 
@@ -2324,157 +2090,16 @@ export default function Community({
           HERO
       ====================================================== */}
 
-      <section className="fk-community-hero">
-
-        <div className="fk-hero-glow fk-hero-glow-one" />
-        <div className="fk-hero-glow fk-hero-glow-two" />
-
-
+      <section className="fk-community-hero" aria-label="FoodKindl community">
+        <img className="fkc-hero-photo" src="/images/foodkindl-community-hero.webp" alt="" />
         <div className="fk-hero-copy">
-
-          <div className="fk-hero-label">
-            <span>
-              <Sparkles
-                size={14}
-              />
-            </span>
-
-            FOODKINDL COMMUNITY
-          </div>
-
-
-          <h1>
-            Food tastes better
-            <br />
-
-            when stories are{" "}
-
-            <em>
-              shared.
-            </em>
-          </h1>
-
-
-          <p>
-            Discover real food stories,
-            hidden gems, home-cooked
-            moments and the people behind
-            them.
-          </p>
-
-
-          {/* <div className="fk-hero-actions"> */}
-
-            {/* <button
-              type="button"
-              className="fk-hero-primary"
-              onClick={() =>
-                selectPostType(
-                  "post"
-                )
-              }
-            >
-              Share your story
-
-              <ArrowRight
-                size={18}
-              />
-            </button>
-
-
-            <button
-              type="button"
-              className="fk-hero-secondary"
-              onClick={() =>
-                navigate(
-                  "/discover"
-                )
-              }
-            >
-              <Users
-                size={18}
-              />
-
-              Discover people
-            </button> */}
-{/*  */}
-          {/* </div> */}
-
-
-        
+          <div className="fk-hero-label"><ChefHat size={17} aria-hidden="true" /> FoodKindl Community</div>
+          <HeroHeading className="fkc-hero-title">Good food.<br />Better <em>together.</em></HeroHeading>
+          <p>A place for everyday food discoveries, home-cooked favourites and stories worth sharing.</p>
+          <button type="button" className="fk-hero-primary" onClick={() => composerOpen ? composerRef.current?.scrollIntoView({ block: "nearest" }) : selectPostType("post")} aria-expanded={composerOpen}>
+            <Send size={18} aria-hidden="true" /> Share a food story <ArrowRight size={18} aria-hidden="true" />
+          </button>
         </div>
-
-
-        <div
-          className="fk-hero-visual"
-          aria-hidden="true"
-        >
-
-          <div className="fk-hero-orbit fk-orbit-one" />
-          <div className="fk-hero-orbit fk-orbit-two" />
-
-          <div className="fk-food-visual-card">
-
-            <div className="fk-food-bowl">
-              🍲
-            </div>
-
-            <div className="fk-food-card-copy">
-
-              <span>
-                TODAY'S MOOD
-              </span>
-
-              <strong>
-                Good food.
-                <br />
-                Better company.
-              </strong>
-
-            </div>
-
-          </div>
-
-
-          <div className="fk-floating-card fk-floating-card-top">
-
-            <span className="fk-floating-icon">
-              🔥
-            </span>
-
-            <div>
-              <small>
-                TRENDING
-              </small>
-
-              <strong>
-                #Biryani
-              </strong>
-            </div>
-
-          </div>
-
-
-          <div className="fk-floating-card fk-floating-card-bottom">
-
-            <span className="fk-floating-icon">
-              🍜
-            </span>
-
-            <div>
-              <small>
-                DISCOVER
-              </small>
-
-              <strong>
-                Food stories nearby
-              </strong>
-            </div>
-
-          </div>
-
-        </div>
-
       </section>
 
 
@@ -2529,11 +2154,7 @@ export default function Community({
                 ? "fk-community-tab active"
                 : "fk-community-tab"
             }
-            onClick={() =>
-              setActiveTab(
-                "saved"
-              )
-            }
+            onClick={() => { setActiveTab("saved"); setSelectedTrendingTopic(null); }}
           >
             <Bookmark
               size={18}
@@ -2555,11 +2176,7 @@ export default function Community({
                 ? "fk-community-tab active"
                 : "fk-community-tab"
             }
-            onClick={() =>
-              setActiveTab(
-                "my-posts"
-              )
-            }
+            onClick={() => { setActiveTab("my-posts"); setSelectedTrendingTopic(null); }}
           >
             <Users
               size={18}
@@ -2571,15 +2188,9 @@ export default function Community({
 
 
         <div className="fk-toolbar-search">
-
-          <Search
-            size={17}
-          />
-
-          <span>
-            Discover food stories
-          </span>
-
+          <Search size={18} aria-hidden="true" />
+          <input type="search" aria-label="Search loaded food stories" placeholder="Search food stories…" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} />
+          {searchQuery && <button type="button" className="fkc-clear-search" aria-label="Clear search" onClick={() => setSearchQuery("")}>×</button>}
         </div>
 
       </section>
@@ -2588,6 +2199,26 @@ export default function Community({
       {/* ======================================================
           STATUS
       ====================================================== */}
+
+      {moderationAlert && (
+        <div role="alert" style={{
+          position: "fixed", top: 18, right: 18, zIndex: 10000,
+          width: "min(420px, calc(100vw - 36px))",
+          color: "#fff7ed", background: "#251914",
+          border: "1px solid #c77652", borderRadius: 14, padding: 16,
+          boxShadow: "0 12px 32px rgba(0,0,0,.35)", boxSizing: "border-box",
+        }}>
+          <div style={{display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between"}}>
+            <strong>{moderationAlert.title}</strong>
+            <button type="button" aria-label="Dismiss moderation alert"
+              onClick={() => setModerationAlert(null)}
+              style={{background: "transparent", color: "inherit", border: 0, cursor: "pointer", fontSize: 22, lineHeight: 1}}>
+              ×
+            </button>
+          </div>
+          <p style={{margin: "10px 0 0", lineHeight: 1.5}}>{moderationAlert.message}</p>
+        </div>
+      )}
 
       {(error ||
         success) && (
@@ -2621,116 +2252,7 @@ export default function Community({
             LEFT
         ==================================================== */}
 
-        <div className="fk-feed-column">
-
-          <div className="fk-feed-heading">
-
-            <div>
-
-              <span>
-                COMMUNITY FEED
-              </span>
-
-              <h2>
-                What's cooking?
-              </h2>
-
-            </div>
-
-
-            <div className="fk-feed-heading-badge">
-
-              <Flame
-                size={16}
-              />
-
-              Fresh stories
-
-            </div>
-
-          </div>
-
-
-          {loading ? (
-
-            <div className="fk-empty-state">
-
-              <RefreshCw
-                size={23}
-                className="fk-loading-icon"
-              />
-
-              <strong>
-                Loading your food community...
-              </strong>
-
-            </div>
-
-          ) : visibleFeed.length ===
-            0 ? (
-
-            <div className="fk-empty-state">
-
-              <ChefHat
-                size={35}
-              />
-
-              <strong>
-                {selectedTrendingTopic
-                  ? `No ${selectedTrendingTopic.label} stories yet.`
-                  : activeTab === "saved"
-                    ? "No saved stories yet."
-                    : activeTab === "my-posts"
-                      ? "You haven't shared anything yet."
-                      : "Nothing has been shared yet."}
-              </strong>
-
-              <span>
-                FoodKindl gets better when
-                someone shares the first
-                story.
-              </span>
-
-              {activeTab !==
-                "saved" && (
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    selectPostType(
-                      "post"
-                    )
-                  }
-                >
-                  Create a post
-                </button>
-
-              )}
-
-            </div>
-
-          ) : (
-
-            <div className="fk-feed-list">
-              {visibleFeed.map(
-                renderFeedCard
-              )}
-            </div>
-
-          )}
-
-        </div>
-
-
-        {/* ====================================================
-            RIGHT
-        ==================================================== */}
-
-        <aside className="fk-community-sidebar">
-
-          {/* ==================================================
-              CREATE POST
-          ================================================== */}
+        <div className="fkc-publish-column">
 
           <section className="fk-create-card">
 
@@ -2880,6 +2402,7 @@ export default function Community({
 
             <form
               className="fk-composer"
+              ref={composerRef}
               onSubmit={
                 createPost
               }
@@ -3202,6 +2725,84 @@ export default function Community({
           )}
 
 
+        </div>
+        <div className="fk-feed-column">
+          <div className="fk-feed-heading">
+            <div>
+              <h2>{activeTab === "saved" ? "Saved stories" : activeTab === "my-posts" ? "My posts" : "Community stories"}</h2>
+              {selectedTrendingTopic && <p className="fkc-active-topic">Topic: {selectedTrendingTopic.label} <button type="button" onClick={() => setSelectedTrendingTopic(null)}>Clear</button></p>}
+            </div>
+            <button type="button" className="fkc-refresh" disabled={loading} onClick={loadCommunity} aria-label="Refresh community stories"><RefreshCw size={17} aria-hidden="true" /> Refresh</button>
+          </div>
+
+          {loading ? (
+
+            <div className="fk-empty-state">
+
+              <RefreshCw
+                size={23}
+                className="fk-loading-icon"
+              />
+
+              <strong>
+                Loading your food community...
+              </strong>
+
+            </div>
+
+          ) : visibleFeed.length ===
+            0 ? (
+
+            <div className="fk-empty-state">
+              <div className="fkc-empty-icon"><ChefHat size={34} aria-hidden="true" /></div>
+              <strong>{query
+                ? "No matching stories"
+                : selectedTrendingTopic
+                  ? `No ${selectedTrendingTopic.label} stories yet`
+                  : activeTab === "saved"
+                    ? "No saved stories yet"
+                    : activeTab === "my-posts"
+                      ? "Your food story starts here"
+                      : "Be the first to share something delicious"}</strong>
+              <span>{query
+                ? "Try a different dish, place or name."
+                : activeTab === "saved"
+                  ? "Save the recipes and food discoveries you want to revisit."
+                  : "Share a favourite dish, a home-cooked meal or a great local food find."}</span>
+              {query ? (
+                <button type="button" onClick={() => setSearchQuery("")}>Clear search</button>
+              ) : activeTab === "saved" ? (
+                <button type="button" onClick={() => setActiveTab("feed")}>Explore the feed</button>
+              ) : (
+                <button type="button" onClick={() => selectPostType("post")}>Share your story <ArrowRight size={16} aria-hidden="true" /></button>
+              )}
+            </div>
+
+          ) : (
+
+            <div className="fk-feed-list">
+              {visibleFeed.map(
+                renderFeedCard
+              )}
+            </div>
+
+          )}
+
+        </div>
+
+
+        {/* ====================================================
+            RIGHT
+        ==================================================== */}
+
+        <aside className="fk-community-sidebar">
+
+          {/* ==================================================
+              CREATE POST
+          ================================================== */}
+
+
+
           {/* ==================================================
               TRENDING
           ================================================== */}
@@ -3219,22 +2820,18 @@ export default function Community({
                 </span>
 
                 <strong>
-                  Trending bites
+                  Explore food topics
                 </strong>
 
               </div>
 
-              <span className="fk-see-all">
-                Explore
-              </span>
+
 
             </div>
 
 
             <p className="fk-side-description">
-              See what the FoodKindl
-              community is talking about
-              today.
+              Find stories by your favourite foods and experiences.
             </p>
 
 

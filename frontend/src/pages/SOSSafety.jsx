@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import api from "../api";
-import "../styles/SOSSafety.css";
+import "../styles/SOSSafetyEditorial.css";
 
 export default function SOSSafety() {
   // =====================================================
@@ -55,6 +55,11 @@ export default function SOSSafety() {
   const [smsFailedCount, setSmsFailedCount] = useState(0);
 
   const [deliveryKnown, setDeliveryKnown] = useState(false);
+  const [smsOutcomeLabel, setSmsOutcomeLabel] = useState("Reported sent");
+  const [statusCheck, setStatusCheck] = useState("checking");
+  const [trackingStatus, setTrackingStatus] = useState("idle");
+  const trackingVersionRef = useRef(0);
+  const sosActionRef = useRef(false);
 
   const liveWatchIdRef = useRef(null);
   const componentMountedRef = useRef(true);
@@ -64,6 +69,7 @@ export default function SOSSafety() {
   // =====================================================
 
   function stopLiveTracking() {
+    trackingVersionRef.current += 1;
     if (
       liveWatchIdRef.current !== null &&
       navigator.geolocation
@@ -81,15 +87,17 @@ export default function SOSSafety() {
   // =====================================================
 
   function startLiveTracking(sosEventId) {
+    stopLiveTracking();
     if (!sosEventId || !navigator.geolocation) {
-      console.error("GPS is not supported.");
+      setTrackingStatus("unavailable");
       return;
     }
+    const version = trackingVersionRef.current;
+    setTrackingStatus("waiting");
 
-    stopLiveTracking();
-
-    liveWatchIdRef.current =
-      navigator.geolocation.watchPosition(
+    try {
+      liveWatchIdRef.current =
+        navigator.geolocation.watchPosition(
         async (position) => {
           const location = {
             latitude: position.coords.latitude,
@@ -97,9 +105,9 @@ export default function SOSSafety() {
             accuracy: position.coords.accuracy,
           };
 
-          if (componentMountedRef.current) {
-            setSosLocation(location);
-          }
+          if (!componentMountedRef.current || version !== trackingVersionRef.current) return;
+          setSosLocation(location);
+          setTrackingStatus("updating");
 
           try {
             await api.post(
@@ -111,23 +119,22 @@ export default function SOSSafety() {
               }
             );
 
-            console.log(
-              "Live GPS location updated:",
-              location
-            );
+            if (componentMountedRef.current && version === trackingVersionRef.current) {
+              setTrackingStatus("sent");
+            }
           } catch (error) {
-            console.error(
-              "GPS update failed:",
-              error.response?.data || error
-            );
+            if (componentMountedRef.current && version === trackingVersionRef.current) {
+              setTrackingStatus("failed");
+            }
+            console.error("GPS update failed:", error.response?.status || error.message);
           }
         },
 
         (error) => {
-          console.error(
-            "Live GPS tracking error:",
-            error.message
-          );
+          if (componentMountedRef.current && version === trackingVersionRef.current) {
+            setTrackingStatus("unavailable");
+          }
+          console.error("Live GPS tracking error:", error.message);
         },
 
         {
@@ -135,7 +142,11 @@ export default function SOSSafety() {
           maximumAge: 0,
           timeout: 20000,
         }
-      );
+        );
+    } catch (error) {
+      if (componentMountedRef.current) setTrackingStatus("unavailable");
+      console.error("GPS tracking could not start:", error.message);
+    }
   }
 
   // =====================================================
@@ -183,18 +194,21 @@ export default function SOSSafety() {
   // =====================================================
 
   async function loadActiveSOS() {
+    setStatusCheck("checking");
     try {
       const response = await api.get(
-        "/safety/sos/active/"
+        "/safety/sos/active/", { timeout: 8000 }
       );
 
       if (!componentMountedRef.current) return;
+      if (typeof response.data?.active !== "boolean") {
+        throw new Error("SOS status could not be verified.");
+      }
+      setStatusCheck("known");
+      if (statusCheck === "unknown") setSosError("");
 
-      if (
-        response.data?.active === true &&
-        response.data?.sos
-      ) {
-        const sos = response.data.sos;
+      if (response.data.active === true) {
+        const sos = response.data.sos || {};
 
         setSosActive(true);
         setSosId(sos.id);
@@ -218,6 +232,8 @@ export default function SOSSafety() {
 
         if (sos.id) {
           startLiveTracking(sos.id);
+        } else {
+          setTrackingStatus("unavailable");
         }
       } else {
         stopLiveTracking();
@@ -225,9 +241,11 @@ export default function SOSSafety() {
         setSosActive(false);
         setSosId(null);
         setSosLocation(null);
+        setTrackingStatus("idle");
         setDeliveryKnown(false);
       }
     } catch (requestError) {
+      if (componentMountedRef.current) setStatusCheck("unknown");
       console.warn(
         "Unable to load active SOS:",
         requestError.response?.data || requestError
@@ -472,7 +490,7 @@ export default function SOSSafety() {
   // =====================================================
 
   async function activateSOS() {
-    if (sosLoading || sosActive) {
+    if (sosLoading || sosActive || sosActionRef.current || loadingContacts || statusCheck !== "known") {
       return;
     }
 
@@ -483,6 +501,7 @@ export default function SOSSafety() {
       return;
     }
 
+    sosActionRef.current = true;
     setSosLoading(true);
 
     setSosError("");
@@ -531,11 +550,6 @@ export default function SOSSafety() {
         }
       );
 
-      console.log(
-        "SOS backend response:",
-        response.data
-      );
-
       // STEP 3: SAVE SOS ID
 
       const sosData =
@@ -550,52 +564,34 @@ export default function SOSSafety() {
       // was created, even if SMS delivery failed.
 
       setSosActive(true);
+      setStatusCheck("known");
 
       if (returnedSosId) {
         startLiveTracking(returnedSosId);
+      } else {
+        setTrackingStatus("unavailable");
       }
 
-      // STEP 4: GET SMS DELIVERY RESULT
-
-      const smsSent = Number(
-        response.data?.sms_sent ??
-          response.data?.sms_started ??
-          sosData?.sms_sent ??
-          sosData?.sms_started ??
-          0
-      );
-
-      const smsFailed = Number(
-        response.data?.sms_failed ??
-          sosData?.sms_failed ??
-          0
-      );
-
-      setSmsSentCount(smsSent);
-      setSmsFailedCount(smsFailed);
-
-      setDeliveryKnown(true);
-
-      // STEP 5: SMS SUCCESS
-
-      if (smsSent > 0) {
-        setSosMessage(
-          response.data?.detail ||
-            "SOS activated. Emergency SMS alerts were sent."
-        );
-
-        setSosError("");
-        return;
+      // SMS counts are indications from the backend, not proof of receipt.
+      const count = value => (typeof value === "number" ||
+        (typeof value === "string" && value.trim() !== "")) &&
+        Number.isInteger(Number(value)) && Number(value) >= 0
+          ? Number(value) : null;
+      const sent = count(response.data?.sms_sent ?? sosData?.sms_sent);
+      const started = count(response.data?.sms_started ?? sosData?.sms_started);
+      const failed = count(response.data?.sms_failed ?? sosData?.sms_failed);
+      const reported = sent ?? started;
+      setSmsSentCount(reported);
+      setSmsFailedCount(failed);
+      setSmsOutcomeLabel(sent != null ? "Reported sent" : "Dispatch started");
+      setDeliveryKnown(reported != null || failed != null);
+      if (reported > 0) {
+        setSosMessage("SOS is active. SMS dispatch was reported; receipt is not confirmed.");
+        if (failed > 0) setSosError("Some messages reportedly failed. Contact trusted people directly if possible.");
+      } else {
+        setSosMessage("");
+        setSosError("SOS is active, but SMS dispatch is not confirmed. Contact trusted people or emergency services directly if needed.");
       }
-
-      // STEP 6: SMS FAILED
-
-      setSosMessage("");
-
-      setSosError(
-        response.data?.detail ||
-          "SOS is active, but SMS delivery may have failed. Contact emergency services if needed."
-      );
     } catch (requestError) {
       console.error(
         "SOS activation failed:",
@@ -606,14 +602,17 @@ export default function SOSSafety() {
       setSosActive(false);
       setSosId(null);
       setDeliveryKnown(false);
+      setStatusCheck("unknown");
+      setTrackingStatus("idle");
 
       stopLiveTracking();
 
       setSosError(
         requestError.response?.data?.detail ||
-          "Unable to activate SOS. Please try again."
+          "SOS activation could not be confirmed. Check the alert status or contact someone directly."
       );
     } finally {
+      sosActionRef.current = false;
       setSosLoading(false);
     }
   }
@@ -623,14 +622,14 @@ export default function SOSSafety() {
   // =====================================================
 
   async function markSafe() {
+    if (sosActionRef.current || sosLoading || statusCheck === "checking") return;
     if (!sosId) {
-      setSosActive(false);
-      setDeliveryKnown(false);
-      setSosLocation(null);
-      stopLiveTracking();
+      setSosError("The active alert could not be identified. Refresh SOS status and try again. Ending the alert has not been confirmed.");
+      setStatusCheck("unknown");
       return;
     }
 
+    sosActionRef.current = true;
     try {
       setSosLoading(true);
       setSosError("");
@@ -645,6 +644,8 @@ export default function SOSSafety() {
       setSosActive(false);
       setSosId(null);
       setSosLocation(null);
+      setTrackingStatus("idle");
+      setStatusCheck("known");
 
       setSmsSentCount(0);
       setSmsFailedCount(0);
@@ -665,485 +666,169 @@ export default function SOSSafety() {
           "Unable to update your safety status."
       );
     } finally {
+      sosActionRef.current = false;
       setSosLoading(false);
     }
   }
 
   // =====================================================
-  // PAGE UI
+  // PAGE UI — emergency action first, contact management alongside.
   // =====================================================
+  const statusLabel = statusCheck === "checking" ? "Checking alert status"
+    : sosActive ? (statusCheck === "unknown" ? "Active · status unconfirmed" : "SOS active")
+    : statusCheck === "unknown" ? "Alert status unconfirmed"
+    : "No active SOS";
+  const locationAccuracy = sosLocation?.accuracy != null &&
+    String(sosLocation.accuracy).trim() !== "" &&
+    Number.isFinite(Number(sosLocation.accuracy)) && Number(sosLocation.accuracy) >= 0
+      ? Math.round(Number(sosLocation.accuracy)) : null;
+  const trackingLabel = {
+    idle: "Live updates not running",
+    waiting: "Waiting for a location update",
+    updating: "Sending location update…",
+    sent: "Location update accepted by the server",
+    unavailable: "Location tracking unavailable",
+    failed: "Latest location update failed",
+  }[trackingStatus];
+  const canActivate = !sosActive && !sosLoading && !loadingContacts && contacts.length > 0 && statusCheck === "known";
+  const contactCountLabel = contacts.length === 1 ? "1 trusted contact" : `${contacts.length} trusted contacts`;
+
+  function callHref(number) {
+    const clean = String(number || "").replace(/[\s().-]/g, "");
+    return /^\+?\d{6,15}$/.test(clean) ? `tel:${clean}` : null;
+  }
 
   return (
-    <main className="sos-safety-page">
+    <main className="fk-sos-editorial">
+      <div className="fks-wrap">
+        <Link to="/connect-dashboard" className="fks-back"><ArrowLeft size={17} /> Back to dashboard</Link>
+        <header className="fks-header">
+          <div className="fks-header-icon"><ShieldCheck size={30} aria-hidden="true" /></div>
+          <div>
+            <h1>Safety &amp; SOS</h1>
+            <p>Send an emergency alert to people you trust, with your location when available.</p>
+          </div>
+        </header>
 
-      {/* TOPBAR */}
+        <aside className="fks-emergency-note" aria-label="Important emergency guidance">
+          <AlertTriangle size={22} aria-hidden="true" />
+          <div><strong>In immediate danger?</strong><p>Contact local emergency services directly. FoodKindl is not an emergency-response service; do not wait for an app alert.</p></div>
+        </aside>
 
-      <div className="sos-topbar">
-        <Link
-          to="/connect-dashboard"
-          className="sos-back-link"
-        >
-          <ArrowLeft size={18} />
-          <span>Back to Dashboard</span>
-        </Link>
-      </div>
+        <div className="fks-layout">
+          <section className={`fks-card fks-control${sosActive ? " is-active" : ""}`} aria-labelledby="fks-control-heading">
+            <div className="fks-control-top">
+              <div><h2 id="fks-control-heading">Emergency alert</h2><p>One tap requests an SOS alert to your trusted contacts.</p></div>
+              <span className={`fks-status-pill ${sosActive ? "is-active" : statusCheck === "known" ? "is-inactive" : "is-unknown"}`} role="status"><i aria-hidden="true" />{statusLabel}</span>
+            </div>
 
-      {/* HERO */}
-
-      <section className="sos-hero">
-        <div className="sos-hero-pill">
-          <ShieldAlert size={16} />
-          PERSONAL SAFETY
-        </div>
-
-        <h1>
-          SOS &amp;{" "}
-          <span>Trusted Contacts</span>
-        </h1>
-
-        <p>
-          Add people you trust. Tap SOS once to send
-          an emergency alert and your available location.
-        </p>
-      </section>
-
-      {/* MAIN LAYOUT */}
-
-      <section className="sos-layout">
-
-        {/* TRUSTED CONTACTS */}
-
-        <article className="sos-panel trusted-contacts-panel">
-
-          <div className="sos-panel-header">
-            <div>
-              <span className="sos-kicker">
-                YOUR SAFETY NETWORK
-              </span>
-
-              <h2>Trusted Contacts</h2>
-
-              <p>
-                Add up to three people who should
-                receive your SOS alerts.
+            <div className="fks-action-area">
+              <button
+                type="button"
+                className={`fks-sos-button${sosActive ? " is-alert-active" : ""}`}
+                onClick={activateSOS}
+                disabled={!canActivate}
+                aria-label={sosActive ? "SOS already active" : sosLoading ? "Sending SOS" : "Activate SOS"}
+              >
+                <AlertTriangle size={34} strokeWidth={2.1} aria-hidden="true" />
+                <span className="fks-sos-button-title">SOS</span>
+                <span>{sosActive ? "Alert active" : sosLoading ? "Sending alert…" : statusCheck === "checking" || loadingContacts ? "Checking readiness…" : statusCheck === "unknown" ? "Refresh alert status" : contacts.length === 0 ? "Add a trusted contact" : "Tap once to activate"}</span>
+              </button>
+              <p className="fks-action-hint" role="status">
+                {sosActive ? (sosLoading ? "Ending the current alert…" : "Your SOS is active. End it using I’m safe when you are safe.")
+                  : sosLoading ? "Requesting your available location and sending the alert."
+                  : statusCheck === "checking" ? "Checking for an existing alert…"
+                  : statusCheck === "unknown" ? "Alert status could not be verified. Refresh status before trying again."
+                  : loadingContacts ? "Loading trusted contacts…"
+                  : contacts.length === 0 ? "Add at least one trusted contact to enable SOS."
+                  : `Alert your ${contactCountLabel}. Use SOS only when you need help.`}
               </p>
+              {!sosActive && !loadingContacts && contacts.length === 0 && (
+                <a className="fks-inline-link" href="#fks-contacts" onClick={() => setShowContactForm(true)}><Plus size={15} /> Add a trusted contact</a>
+              )}
+              {!sosActive && statusCheck === "unknown" && (
+                <button type="button" className="fks-secondary" onClick={loadActiveSOS} disabled={sosLoading}>Refresh alert status</button>
+              )}
             </div>
-
-            <div className="trusted-contact-count">
-              {contacts.length}/3
-            </div>
-          </div>
-
-          {/* CONTACT ERROR */}
-
-          {contactsError && (
-            <div className="sos-error-message">
-              <AlertTriangle size={16} />
-              {contactsError}
-            </div>
-          )}
-
-          {/* LOADING */}
-
-          {loadingContacts && (
-            <div className="trusted-contact-empty">
-              Loading trusted contacts...
-            </div>
-          )}
-
-          {/* EMPTY CONTACTS */}
-
-          {!loadingContacts &&
-            contacts.length === 0 && (
-              <div className="trusted-contact-empty">
-                <ContactRound size={31} />
-
-                <strong>
-                  No trusted contacts yet
-                </strong>
-
-                <span>
-                  Add someone before using SOS.
-                </span>
+            {!sosActive ? (
+              <>
+                <div className="fks-expectations">
+                  <div><span className="fks-feature-icon"><Phone size={20} /></span><span><strong>Emergency SMS</strong><small>Sent through the alert service to saved contacts; receipt is not guaranteed.</small></span></div>
+                  <div><span className="fks-feature-icon"><MapPin size={20} /></span><span><strong>Location sharing</strong><small>Uses available GPS with permission. Updates require this page to remain open and connected.</small></span></div>
+                </div>
+              </>
+            ) : (
+              <div className="fks-active-content">
+                <div className="fks-active-banner" role="status"><ShieldAlert size={30} aria-hidden="true" /><div><strong>SOS activated</strong><p>The alert is active. This does not confirm that a contact has received it.</p></div></div>
+                <section className="fks-status-card">
+                  <div className="fks-status-heading"><MapPin size={20} /><h3>Location</h3></div>
+                  <p className="fks-status-value">{sosLocation ? "Location available" : "Location unavailable"}</p>
+                  <p>{locationAccuracy != null ? `Estimated accuracy: ${locationAccuracy} metres` : "Accuracy not available"}</p>
+                  <p className={`fks-tracking-line${["failed","unavailable"].includes(trackingStatus) ? " is-warning" : ""}`}>{trackingLabel || "Location status unknown"}</p>
+                  <p className="fks-microcopy">Keep this page open and connected for location updates.</p>
+                  {locationAccuracy != null && locationAccuracy > 100 && <p className="fks-warning-text">Location may be inaccurate. Only move if it is safe to do so.</p>}
+                </section>
+                <section className="fks-status-card">
+                  <div className="fks-status-heading"><Phone size={20} /><h3>SMS status</h3></div>
+                  {deliveryKnown ? (
+                    <div className="fks-sms-grid">
+                      <div><strong>{smsSentCount ?? "—"}</strong><span>{smsOutcomeLabel}</span></div>
+                      <div className={smsFailedCount > 0 ? "is-warning" : ""}><strong>{smsFailedCount ?? "—"}</strong><span>Reported failed</span></div>
+                    </div>
+                  ) : <p>SMS dispatch status is unavailable. Receipt has not been confirmed.</p>}
+                  <p className="fks-microcopy">Reported dispatch is not a delivery receipt.</p>
+                </section>
+                <button type="button" className="fks-safe-button" onClick={markSafe} disabled={sosLoading || statusCheck === "checking"}><CheckCircle2 size={21} />{sosLoading ? "Ending alert…" : "I’m safe — end SOS"}</button>
+                {(!sosId || statusCheck === "unknown") && <button type="button" className="fks-secondary" onClick={loadActiveSOS} disabled={sosLoading || statusCheck === "checking"}>Refresh alert status</button>}
               </div>
             )}
+            {sosError && <div className="fks-feedback fks-error" role="alert"><AlertTriangle size={19} /><span>{sosError}</span></div>}
+            {sosMessage && <div className={`fks-feedback ${sosActive ? "fks-info" : "fks-success"}`} role="status">{sosActive ? <ShieldAlert size={19} /> : <CheckCircle2 size={19} />}<span>{sosMessage}</span></div>}
+          </section>
 
-          {/* CONTACT LIST */}
-
-          {!loadingContacts &&
-            contacts.length > 0 && (
-              <div className="trusted-contact-list">
-                {contacts.map((contact) => (
-                  <div
-                    key={contact.id}
-                    className="trusted-contact-row"
-                  >
-                    <div className="trusted-contact-icon">
-                      <UserRound size={20} />
+          <aside id="fks-contacts" className="fks-card fks-contacts" aria-labelledby="fks-contacts-heading">
+            <div className="fks-contacts-heading">
+              <span className="fks-contact-header-icon"><ContactRound size={24} /></span>
+              <div><h2 id="fks-contacts-heading">Trusted contacts</h2><p>People who can receive your SOS.</p></div>
+              <span className="fks-contact-count" aria-label={`${contacts.length} of 3 contacts`}>{contacts.length}/3</span>
+            </div>
+            <div className="fks-contact-progress" aria-hidden="true">
+              {[0,1,2].map(index => <i key={index} className={index < contacts.length ? "is-filled" : ""} />)}
+            </div>
+            {contactsError && <div className="fks-feedback fks-error" role="alert"><AlertTriangle size={17} /><span>{contactsError}</span></div>}
+            {loadingContacts ? <p className="fks-loading" role="status">Loading trusted contacts…</p> : (
+              contacts.length ? <div className="fks-contact-list">
+                {contacts.map(contact => (
+                  <article key={contact.id} className="fks-contact-row">
+                    <div className="fks-contact-avatar"><UserRound size={22} aria-hidden="true" /></div>
+                    <div className="fks-contact-info"><strong>{contact.name}</strong><span>{contact.relationship || "Trusted contact"}</span>
+                      {callHref(contact.phone_number) ? <a href={callHref(contact.phone_number)}><Phone size={14} />{contact.phone_number}</a> : <small>{contact.phone_number}</small>}
                     </div>
-
-                    <div className="trusted-contact-info">
-                      <strong>
-                        {contact.name}
-                      </strong>
-
-                      <span>
-                        {contact.relationship ||
-                          "Trusted contact"}
-                      </span>
-
-                      <small>
-                        <Phone size={12} />
-                        {contact.phone_number}
-                      </small>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="trusted-contact-delete"
-                      disabled={
-                        deletingContactId === contact.id
-                      }
-                      onClick={() =>
-                        deleteTrustedContact(contact)
-                      }
-                      aria-label={`Remove ${contact.name}`}
-                    >
-                      {deletingContactId === contact.id
-                        ? "..."
-                        : <Trash2 size={17} />}
+                    <button type="button" className="fks-delete-button" onClick={() => deleteTrustedContact(contact)} disabled={deletingContactId != null} aria-label={`Remove ${contact.name}`} title="Remove contact">
+                      {deletingContactId === contact.id ? "…" : <Trash2 size={18} />}
                     </button>
-                  </div>
+                  </article>
                 ))}
-              </div>
+              </div> : <div className="fks-empty"><ContactRound size={29} aria-hidden="true" /><strong>{contactsError ? "Contacts unavailable" : "Add someone you trust"}</strong><p>{contactsError ? "Reload your contact list to try again." : "Save up to three contacts to enable the SOS feature."}</p></div>
             )}
-
-          {/* ADD CONTACT BUTTON */}
-
-          {contacts.length < 3 &&
-            !showContactForm && (
-              <button
-                type="button"
-                className="add-trusted-contact-button"
-                onClick={() =>
-                  setShowContactForm(true)
-                }
-              >
-                <Plus size={18} />
-                Add Trusted Contact
-              </button>
+            {contactsError && !loadingContacts && <button type="button" className="fks-secondary fks-full" onClick={loadContacts}>Reload contacts</button>}
+            {!loadingContacts && contacts.length < 3 && !showContactForm && (
+              <button type="button" className="fks-add-button" onClick={() => setShowContactForm(true)}><Plus size={19} /> Add trusted contact</button>
             )}
-
-          {/* CONTACT FORM */}
-
-          {showContactForm && (
-            <form
-              className="trusted-contact-form"
-              onSubmit={addTrustedContact}
-            >
-              <div className="trusted-contact-form-header">
-                <strong>
-                  Add Trusted Contact
-                </strong>
-
-                <button
-                  type="button"
-                  aria-label="Close"
-                  onClick={() => {
-                    setShowContactForm(false);
-
-                    setContactForm({
-                      name: "",
-                      relationship: "",
-                      phone_number: "",
-                    });
-                  }}
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <label>
-                Name
-
-                <input
-                  type="text"
-                  name="name"
-                  value={contactForm.name}
-                  onChange={handleContactChange}
-                  placeholder="Full name"
-                  required
-                />
-              </label>
-
-              <label>
-                Relationship
-
-                <input
-                  type="text"
-                  name="relationship"
-                  value={contactForm.relationship}
-                  onChange={handleContactChange}
-                  placeholder="Friend, family..."
-                />
-              </label>
-
-              <label>
-                Phone number
-
-                <input
-                  type="tel"
-                  name="phone_number"
-                  value={contactForm.phone_number}
-                  onChange={handleContactChange}
-                  placeholder="+91 98765 43210"
-                  required
-                />
-              </label>
-
-              <button
-                type="submit"
-                className="save-trusted-contact-button"
-                disabled={savingContact}
-              >
-                {savingContact
-                  ? "Saving..."
-                  : "Save Trusted Contact"}
-              </button>
-            </form>
-          )}
-        </article>
-
-        {/* SOS CONTROL */}
-
-        <article
-          className={
-            sosActive
-              ? "sos-panel sos-control-panel active"
-              : "sos-panel sos-control-panel"
-          }
-        >
-          <div className="sos-control-top">
-            <span className="sos-kicker">
-              EMERGENCY CONTROL
-            </span>
-
-            <h2>
-              {sosActive
-                ? "SOS Active"
-                : "Tap for SOS"}
-            </h2>
-
-            <p>
-              {sosActive
-                ? deliveryKnown
-                  ? "Emergency SMS alerts were processed for your trusted contacts."
-                  : "An SOS event is currently active."
-                : "Tap once to send an emergency SMS alert and your current location."}
-            </p>
-          </div>
-
-          {/* ONE-TAP SOS BUTTON */}
-
-          {!sosActive && (
-            <button
-              type="button"
-              className="sos-hold-button"
-              onClick={activateSOS}
-              disabled={sosLoading}
-              aria-label="Activate SOS"
-            >
-              <ShieldAlert size={44} />
-
-              <strong>
-                {sosLoading ? "SENDING..." : "SOS"}
-              </strong>
-
-              <small>
-                Tap once to activate SOS
-              </small>
-            </button>
-          )}
-
-          {/* ACTIVE SOS */}
-
-          {sosActive && (
-            <div className="sos-active-state">
-              <div className="sos-active-icon">
-                <AlertTriangle size={38} />
-              </div>
-
-              <strong>
-                SOS Activated
-              </strong>
-
-              {/* GPS LOCATION STATUS */}
-
-              {sosLocation ? (
-                <div className="sos-location-ready">
-                  <MapPin size={15} />
-
-                  <span>
-                    Location attached
-
-                    <small>
-                      GPS accuracy:{" "}
-                      {Number.isFinite(
-                        Number(sosLocation.accuracy)
-                      )
-                        ? `${Math.round(
-                            Number(sosLocation.accuracy)
-                          )} metres`
-                        : "Unknown"}
-                    </small>
-                  </span>
-                </div>
-              ) : (
-                <div className="sos-location-unavailable">
-                  <MapPin size={15} />
-                  Location unavailable
-                </div>
-              )}
-
-              {/* GPS ACCURACY WARNING */}
-
-              {sosLocation &&
-                Number(sosLocation.accuracy) > 100 && (
-                  <div className="gps-warning">
-                    GPS accuracy is low. Move to an open
-                    area for a better location reading.
-                  </div>
-                )}
-
-              {/* SMS DELIVERY STATUS */}
-
-              {deliveryKnown && (
-                <div className="sos-sms-result">
-                  {smsSentCount > 0
-                    ? <CheckCircle2 size={18} />
-                    : <AlertTriangle size={18} />}
-
-                  <div>
-                    <strong>
-                      Alert delivery status
-                    </strong>
-
-                    <div className="sos-channel-results">
-                      <span
-                        className={
-                          smsSentCount > 0
-                            ? "success"
-                            : "failed"
-                        }
-                      >
-                        SMS:{" "}
-                        {smsSentCount > 0
-                          ? `${smsSentCount} sent`
-                          : `${smsFailedCount} failed`}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {!deliveryKnown && (
-                <div className="sos-sms-result">
-                  <ShieldCheck size={18} />
-
-                  <div>
-                    <strong>
-                      SOS remains active
-                    </strong>
-
-                    <div className="sos-channel-results">
-                      <span>
-                        Delivery status was recorded
-                        during the original activation.
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* I'M SAFE BUTTON */}
-
-              <button
-                type="button"
-                className="mark-safe-button"
-                onClick={markSafe}
-                disabled={sosLoading}
-              >
-                <CheckCircle2 size={18} />
-
-                {sosLoading
-                  ? "Updating..."
-                  : "I'm Safe"}
-              </button>
-            </div>
-          )}
-
-          {/* SUCCESS MESSAGE */}
-
-          {sosMessage && (
-            <div className="sos-success-message">
-              <CheckCircle2 size={16} />
-              {sosMessage}
-            </div>
-          )}
-
-          {/* ERROR MESSAGE */}
-
-          {sosError && (
-            <div className="sos-error-message">
-              <AlertTriangle size={16} />
-              {sosError}
-            </div>
-          )}
-
-          {/* INFORMATION */}
-
-          <div className="sos-info-list">
-            <div>
-              <ShieldCheck size={16} />
-
-              <span>
-                FoodKindl sends emergency SMS alerts
-                to your trusted contacts when SOS is activated.
-              </span>
-            </div>
-
-            <div>
-              <MapPin size={16} />
-
-              <span>
-                Your current location is included
-                when location permission is granted.
-              </span>
-            </div>
-
-            <div>
-              <ShieldCheck size={16} />
-
-              <span>
-                If SMS delivery fails, contact your
-                trusted contacts or local emergency services.
-              </span>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      {/* DISCLAIMER */}
-
-      <section className="sos-disclaimer">
-        <AlertTriangle size={20} />
-
-        <p>
-          FoodKindl does not provide emergency services.
-          SOS helps alert people you trust and does not
-          replace local emergency services.
-        </p>
-      </section>
+            {showContactForm && contacts.length < 3 && (
+              <form className="fks-contact-form" onSubmit={addTrustedContact}>
+                <div className="fks-form-head"><h3>New trusted contact</h3><button type="button" className="fks-delete-button" aria-label="Close contact form" disabled={savingContact} onClick={() => { setShowContactForm(false); setContactForm({name:"",relationship:"",phone_number:""}); }}><X size={19} /></button></div>
+                <label>Full name<input name="name" value={contactForm.name} onChange={handleContactChange} placeholder="Contact name" required /></label>
+                <label>Relationship<input name="relationship" value={contactForm.relationship} onChange={handleContactChange} placeholder="Friend, family…" /></label>
+                <label>Phone number<input type="tel" name="phone_number" value={contactForm.phone_number} onChange={handleContactChange} placeholder="+91 …" required /></label>
+                <button type="submit" className="fks-add-button" disabled={savingContact || loadingContacts}>{savingContact ? "Saving…" : "Save contact"}</button>
+              </form>
+            )}
+            {!loadingContacts && contacts.length >= 3 && <p className="fks-contact-limit">You have reached the three-contact limit.</p>}
+            <div className="fks-contact-note"><ShieldCheck size={18} /><p>Choose people who have agreed to receive your emergency alerts. Check their phone numbers before you need SOS.</p></div>
+          </aside>
+        </div>
+      </div>
     </main>
   );
 }

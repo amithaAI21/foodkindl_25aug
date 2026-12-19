@@ -6,15 +6,22 @@ Routes API enabled, and an active billing account.
 
 import math
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 from django.conf import settings
-from rest_framework.decorators import api_view
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    permission_classes,
+    throttle_classes,
+)
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 
 from .models import Restaurant
-
 
 GOOGLE_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
 TIMEOUT = 15
@@ -392,6 +399,8 @@ def search_restaurants_near_start(query, latitude, longitude):
 
 
 @api_view(["GET"])
+@permission_classes([AllowAny])
+@authentication_classes([])
 def nearby_restaurants(request):
     """Return popular restaurant markers around a selected start location."""
     if not api_key():
@@ -527,6 +536,8 @@ def category(kind):
 
 
 @api_view(["GET"])
+@permission_classes([AllowAny])
+@authentication_classes([])
 def location_suggestions(request):
     query = str(request.query_params.get("q", "")).strip()
 
@@ -582,6 +593,8 @@ def location_suggestions(request):
 
 
 @api_view(["POST"])
+@permission_classes([AllowAny])
+@authentication_classes([])
 def build_food_walk(request):
     if not api_key():
         return Response(
@@ -1046,5 +1059,310 @@ def build_food_walk(request):
     ) as exc:
         return Response(
             {"error": f"Google Maps route or places failed: {exc}"},
+            status=502,
+        )
+        
+
+# ==================================================
+# GOOGLE RESTAURANT DETAILS API
+# ==================================================
+
+class RestaurantDetailsThrottle(SimpleRateThrottle):
+    scope = "restaurant_details"
+    rate = "20/min"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": self.get_ident(request),
+        }
+
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([RestaurantDetailsThrottle])
+def restaurant_place_details(request):
+
+    place_id = str(
+        request.query_params.get("place_id") or ""
+    ).strip()
+
+    if not place_id:
+        return Response(
+            {"error": "Google Place ID is required."},
+            status=400,
+        )
+
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,300}", place_id):
+        return Response(
+            {"error": "Invalid Google Place ID."},
+            status=400,
+        )
+
+    if not api_key():
+        return Response(
+            {"error": "Google Maps API key is not configured."},
+            status=503,
+        )
+
+    url = (
+        f"https://places.googleapis.com/v1/places/{place_id}"
+    )
+
+    field_mask = ",".join([
+        "id",
+        "displayName",
+        "formattedAddress",
+        "nationalPhoneNumber",
+        "internationalPhoneNumber",
+        "websiteUri",
+        "googleMapsUri",
+        "primaryType",
+        "primaryTypeDisplayName",
+        "types",
+        "rating",
+        "userRatingCount",
+        "priceLevel",
+        "businessStatus",
+        "regularOpeningHours",
+        "currentOpeningHours",
+        "servesVegetarianFood",
+        "dineIn",
+        "takeout",
+        "delivery",
+        "editorialSummary",
+        "location",
+    ])
+
+    headers = {
+        "X-Goog-Api-Key": api_key(),
+        "X-Goog-FieldMask": field_mask,
+    }
+
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            timeout=15,
+        )
+
+        if response.status_code == 404:
+            return Response(
+                {"error": "Restaurant details not found."},
+                status=404,
+            )
+
+        response.raise_for_status()
+
+        item = response.json()
+
+        opening_hours = (
+            item.get("regularOpeningHours") or {}
+        )
+
+        current_hours = (
+            item.get("currentOpeningHours") or {}
+        )
+
+        primary_type = (
+            item.get("primaryTypeDisplayName") or {}
+        ).get("text", "")
+
+        price_levels = {
+            "PRICE_LEVEL_FREE": "Free",
+            "PRICE_LEVEL_INEXPENSIVE": "Budget friendly",
+            "PRICE_LEVEL_MODERATE": "Moderate",
+            "PRICE_LEVEL_EXPENSIVE": "Expensive",
+            "PRICE_LEVEL_VERY_EXPENSIVE": "Premium",
+        }
+
+        return Response({
+            "place_id": item.get("id", place_id),
+
+            "name": (
+                item.get("displayName") or {}
+            ).get("text", ""),
+
+            "cuisine": primary_type,
+
+            "place_types": item.get("types", []),
+
+            "address": item.get("formattedAddress", ""),
+
+            "phone": (
+                item.get("nationalPhoneNumber")
+                or item.get("internationalPhoneNumber")
+                or ""
+            ),
+
+            "international_phone": item.get(
+                "internationalPhoneNumber", ""
+            ),
+
+            "website": item.get("websiteUri", ""),
+
+            "google_maps_url": item.get(
+                "googleMapsUri", ""
+            ),
+
+            "rating": item.get("rating"),
+
+            "review_count": item.get("userRatingCount"),
+
+            "price_level": price_levels.get(
+                item.get("priceLevel"), ""
+            ),
+
+            "business_status": item.get(
+                "businessStatus", ""
+            ),
+
+            "open_now": current_hours.get("openNow"),
+
+            "opening_hours": opening_hours.get(
+                "weekdayDescriptions", []
+            ),
+
+            "vegetarian_food": item.get(
+                "servesVegetarianFood"
+            ),
+
+            "dine_in": item.get("dineIn"),
+
+            "takeaway": item.get("takeout"),
+
+            "delivery": item.get("delivery"),
+
+            "description": (
+                item.get("editorialSummary") or {}
+            ).get("text", ""),
+
+            "latitude": (
+                item.get("location") or {}
+            ).get("latitude"),
+
+            "longitude": (
+                item.get("location") or {}
+            ).get("longitude"),
+
+            "source": "google",
+        })
+
+    except requests.RequestException:
+
+        return Response(
+            {
+                "error": (
+                    "Unable to retrieve restaurant details "
+                    "from Google Maps."
+                )
+            },
+            status=502,
+        )
+
+
+# ==================================================
+# PUBLIC FOOD WALK LIVE NAVIGATION
+# ==================================================
+
+class FoodWalkNavigationThrottle(SimpleRateThrottle):
+    scope = "foodwalk_navigation"
+    # Up to five leg requests per refresh, limited per client IP.
+    rate = "30/min"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": self.get_ident(request),
+        }
+
+
+def _navigation_coordinates(value):
+    """Validate a Google Routes latitude/longitude object."""
+    if not isinstance(value, dict):
+        raise ValueError("Invalid location.")
+    latitude = value.get("latitude")
+    longitude = value.get("longitude")
+    if isinstance(latitude, bool) or isinstance(longitude, bool):
+        raise ValueError("Invalid location.")
+    latitude = float(latitude)
+    longitude = float(longitude)
+    if not (
+        math.isfinite(latitude)
+        and math.isfinite(longitude)
+        and -90 <= latitude <= 90
+        and -180 <= longitude <= 180
+    ):
+        raise ValueError("Invalid location.")
+    return {"latitude": latitude, "longitude": longitude}
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([FoodWalkNavigationThrottle])
+def navigation_route(request):
+    """Stateless guest routing; preserve the Google route shape FoodJourney expects."""
+    if not isinstance(request.data, dict):
+        return Response({"error": "Send a JSON object."}, status=400)
+
+    try:
+        origin = _navigation_coordinates(request.data.get("origin"))
+        destination = _navigation_coordinates(request.data.get("destination"))
+        mode = str(request.data.get("travel_mode") or "WALK").upper()
+        if mode not in {"WALK", "DRIVE", "BICYCLE", "TWO_WHEELER"}:
+            raise ValueError("Unsupported travel mode.")
+    except (ValueError, TypeError, OverflowError):
+        return Response(
+            {"error": "Provide valid origin, destination and travel mode."},
+            status=400,
+        )
+
+    if not api_key():
+        return Response(
+            {"error": "Google Maps API key is not configured."},
+            status=503,
+        )
+
+    try:
+        result = google_post(
+            "https://routes.googleapis.com/directions/v2:computeRoutes",
+            {
+                "origin": {"location": {"latLng": origin}},
+                "destination": {"location": {"latLng": destination}},
+                "travelMode": mode,
+                "polylineQuality": "HIGH_QUALITY",
+                "computeAlternativeRoutes": False,
+                "languageCode": "en-IN",
+                "units": "METRIC",
+            },
+            (
+                "routes.distanceMeters,routes.duration,"
+                "routes.polyline.encodedPolyline,"
+                "routes.legs.steps.distanceMeters,"
+                "routes.legs.steps.navigationInstruction.instructions,"
+                "routes.legs.steps.navigationInstruction.maneuver,"
+                "routes.legs.steps.endLocation.latLng"
+            ),
+        )
+        routes = result.get("routes") or []
+        if not routes:
+            return Response(
+                {"error": "No navigation route found for this travel mode."},
+                status=422,
+            )
+
+        # Keep the exact fields consumed by extractRoutePoints(),
+        # extractDirections(), and the voice assistant in FoodJourney.jsx.
+        return Response(
+            {"route": routes[0]},
+            headers={"Cache-Control": "no-store"},
+        )
+
+    except (requests.RequestException, ValueError, TypeError, KeyError, IndexError):
+        # Never include the Google API key or precise GPS in error messages.
+        return Response(
+            {"error": "Unable to calculate the navigation route. Please retry."},
             status=502,
         )

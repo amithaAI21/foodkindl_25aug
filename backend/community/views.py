@@ -1,3 +1,4 @@
+import uuid
 import json
 import os
 import re
@@ -6,6 +7,7 @@ import traceback
 import requests
 
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.db.models import F, Prefetch, Q, Sum
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
@@ -21,23 +23,33 @@ from .models import (
     Post,
     PostComment,
     PostReaction,
+    PostReport,
     PostView,
     SavedPost,
     SharedPost,
 )
+from .ai_moderation import QUEUED, moderate_repost
 from .permissions import IsOwnerOrReadOnly, IsVerifiedMember
 from .serializers import (
     ConnectionSerializer,
+    CookTogetherMemberSerializer,
     ConversationSerializer,
     DirectMessageSerializer,
     FoodListingSerializer,
     InvitationSerializer,
     MemberSerializer,
     PostCommentSerializer,
+    PostReportSerializer,
     PostSerializer,
     SharedPostSerializer,
 )
 
+from rest_framework.decorators import throttle_classes
+
+from .recipe_throttles import (
+    GuestRecipeThrottle,
+    MemberRecipeThrottle,
+)
 
 class PostViewSet(viewsets.ModelViewSet):
     serializer_class = PostSerializer
@@ -85,46 +97,85 @@ class PostViewSet(viewsets.ModelViewSet):
         )
 
     def get_queryset(self):
-        queryset = (
-            self.base_queryset()
-            .order_by("-created_at")
-        )
-
-        if (
-            self.action == "list"
-            and self.request.user.is_authenticated
-        ):
-            queryset = queryset.exclude(
-                author=self.request.user
-            )
-
+        queryset = self.base_queryset().order_by("-created_at")
+        # Only authors can read/edit/delete their unpublished posts.
+        # All public interactions (including anonymous views) require approval.
+        published = Q(moderation_status=Post.ModerationStatus.PUBLISHED)
+        if self.request.user.is_authenticated and self.action in {
+            "retrieve", "update", "partial_update", "destroy"
+        }:
+            return queryset.filter(published | Q(author=self.request.user))
+        queryset = queryset.filter(published)
+        if self.action == "list" and self.request.user.is_authenticated:
+            queryset = queryset.exclude(author=self.request.user)
         return queryset
 
+    def _save_queued_post(self, serializer, creating=False):
+        # Move uploaded bytes into private storage instead of public ImageField/FileField.
+        attrs = serializer.validated_data
+        updates = {
+            "moderation_status": Post.ModerationStatus.PENDING,
+            "moderation_revision": uuid.uuid4(),
+            "moderation_score": None,
+            "moderation_reason": QUEUED,
+            "moderated_at": None,
+        }
+        if creating:
+            updates["author"] = self.request.user
+        if "image" in attrs or "video" in attrs:
+            # Only actual file uploads (or explicit removal) can replace media.
+            if "image" in attrs:
+                updates.update(image=None, moderation_image=attrs["image"] or "")
+                for field in ("image_url", "image_blob_key", "image_original_name", "image_content_type"):
+                    updates[field] = ""
+            if "video" in attrs:
+                updates.update(video=None, moderation_video=attrs["video"] or "")
+                for field in ("video_url", "video_blob_key", "video_original_name", "video_content_type"):
+                    updates[field] = ""
+        serializer.save(**updates)
+
     def perform_create(self, serializer):
-        """
-        Do NOT upload media here.
-
-        React uploads the file to Netlify Blob first.
-
-        Django receives fields such as:
-
-        image_blob_key
-        image_url
-        image_original_name
-        image_content_type
-
-        video_blob_key
-        video_url
-        video_original_name
-        video_content_type
-        """
-
-        serializer.save(
-            author=self.request.user
-        )
+        self._save_queued_post(serializer, creating=True)
 
     def perform_update(self, serializer):
-        serializer.save()
+        self._save_queued_post(serializer)
+
+    @action(detail=True, methods=["post"], url_path="report",
+            permission_classes=[permissions.IsAuthenticated, IsVerifiedMember])
+    def report(self, request, pk=None):
+        serializer = PostReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        visible_post = self.get_object()
+        with transaction.atomic():
+            post = Post.objects.select_for_update().filter(
+                pk=visible_post.pk,
+                moderation_status=Post.ModerationStatus.PUBLISHED,
+            ).first()
+            if post is None:
+                return Response({"detail": "Post is no longer available."},
+                                status=status.HTTP_404_NOT_FOUND)
+            if post.author_id == request.user.pk:
+                return Response({"detail": "You cannot report your own post."},
+                                status=status.HTTP_400_BAD_REQUEST)
+            report, created = PostReport.objects.get_or_create(
+                post=post, reporter=request.user, revision=post.moderation_revision,
+                defaults=serializer.validated_data,
+            )
+            # Each account can count once for the current review cycle.
+            count = PostReport.objects.filter(
+                post=post, revision=post.moderation_revision).count()
+            if count >= 5:
+                Post.objects.filter(pk=post.pk).update(
+                    moderation_status=Post.ModerationStatus.PENDING,
+                    moderation_reason="Temporarily hidden after community reports; admin review required.",
+                    moderated_at=None,
+                )
+            return Response(
+                {"detail": "Report received. Thank you." if created
+                 else "You have already reported this post.",
+                 "reported": True},
+                status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+            )
 
     @action(
         detail=False,
@@ -168,6 +219,7 @@ class PostViewSet(viewsets.ModelViewSet):
     def reposts(self, request):
         reposts = (
             SharedPost.objects
+            .filter(original_post__moderation_status=Post.ModerationStatus.PUBLISHED)
             .select_related(
                 "shared_by",
                 "shared_by__profile",
@@ -234,6 +286,7 @@ class PostViewSet(viewsets.ModelViewSet):
 
         reposts = (
             SharedPost.objects
+            .filter(original_post__moderation_status=Post.ModerationStatus.PUBLISHED)
             .filter(
                 shared_by_id=user_id
             )
@@ -514,6 +567,12 @@ class PostViewSet(viewsets.ModelViewSet):
                     status
                     .HTTP_400_BAD_REQUEST
                 ),
+            )
+
+        if message and not moderate_repost(message):
+            return Response(
+                {"detail": "Repost message could not be approved. Please revise or try again."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         shared_post = (
@@ -1211,6 +1270,22 @@ class MemberListView(generics.ListAPIView):
         IsVerifiedMember,
     ]
 
+    def women_only_requested(self):
+        return self.request.query_params.get("women_only", "").strip().lower() in {
+            "true", "1", "yes", "on"
+        }
+
+    def is_cook_together_search(self):
+        return (
+            self.request.query_params.get("purpose", "").strip().lower() == "cook_together"
+            or self.women_only_requested()
+        )
+
+    def get_serializer_class(self):
+        if self.is_cook_together_search():
+            return CookTogetherMemberSerializer
+        return MemberSerializer
+
     def get_queryset(self):
         queryset = (
             User.objects
@@ -1238,6 +1313,27 @@ class MemberListView(generics.ListAPIView):
             .get("q", "")
             .strip()
         )
+
+        # Apply the invite-specific restriction before search and pagination.
+        # Existing Connect and member-directory responses stay unchanged.
+        if self.is_cook_together_search():
+            queryset = queryset.filter(
+                profile__account_type="member",
+                profile__member_profile_enabled=True,
+            ).exclude(profile__blocked_users=self.request.user)
+            viewer_profile = getattr(self.request.user, "profile", None)
+            if viewer_profile is not None:
+                queryset = queryset.exclude(
+                    pk__in=viewer_profile.blocked_users.values_list("pk", flat=True)
+                )
+            if self.women_only_requested():
+                queryset = queryset.filter(profile__gender__iexact="female")
+            # Name-only search; no private email, postcode or workplace searching.
+            for word in q.split():
+                queryset = queryset.filter(
+                    Q(first_name__icontains=word) | Q(last_name__icontains=word)
+                )
+            return queryset.distinct()
 
         # No search entered:
         # return all normal FoodKindl members.
@@ -2711,32 +2807,11 @@ def _parse_ingredient_recipe(
     }
 
 
-# ============================================================
-# INGREDIENT RECIPE BOOK API
-#
-# POST body:
-#
-# {
-#   "ingredients": ["garlic", "tomato", "onion"],
-#   "dietary_preference": "",
-#   "notes": ""
-# }
-#
-# Response:
-#
-# {
-#   "ingredients": [...],
-#   "recipe": {
-#       "title": "Tomato Curry",
-#       ...
-#   }
-# }
-# ============================================================
-
-
 @api_view(["POST"])
-@permission_classes([
-    permissions.IsAuthenticated,
+@permission_classes([permissions.AllowAny])
+@throttle_classes([
+    GuestRecipeThrottle,
+    MemberRecipeThrottle,
 ])
 def ai_ingredient_recipe_book(
     request,

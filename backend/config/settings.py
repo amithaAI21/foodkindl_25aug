@@ -216,6 +216,12 @@ NETLIFY_VIDEO_UPLOAD_SECRET = os.environ.get(
 
 ).strip()
 
+# Learn & Share media upload (multipart form data).
+NETLIFY_MEDIA_UPLOAD_URL = os.environ.get(
+    "NETLIFY_MEDIA_UPLOAD_URL",
+    "http://localhost:8888/.netlify/functions/media-upload" if DEBUG else "",
+).strip()
+
 if not DEBUG:
 
     for setting_name in (
@@ -225,6 +231,8 @@ if not DEBUG:
         "NETLIFY_BLOB_UPLOAD_SECRET",
 
         "NETLIFY_HOMEPAGE_VIDEO_UPLOAD_URL",
+
+        "NETLIFY_MEDIA_UPLOAD_URL",
 
         "NETLIFY_VIDEO_UPLOAD_SECRET",
 
@@ -487,6 +495,8 @@ STORAGES = {
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
+# FoodKindl private AI moderation storage
+FOODKINDL_PRIVATE_MEDIA_ROOT = BASE_DIR / ".private_moderation"
 
 # CORS
 

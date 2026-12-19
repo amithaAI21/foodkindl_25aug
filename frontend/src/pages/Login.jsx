@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import {
   Link,
   useNavigate,
+  useLocation,
   useSearchParams,
 } from "react-router-dom";
 
@@ -61,7 +62,14 @@ function errorMessage(err, fallback) {
    DETERMINE DASHBOARD FROM DJANGO ACCOUNT TYPE
 ========================================================= */
 
-function getLoginDestination(user) {
+// Only these member experiences may be selected before login.
+// Do not trust arbitrary redirect URLs from navigation state.
+const ALLOWED_EXPERIENCE_ROUTES = new Set([
+  "/cook-together",
+  "/dine-out",
+]);
+
+function getLoginDestination(user, requestedDestination) {
   const accountType =
     user?.profile?.account_type ??
     user?.account_type ??
@@ -73,7 +81,9 @@ function getLoginDestination(user) {
   }
 
   if (accountType === "member") {
-    return "/dashboard";
+    return ALLOWED_EXPERIENCE_ROUTES.has(requestedDestination)
+      ? requestedDestination
+      : "/dashboard";
   }
 
   throw new Error(
@@ -93,7 +103,10 @@ export default function Login() {
   } = useAuth();
 
   const navigate = useNavigate();
+  const location = useLocation();
 
+  // LandingPage passes the selected experience in router state.
+  const requestedDestination = location.state?.from;
   const [searchParams] = useSearchParams();
 
   const [form, setForm] = useState({
@@ -194,7 +207,7 @@ export default function Login() {
     }
 
     const destination =
-      getLoginDestination(currentUser);
+      getLoginDestination(currentUser, requestedDestination);
 
     saveRememberedEmail();
 

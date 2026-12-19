@@ -1,0 +1,283 @@
+/* Scoped to the About page: does not change the existing landing page. */
+main.fka-page {
+  --fka-bg: #0c0907;
+  --fka-panel: #18120e;
+  --fka-border: #493226;
+  --fka-white: #fff8f2;
+  --fka-muted: #d0bfb3;
+  --fka-orange: #ff8251;
+  --fka-soft-orange: #ffb58a;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 clamp(18px, 4vw, 56px);
+  color: var(--fka-white);
+  background: var(--fka-bg);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.fka-page, .fka-page * { box-sizing: border-box; }
+.fka-page .fka-container {
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+.fka-page h1, .fka-page h2, .fka-page h3 {
+  margin: 0;
+  color: var(--fka-white);
+  line-height: 1.2;
+  font-family: inherit;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.fka-page h2 { font-size: clamp(25px, 3vw, 36px); font-weight: 750; }
+.fka-page h3 { font-size: 20px; font-weight: 700; }
+.fka-page p { margin: 0; color: var(--fka-muted); line-height: 1.75; }
+.fka-page a { text-decoration: none; }
+.fka-page a:focus-visible { outline: 2px solid #ffb58a; outline-offset: 5px; }
+.fka-page section[id] { scroll-margin-top: 96px; }
+
+.fka-page .fka-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 16px 0;
+}
+.fka-page .fka-brand {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  color: var(--fka-orange);
+}
+.fka-page .fka-brand span { color: #98bc7d; }
+.fka-page .fka-back {
+  color: var(--fka-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.fka-page .fka-back:hover { color: var(--fka-white); }
+
+/* Purpose-led hero, without any images or decorative graphics. */
+.fka-page .fka-hero {
+  background: radial-gradient(ellipse at 100% 0%, #502715 0%, transparent 66%),
+    linear-gradient(125deg, #1e130d 0%, #19110d 52%, #29160e 100%);
+  border: 1px solid #65402e;
+  border-radius: 20px;
+  padding: clamp(32px, 5.8vw, 72px);
+  margin-bottom: 8px;
+}
+.fka-page .fka-hero-inner { max-width: 880px; }
+.fka-page .fka-eyebrow {
+  color: var(--fka-soft-orange);
+  font-size: 12px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: 15px;
+}
+.fka-page .fka-hero h1 {
+  font-size: clamp(36px, 5.8vw, 68px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+.fka-page .fka-hero h1 span { color: var(--fka-orange); }
+.fka-page .fka-lead {
+  font-size: clamp(17px, 1.7vw, 21px);
+  color: #f4e6dc;
+  max-width: 780px;
+  margin-top: 22px;
+}
+.fka-page .fka-hero-note { max-width: 720px; margin-top: 14px; }
+.fka-page .fka-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.fka-page .fka-primary, .fka-page .fka-secondary {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 12px 19px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.fka-page .fka-primary {
+  background: #ff8247;
+  color: #190a03;
+  border: 1px solid #ff9a67;
+}
+.fka-page .fka-primary:hover { background: #ffa16b; }
+.fka-page .fka-secondary {
+  border: 1px solid #82513a;
+  color: var(--fka-white);
+  background: #23160f;
+}
+.fka-page .fka-secondary:hover { background: #392218; border-color: #af7654; }
+
+/* Main page sections. */
+.fka-page .fka-section {
+  padding: 36px 0;
+  border-bottom: 1px solid #31221b;
+}
+.fka-page .fka-section-heading { margin-bottom: 20px; max-width: 850px; }
+.fka-page .fka-section-heading p { margin-top: 10px; }
+.fka-page .fka-section-title { margin-bottom: 20px; }
+.fka-page .fka-split {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: clamp(18px, 4vw, 54px);
+}
+.fka-page .fka-split header p { margin-top: 14px; max-width: 440px; }
+.fka-page .fka-statement {
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 650;
+  color: var(--fka-soft-orange);
+  line-height: 1.45;
+}
+.fka-page .fka-prose { display: grid; gap: 14px; }
+.fka-page .fka-experience-grid,
+.fka-page .fka-two-grid,
+.fka-page .fka-safety-grid {
+  display: grid;
+  align-items: stretch;
+  gap: 16px;
+}
+.fka-page .fka-experience-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fka-page .fka-two-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fka-page .fka-safety-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fka-page .fka-card {
+  background: linear-gradient(145deg, #1e150f, #150f0c);
+  border: 1px solid var(--fka-border);
+  border-radius: 13px;
+  padding: clamp(18px, 2.2vw, 26px);
+  min-width: 0;
+}
+.fka-page .fka-card p { font-size: 15px; margin-top: 11px; }
+.fka-page .fka-experience {
+  display: flex;
+  flex-direction: column;
+}
+.fka-page .fka-experience p { flex: 1; }
+.fka-page .fka-access, .fka-page .fka-text-link {
+  display: inline-block;
+  font-weight: 650;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.fka-page .fka-experience .fka-access,
+.fka-page .fka-experience .fka-text-link { margin-top: 18px; }
+.fka-page .fka-access { color: var(--fka-muted); }
+.fka-page .fka-text-link { color: var(--fka-soft-orange); }
+.fka-page .fka-text-link:hover { text-decoration: underline; }
+.fka-page .fka-mission-card {
+  border-left: 3px solid #e97743;
+  padding: 26px;
+}
+.fka-page .fka-mission-card h3 { color: var(--fka-soft-orange); font-size: 23px; }
+.fka-page .fka-founder h3 { font-size: 25px; overflow-wrap: anywhere; }
+.fka-page .fka-founder .fka-role {
+  color: var(--fka-soft-orange);
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+/* Journey — actual work and clearly identified next steps. */
+.fka-page .fka-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 24px;
+  border-left: 1px solid #69402a;
+}
+.fka-page .fka-timeline-item {
+  position: relative;
+  margin: 0;
+  padding: 0 0 24px;
+}
+.fka-page .fka-timeline-item:last-child { padding-bottom: 0; }
+.fka-page .fka-timeline-item::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -29px;
+  width: 9px;
+  height: 9px;
+  background: #ff8851;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--fka-bg);
+}
+.fka-page .fka-timeline-item h3 { font-size: 19px; }
+.fka-page .fka-timeline-item p { font-size: 15px; margin-top: 6px; }
+.fka-page .fka-inline-links { display: flex; flex-wrap: wrap; gap: 16px 26px; margin-top: 19px; }
+
+/* Investor enquiries: a compact closing band. */
+.fka-page .fka-investors {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin: 30px 0;
+  padding: clamp(24px, 3.6vw, 42px);
+  background: linear-gradient(115deg, #1f130d, #3c2114);
+  border: 1px solid #70462f;
+  border-radius: 16px;
+}
+.fka-page .fka-investor-copy { max-width: 720px; }
+.fka-page .fka-investor-copy p { margin-top: 10px; }
+.fka-page .fka-investor-copy .fka-investor-lead {
+  color: var(--fka-soft-orange);
+  font-size: 18px;
+  font-weight: 650;
+}
+.fka-page .fka-investors .fka-primary { flex-shrink: 0; max-width: 100%; }
+.fka-page .fka-footer {
+  border-top: 1px solid #31221b;
+  padding: 20px 0 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--fka-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 1060px) {
+  .fka-page .fka-experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fka-page .fka-investors { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 720px) {
+  .fka-page .fka-nav { min-height: 64px; }
+  .fka-page .fka-section { padding: 28px 0; }
+  .fka-page .fka-hero { padding: 28px 23px; border-radius: 14px; }
+  .fka-page .fka-split, .fka-page .fka-two-grid, .fka-page .fka-safety-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fka-page .fka-founder h3 { font-size: 22px; }
+  .fka-page .fka-investors { margin: 24px 0; gap: 20px; }
+  .fka-page .fka-investors .fka-primary { width: 100%; }
+  .fka-page .fka-split header p { max-width: none; }
+}
+@media (max-width: 460px) {
+  .fka-page .fka-hero h1 { font-size: 36px; }
+  .fka-page .fka-brand { font-size: 21px; }
+  .fka-page .fka-actions { flex-direction: column; }
+  .fka-page .fka-experience-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fka-page .fka-primary, .fka-page .fka-secondary { transition: none; }
+}

@@ -102,6 +102,13 @@ export default function DineOutDetails() {
     async function loadInvitation() {
       setLoading(true);
       setError("");
+      setInvitation(null);
+      setRestaurantImageError(false);
+      setDirectionsUrl("");
+      setDirectionsError("");
+      setGettingDirections(false);
+      setResponseMessage("");
+      setWikiFoodReference({ image: "", description: "", source: "" });
 
       try {
         const response = await api.get(
@@ -248,7 +255,11 @@ export default function DineOutDetails() {
       ({ coords }) => {
         const destinationLat = Number(invitation?.latitude);
         const destinationLng = Number(invitation?.longitude);
-        const destination = Number.isFinite(destinationLat) && Number.isFinite(destinationLng)
+        const hasCoordinates = invitation?.latitude != null && invitation?.longitude != null &&
+          String(invitation.latitude).trim() !== "" && String(invitation.longitude).trim() !== "" &&
+          Number.isFinite(destinationLat) && Number.isFinite(destinationLng) &&
+          Math.abs(destinationLat) <= 90 && Math.abs(destinationLng) <= 180;
+        const destination = hasCoordinates
           ? `${destinationLat},${destinationLng}`
           : firstValue(invitation?.restaurant_address, invitation?.restaurant_name);
 
@@ -412,27 +423,48 @@ export default function DineOutDetails() {
     hostId === null || String(member.id) !== hostId
   );
   const currentResponseStatus = responseStatus || "pending";
+  const guestFill = maximumGuests > 0 ? Math.max(0, Math.min(100, acceptedGuests / maximumGuests * 100)) : 0;
+  const hostDisplayName = host ? memberName(host) : invitation.host_name || "Host";
+  const dateMonth = validDate ? startsAt.toLocaleDateString("en-IN", { month: "short" }).toUpperCase() : "DATE";
+  const dateDay = validDate ? startsAt.toLocaleDateString("en-IN", { day: "numeric" }) : "—";
+  const acceptedIds = new Set(acceptedGuestMembers.filter(member => member.id != null).map(member => String(member.id)));
+
 
   return (
     <main className="dineout-details-page">
-      <section className="dineout-details-card">
+      <div className="dineout-details-card dineout-details-shell">
+        <nav className="dineout-details-actions" aria-label="Dine Out navigation">
+          <Link to="/dine-out" className="dineout-back-link">← Back to Dine Out</Link>
+          <Link to="/food-invites" className="dineout-my-invites">My invitations <span aria-hidden="true">↗</span></Link>
+        </nav>
         <header className="dineout-details-header">
-          <div>
-            <p className="dineout-details-eyebrow">FOODKINDL DINE OUT</p>
+          <div className="dineout-hero-copy">
+            <p className="dineout-details-eyebrow"><Utensils size={16} aria-hidden="true" /> FOODKINDL · DINE OUT</p>
             <h1>{invitation.title}</h1>
-            <p className="dineout-details-description">
-              {invitation.description ||
-                invitation.meetup_notes ||
-                "Meet people over a shared meal."}
-            </p>
+            <p className="dineout-details-description">{invitation.description || invitation.meetup_notes || "Meet people over a shared meal."}</p>
+            <div className="dineout-hero-host">
+              <span className="dineout-guest-avatar" aria-hidden="true">{initials(hostDisplayName)}</span>
+              <span>Hosted by {host?.id != null ? <Link className="dineout-profile-name" to={`/connect/member/${host.id}`}>{hostDisplayName}</Link> : <strong>{hostDisplayName}</strong>}</span>
+            </div>
           </div>
-
-          <span className={`dineout-visibility-badge ${isPrivate ? "private" : "public"}`}>
-            {isPrivate ? <ShieldCheck size={16} /> : <Eye size={16} />}
-            {isPrivate ? "Selected guests only" : "Visible to everyone"}
-          </span>
+          <div className="dineout-hero-meta">
+            <span className={`dineout-visibility-badge ${isPrivate ? "private" : "public"}`}>
+              {isPrivate ? <ShieldCheck size={16} /> : <Eye size={16} />}
+              {isPrivate ? "Selected guests only" : "Visible to everyone"}
+            </span>
+            <div className="dineout-event-date">
+              <div className="dineout-date-block" aria-hidden="true"><span>{dateMonth}</span><strong>{dateDay}</strong></div>
+              <div>
+                <strong><Calendar size={15} aria-hidden="true" /> {formattedDate}</strong>
+                <span><Clock size={15} aria-hidden="true" /> {formattedTime}</span>
+              </div>
+            </div>
+          </div>
         </header>
-
+        <div className="dineout-editorial-layout">
+          <div className="dineout-editorial-main">
+            <section className="dineout-venue-panel" aria-labelledby="dineout-venue-heading">
+              <div className="dineout-section-heading"><h2 id="dineout-venue-heading">Where we're meeting</h2></div>
         <section className="dineout-details-restaurant" aria-label="Selected restaurant">
           {restaurantImage && !restaurantImageError ? (
             <img
@@ -467,9 +499,32 @@ export default function DineOutDetails() {
           </div>
         </section>
 
+          <article className="dineout-location-fact">
+            <MapPin size={20} />
+            <div>
+              <small>Restaurant location</small>
+              <strong>{invitation.restaurant_address || invitation.restaurant_name || "Location unavailable"}</strong>
+              <button
+                type="button"
+                className="dineout-directions-button"
+                onClick={getDirectionsFromCurrentLocation}
+                disabled={gettingDirections}
+              >
+                <Navigation size={15} />
+                {gettingDirections ? "Getting your location…" : "Directions from my current location"}
+              </button>
+              {directionsUrl && (
+                <a className="dineout-directions-link" href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                  Open route in Google Maps
+                </a>
+              )}
+              {directionsError && <span className="dineout-directions-error" role="status">{directionsError}</span>}
+            </div>
+          </article>
+            </section>
         {(searchedFood || restaurantMenuItems.length > 0) && (
           <section className="dineout-menu-details" aria-label="Menu details">
-            <h2>Menu</h2>
+            <h2>Menu &amp; food discovery</h2>
             {restaurantMenuItems.length > 0 && (
               <ul className="dineout-menu-list">
                 {restaurantMenuItems.map((item, index) => {
@@ -491,7 +546,7 @@ export default function DineOutDetails() {
               </ul>
             )}
             {searchedFood && (
-              <article className="dineout-food-reference" aria-label={`About ${searchedFood}`}>
+              <article className={`dineout-food-reference${foodImage ? "" : " dineout-food-reference--text"}`} aria-label={`About ${searchedFood}`}>
                 <div className="dineout-food-reference-copy">
                   <small>SEARCHED DISH</small>
                   <h3>About {searchedFood}</h3>
@@ -523,46 +578,85 @@ export default function DineOutDetails() {
           </section>
         )}
 
-        <div className="dineout-details-grid">
-          <article><Calendar size={20} /><div><small>Date</small><strong>{formattedDate}</strong></div></article>
-          <article><Clock size={20} /><div><small>Time</small><strong>{formattedTime}</strong></div></article>
-          <article className="dineout-location-fact">
-            <MapPin size={20} />
-            <div>
-              <small>Restaurant location</small>
-              <strong>{invitation.restaurant_address || invitation.restaurant_name}</strong>
-              <button
-                type="button"
-                className="dineout-directions-button"
-                onClick={getDirectionsFromCurrentLocation}
-                disabled={gettingDirections}
-              >
-                <Navigation size={15} />
-                {gettingDirections ? "Getting your location…" : "Directions from my current location"}
-              </button>
-              {directionsUrl && (
-                <a className="dineout-directions-link" href={directionsUrl} target="_blank" rel="noopener noreferrer">
-                  Open route in Google Maps
-                </a>
+        {invitation.dietary_notes && (
+          <div className="dineout-details-note">
+            <small>Dietary preferences</small>
+            <p>{invitation.dietary_notes}</p>
+          </div>
+        )}
+
+          </div>
+          <aside className="dineout-editorial-rail" aria-label="Guests and invitation response">
+            <section className="dineout-guests-panel" aria-labelledby="dineout-guests-heading">
+              <div className="dineout-section-heading">
+                <h2 id="dineout-guests-heading"><Users size={19} aria-hidden="true" /> Who's joining?</h2>
+                {isPrivate && <span>Private guest list</span>}
+              </div>
+              <div className="dineout-count-row">
+                <span><strong>{acceptedGuests}</strong> / {maximumGuests} accepted</span>
+                {isPrivate && <span>{visibleInvitedMembers.length} invited</span>}
+              </div>
+              {maximumGuests > 0 && (
+                <div className="dineout-capacity" role="progressbar" aria-label="Accepted guest capacity" aria-valuemin={0} aria-valuemax={maximumGuests} aria-valuenow={Math.max(0, Math.min(acceptedGuests, maximumGuests))}>
+                  <span style={{width: `${guestFill}%`}} />
+                </div>
               )}
-              {directionsError && <span className="dineout-directions-error" role="status">{directionsError}</span>}
+              <p className="dineout-guest-caption">{maximumGuests} maximum guests · Total including host: {acceptedGuests + 1}</p>
+        {isPrivate && (
+          <section className="dineout-invited-section">
+            <div className="dineout-section-heading">
+              <div>
+                <h3>Selected guests</h3>
+              </div>
             </div>
-          </article>
-          <article className="dineout-guests-fact">
-            <Users size={20} />
-            <div>
-              <small>Guests</small>
-              <strong>{acceptedGuests} accepted · {maximumGuests} maximum</strong>
-              <span>Total including host: {acceptedGuests + 1}</span>
+
+            {visibleInvitedMembers.length > 0 || host ? (
+              <div className="dineout-guest-list">
+                {host && (
+                  <article className="dineout-guest dineout-guest--host" key={`host-${host.id || "unknown"}`}>
+                    <span className="dineout-guest-avatar">{initials(memberName(host))}</span>
+                    <div>
+                      <Link className="dineout-profile-name" to={`/connect/member/${host.id}`}>
+                        {memberName(host)} (Host)
+                      </Link>
+                      <small>Host · Automatically attending</small>
+                    </div>
+                    <span className="dineout-guest-status response-accepted">Host</span>
+                  </article>
+                )}
+                {visibleInvitedMembers.map(member => {
+                  const name = memberName(member);
+                  const matchingResponse = guestResponses.find(response =>
+                    String(response.guest?.id ?? response.guest_id ?? "") === String(member.id)
+                  );
+                  const status = acceptedIds.has(String(member.id)) ? "accepted" : member.response_status || matchingResponse?.status || "invited";
+                  return (
+                    <article className="dineout-guest" key={member.id}>
+                      <span className="dineout-guest-avatar">{initials(name)}</span>
+                      <div>
+                      <Link className="dineout-profile-name" to={`/connect/member/${member.id}`}>
+                        {name}
+                      </Link>
+                        <small>Invited guest</small>
+                      </div>
+                      <span className={`dineout-guest-status response-${status}`}>{status === "accepted" ? "Confirmed" : status}</span>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="dineout-empty-guests">No selected guests were saved for this invitation.</p>
+            )}
+          </section>
+        )}
+
               <div className="dineout-accepted-guests">
                 <small>Attending including host</small>
                 {(host || acceptedGuestMembers.length > 0) ? (
                   <ul>
                     {host && (
                       <li key={`host-${host.id || "unknown"}`}>
-                        <Link className="dineout-profile-name" to={`/connect/member/${host.id}`}>
-                          {memberName(host)} (Host)
-                        </Link>
+                        {host.id != null ? <Link className="dineout-profile-name" to={`/connect/member/${host.id}`}>{memberName(host)} (Host)</Link> : <strong>{memberName(host)} (Host)</strong>}
                       </li>
                     )}
                     {acceptedGuestMembers.map((member) => (
@@ -577,70 +671,11 @@ export default function DineOutDetails() {
                   <span>No host or accepted guests are listed.</span>
                 )}
               </div>
-            </div>
-          </article>
-        </div>
-
-        {isPrivate && (
-          <section className="dineout-invited-section">
-            <div className="dineout-section-heading">
-              <div>
-                <small>PRIVATE GUEST LIST</small>
-                <h2>Selected guests</h2>
-              </div>
-              <span>{visibleInvitedMembers.length} invited</span>
-            </div>
-
-            {visibleInvitedMembers.length > 0 || host ? (
-              <div className="dineout-guest-list">
-                {host && (
-                  <article className="dineout-guest dineout-guest--host" key={`host-${host.id || "unknown"}`}>
-                    <span className="dineout-guest-avatar">{initials(memberName(host))}</span>
-                    <div>
-                      <Link className="dineout-profile-name" to={`/connect/member/${host.id}`}>
-                        {memberName(host)} (Host)
-                      </Link>
-                      <small>Host · Automatically attending</small>
-                    </div>
-                  </article>
-                )}
-                {visibleInvitedMembers.map(member => {
-                  const name = memberName(member);
-                  const matchingResponse = guestResponses.find(response =>
-                    String(response.guest?.id ?? response.guest_id ?? "") === String(member.id)
-                  );
-                  const status = member.response_status || matchingResponse?.status;
-                  return (
-                    <article className="dineout-guest" key={member.id}>
-                      <span className="dineout-guest-avatar">{initials(name)}</span>
-                      <div>
-                      <Link className="dineout-profile-name" to={`/connect/member/${member.id}`}>
-                        {name}
-                      </Link>
-                        <small>Invited guest</small>
-                        {status && <small className={`dineout-guest-status response-${status}`}>{status}</small>}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="dineout-empty-guests">No selected guests were saved for this invitation.</p>
-            )}
-          </section>
-        )}
-
-        {invitation.dietary_notes && (
-          <div className="dineout-details-note">
-            <small>Dietary preferences</small>
-            <p>{invitation.dietary_notes}</p>
-          </div>
-        )}
-
+            </section>
         {isPrivate && !isHost && (
           <section className="dineout-response-panel">
             <div className="dineout-response-summary">
-              <small>YOUR RESPONSE</small>
+              <h2>Your response</h2>
               <strong className={`response-${currentResponseStatus}`}>
                 {currentResponseStatus.charAt(0).toUpperCase() + currentResponseStatus.slice(1)}
               </strong>
@@ -648,8 +683,8 @@ export default function DineOutDetails() {
             </div>
 
             <div className="dineout-response-actions">
-              <button type="button" className="accept" disabled={responding || responseStatus === "accepted"} onClick={() => respond("accept")}>
-                <Check size={18} /> {responding ? "Saving..." : responseStatus === "accepted" ? "Accepted" : "Accept invitation"}
+              <button type="button" className="accept" disabled={responding || responseStatus === "accepted" || isFull} onClick={() => respond("accept")}>
+                <Check size={18} /> {responding ? "Saving..." : responseStatus === "accepted" ? "Accepted" : isFull ? "Dine Out is full" : "Accept invitation"}
               </button>
               <button type="button" className="decline" disabled={responding || responseStatus === "declined"} onClick={() => respond("decline")}>
                 <X size={18} /> {responseStatus === "declined" ? "Declined" : "Decline invitation"}
@@ -661,7 +696,7 @@ export default function DineOutDetails() {
         {isPublic && !isHost && (
           <section className="dineout-response-panel">
             <div>
-              <small>PUBLIC DINE OUT</small>
+              <h2>Join this Dine Out</h2>
 
               <strong
                 className={
@@ -717,14 +752,11 @@ export default function DineOutDetails() {
           </p>
         )}
 
-        {responseMessage && <p className="dineout-response-message">{responseMessage}</p>}
+        {responseMessage && <p className="dineout-response-message" role="status">{responseMessage}</p>}
 
-        <div className="dineout-details-actions">
-          <Link to="/dine-out" className="dineout-details-button dineout-details-button--secondary">Back to Dine Out</Link>
-          <Link to="/food-invites" className="dineout-details-button">My invitations</Link>
+          </aside>
         </div>
-
-      </section>
+      </div>
     </main>
   );
 }

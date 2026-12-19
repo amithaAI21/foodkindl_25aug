@@ -1,3668 +1,449 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-
-  useEffect,
-
-  useMemo,
-
-  useState,
-
-} from "react";
-
-import {
-
-  BriefcaseBusiness,
-
-  Check,
-
-  ChevronDown,
-
-  Clock3,
-
-  MapPin,
-
-  RefreshCw,
-
-  SlidersHorizontal,
-
-  Sparkles,
-
-  UserCheck,
-
-  UserMinus,
-
-  UserPlus,
-
-  UsersRound,
-
-  Utensils,
-
-  X,
-
+  AlertCircle, ArrowUpRight, BriefcaseBusiness, Check, ChefHat, Clock3,
+  MapPin, RefreshCw, Search, SlidersHorizontal, UserCheck, UserMinus,
+  UserPlus, UsersRound, Utensils, X,
 } from "lucide-react";
-
 import { Link, useSearchParams } from "react-router-dom";
-
 import api from "../api";
-
 import { useAuth } from "../context/AuthContext";
-
 import "../styles/Connect.css";
 
-/* =========================================================
-
-   OPTIONS
-
-\========================================================= */
-
-const FOOD_OPTIONS = [
-
-  "All",
-
-  "Vegetarian",
-
-  "Non Vegetarian",
-
-  "Vegan",
-
-  "Eggetarian",
-
-];
-
-const LOCATION_OPTIONS = [
-
-  "All",
-
-  "Bengaluru",
-
-  "Mumbai",
-
-  "Delhi",
-
-  "Hyderabad",
-
-  "Chennai",
-
-  "Pune",
-
-  "Kochi",
-
-];
+const FOOD_OPTIONS = ["All", "Vegetarian", "Non Vegetarian", "Vegan", "Eggetarian"];
+const LOCATION_OPTIONS = ["All", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune", "Kochi"];
+const VALID_TABS = ["discover", "requests", "connections"];
+const API_BASE = (import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
 function normalizeMatchText(value) {
-
-  return String(value ?? "")
-
-    .trim()
-
-    .toLowerCase()
-
-    .replaceAll("_", " ")
-
-    .replace(/\s+/g, " ")
-
-    .replace(/\bbangalore\b/g, "bengaluru");
-
+  return String(value ?? "").trim().toLowerCase().replaceAll("_", " ")
+    .replace(/\s+/g, " ").replace(/\bbangalore\b/g, "bengaluru");
 }
 
 function getCuisineList(value) {
-
-  const items = Array.isArray(value)
-
-    ? value
-
-    : String(value ?? "").split(/[,;]/);
-
+  const items = Array.isArray(value) ? value : String(value ?? "").split(/[,;]/);
   return [...new Set(items.map(normalizeMatchText).filter(Boolean))];
-
 }
 
+function displayList(value) {
+  const items = Array.isArray(value) ? value : String(value ?? "").split(/[,;]/);
+  return [...new Set(items.map(item => String(item ?? "").trim()).filter(Boolean))];
+}
+
+function normalizeDiet(value) {
+  const text = normalizeMatchText(value).replace(/-/g, " ").replace(/\s+/g, " ");
+  const aliases = {
+    veg: "vegetarian", vegetarian: "vegetarian",
+    "non veg": "non vegetarian", "non vegetarian": "non vegetarian",
+    nonvegetarian: "non vegetarian", nonveg: "non vegetarian",
+    vegan: "vegan", eggetarian: "eggetarian",
+  };
+  return aliases[text] || text;
+}
+
+// Retains the supplied planner's 40/25/15/10/5/5 weighting.
+// This is a profile-overlap estimate, not a prediction of personal compatibility.
 function calculateFoodMatch(myProfile, otherProfile) {
-
   if (!myProfile || !otherProfile) return null;
-
   const reasons = [];
-
   let score = 0;
-
   let hasComparableData = false;
-
   const mine = new Set(getCuisineList(myProfile.favorite_cuisines));
-
   const theirs = new Set(getCuisineList(otherProfile.favorite_cuisines));
-
   if (mine.size && theirs.size) {
-
     hasComparableData = true;
-
     const common = [...mine].filter(cuisine => theirs.has(cuisine));
-
     const union = new Set([...mine, ...theirs]);
-
-    score += Math.round((common.length / union.size) * 40);
-
+    score += Math.round(common.length / union.size * 40);
     if (common.length) reasons.push(`Both enjoy ${common.slice(0, 3).join(", ")}`);
-
   }
-
   const exactMatch = (field, points, reason) => {
-
     const a = normalizeMatchText(myProfile[field]);
-
     const b = normalizeMatchText(otherProfile[field]);
-
     if (!a || !b) return;
-
     hasComparableData = true;
-
-    if (a === b) {
-
-      score += points;
-
-      reasons.push(reason);
-
-    }
-
+    if (a === b) { score += points; reasons.push(reason); }
   };
-
   exactMatch("dietary_preference", 25, "Same dietary preference");
-
   exactMatch("locality", 15, "Same locality");
-
   exactMatch("city", 10, "Same city");
-
   exactMatch("college_workplace", 5, "Same workplace");
-
   exactMatch("role", 5, "Same role");
-
-  if (!hasComparableData) return null;
-
-  return {
-
-    food_match: Math.max(0, Math.min(100, score)),
-
-    match_reasons: reasons,
-
-  };
-
+  return hasComparableData ? { food_match: Math.max(0, Math.min(100, score)), match_reasons: reasons } : null;
 }
 
-/* =========================================================
-
-   MATCH LEVEL
-
-\========================================================= */
-
-function getMatchLevel(score) {
-
-  const value = Number(score) || 0;
-
-  if (value >= 80) {
-
-    return {
-
-      label: "Excellent Match",
-
-      className: "excellent",
-
-    };
-
-  }
-
-  if (value >= 60) {
-
-    return {
-
-      label: "Great Match",
-
-      className: "great",
-
-    };
-
-  }
-
-  if (value >= 40) {
-
-    return {
-
-      label: "Good Match",
-
-      className: "good",
-
-    };
-
-  }
-
-  return {
-
-    label: "Potential Match",
-
-    className: "potential",
-
-  };
-
+function getRows(response) {
+  const data = response?.data;
+  return Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+}
+function getMemberName(member) {
+  const username = typeof member?.username === "string" && !/[^\s@]+@[^\s@]+\.[^\s@]+/.test(member.username)
+    ? member.username : "";
+  return member?.full_name || [member?.first_name, member?.last_name].filter(Boolean).join(" ") ||
+    username || "FoodKindl Member";
+}
+function getMemberPhoto(member) {
+  const p = member?.profile;
+  const value = p?.profile_image_1_url || p?.profile_image_1 || member?.profile_image_1_url || member?.profile_image_1;
+  if (typeof value !== "string" || !value) return "";
+  if (/^(https?:|blob:)/i.test(value) || value.startsWith("/.netlify/")) return value;
+  return API_BASE + (value.startsWith("/") ? value : "/" + value);
+}
+function getLocation(member) {
+  return [member?.profile?.locality, member?.profile?.city].filter(Boolean).join(", ");
+}
+function getDiet(member) {
+  const diet = normalizeDiet(member?.profile?.dietary_preference);
+  return diet.replace(/\b\w/g, char => char.toUpperCase());
+}
+function isPartner(member) {
+  return normalizeMatchText(member?.profile?.account_type || member?.account_type) === "partner";
+}
+function getErrorMessage(data) {
+  if (typeof data === "string") return data;
+  const detail = data?.receiver_id?.[0] || data?.non_field_errors?.[0] || data?.detail || data?.message;
+  return typeof detail === "string" ? detail : "The request could not be completed.";
 }
 
-/* =========================================================
-
-   CONNECT
-
-\========================================================= */
-
-export default function Connect({
-
-  embedded = false,
-
-}) {
-
-const { user } = useAuth();
-
-const [searchParams] = useSearchParams();
-
-const requestedTab = searchParams.get("tab");
-
-const validTabs = [
-
-  "discover",
-
-  "requests",
-
-  "connections",
-
-];
-
-const initialTab = validTabs.includes(requestedTab)
-
-  ? requestedTab
-
-  : "discover";
-
-const [activeTab, setActiveTab] = useState(initialTab);
-
-// Update active tab when the URL changes
-
-useEffect(() => {
-
-  setActiveTab(initialTab);
-
-}, [initialTab]);
-
-  const [members, setMembers] =
-
-    useState([]);
-
-  const [
-
-    incomingRequests,
-
-    setIncomingRequests,
-
-  ] = useState([]);
-
-  const [
-
-    sentRequests,
-
-    setSentRequests,
-
-  ] = useState([]);
-
-  const [
-
-    connections,
-
-    setConnections,
-
-  ] = useState([]);
-
-  const [
-
-    selectedFood,
-
-    setSelectedFood,
-
-  ] = useState("All");
-
-  const [
-
-    selectedLocation,
-
-    setSelectedLocation,
-
-  ] = useState("All");
-
-  const [
-
-    filtersOpen,
-
-    setFiltersOpen,
-
-  ] = useState(true);
-
-  const [
-
-    loading,
-
-    setLoading,
-
-  ] = useState(true);
-
-  const [
-
-    error,
-
-    setError,
-
-  ] = useState("");
-
-  const [
-
-    message,
-
-    setMessage,
-
-  ] = useState("");
-
-  /* =========================================================
-
-     API BASE
-
-  ========================================================= */
-
-  const API_BASE = (
-
-    import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000"
-
-  ).replace(/\/+$/, "");
-
-  /* =========================================================
-
-     MEDIA
-
-  ========================================================= */
-
-  function getMediaUrl(path) {
-
-    if (!path) return "";
-
-    if (
-
-      path.startsWith("http://") ||
-
-      path.startsWith("https://") ||
-
-      path.startsWith("blob:")
-
-    ) {
-
-      return path;
-
-    }
-
-    if (path.startsWith("/.netlify/")) {
-
-      return `${window.location.origin}${path}`;
-
-    }
-
-    return `${API_BASE}${path}`;
-
-  }
-
-  /* =========================================================
-
-     MEMBER HELPERS
-
-  ========================================================= */
-
-  function getMemberName(member) {
-
-    return (
-
-      member?.full_name ||
-
-      [
-
-        member?.first_name,
-
-        member?.last_name,
-
-      ]
-
-        .filter(Boolean)
-
-        .join(" ") ||
-
-      member?.username ||
-
-      member?.email ||
-
-      "FoodKindl Member"
-
-    );
-
-  }
-
-  function getMemberInitial(member) {
-
-    return getMemberName(member)
-
-      .charAt(0)
-
-      .toUpperCase();
-
-  }
-
-  function getMemberPhoto(member) {
-
-    return getMediaUrl(
-
-      member?.profile?.profile_image_1_url ||
-
-      member?.profile?.profile_image_1 ||
-
-      member?.profile_image_1_url ||
-
-      member?.profile_image_1 ||
-
-      ""
-
-    );
-
-  }
+function MemberAvatar({ member }) {
+  const photo = getMemberPhoto(member);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [photo]);
+  return photo && !failed
+    ? <img src={photo} alt={getMemberName(member)} className="fk-avatar" loading="lazy" onError={() => setFailed(true)} />
+    : <span className="fk-avatar fk-avatar-placeholder" aria-hidden="true">{getMemberName(member).charAt(0).toUpperCase()}</span>;
+}
+
+export default function Connect({ embedded = false }) {
+  const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const initialTab = VALID_TABS.includes(requestedTab) ? requestedTab : "discover";
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [members, setMembers] = useState([]);
+  const [incomingRequests, setIncomingRequests] = useState([]);
+  const [sentRequests, setSentRequests] = useState([]);
+  const [connections, setConnections] = useState([]);
+  const [selectedFood, setSelectedFood] = useState("All");
+  const [selectedLocation, setSelectedLocation] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [membersReady, setMembersReady] = useState(false);
+  const [connectionsReady, setConnectionsReady] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [busyKey, setBusyKey] = useState("");
+  const actionRef = useRef(false);
+  const requestVersion = useRef(0);
+  const PageTag = embedded ? "div" : "main";
+  const HeroHeading = embedded ? "h2" : "h1";
+
+  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
 
   function getOtherMember(connection) {
-
-    if (
-
-      Number(connection?.sender?.id) ===
-
-      Number(user?.id)
-
-    ) {
-
-      return connection?.receiver;
-
-    }
-
-    return connection?.sender;
-
+    return Number(connection?.sender?.id) === Number(user?.id) ? connection?.receiver : connection?.sender;
   }
-
-  function getLocation(member) {
-
-    const profile =
-
-      member?.profile || {};
-
-    return [
-
-      profile.locality,
-
-      profile.city,
-
-    ]
-
-      .filter(Boolean)
-
-      .join(", ");
-
-  }
-
-  function getDiet(member) {
-
-    const value =
-
-      member?.profile
-
-        ?.dietary_preference || "";
-
-    if (!value) return "";
-
-    return value
-
-      .replaceAll("_", " ")
-
-      .replace(/\b\w/g, char =>
-
-        char.toUpperCase()
-
-      );
-
-  }
-
-  /* =========================================================
-
-     FOOD MATCH
-
-  ========================================================= */
-
-  /* =========================================================
-
-     CONNECTION STATE
-
-  ========================================================= */
-
-  function getMemberConnectionState(
-
-    member
-
-  ) {
-
-    const memberId =
-
-      Number(member?.id);
-
-    const accepted =
-
-      connections.find(
-
-        connection => {
-
-          const senderId =
-
-            Number(
-
-              connection?.sender?.id
-
-            );
-
-          const receiverId =
-
-            Number(
-
-              connection?.receiver?.id
-
-            );
-
-          return (
-
-            senderId === memberId ||
-
-            receiverId === memberId
-
-          );
-
-        }
-
-      );
-
-    if (accepted) {
-
-      return {
-
-        status: "connected",
-
-        connectionId:
-
-          accepted.id,
-
-      };
-
-    }
-
-    const sent =
-
-      sentRequests.find(
-
-        connection =>
-
-          Number(
-
-            connection
-
-              ?.receiver
-
-              ?.id
-
-          ) === memberId
-
-      );
-
-    if (sent) {
-
-      return {
-
-        status: "request_sent",
-
-        connectionId:
-
-          sent.id,
-
-      };
-
-    }
-
-    const incoming =
-
-      incomingRequests.find(
-
-        connection =>
-
-          Number(
-
-            connection
-
-              ?.sender
-
-              ?.id
-
-          ) === memberId
-
-      );
-
-    if (incoming) {
-
-      return {
-
-        status:
-
-          "request_received",
-
-        connectionId:
-
-          incoming.id,
-
-      };
-
-    }
-
-    const apiStatus =
-
-      member?.connection_status;
-
-    if (
-
-      apiStatus === "connected" ||
-
-      apiStatus ===
-
-        "request_sent" ||
-
-      apiStatus ===
-
-        "request_received"
-
-    ) {
-
-      return {
-
-        status: apiStatus,
-
-        connectionId:
-
-          member?.connection_id ||
-
-          null,
-
-      };
-
-    }
-
-    return {
-
-      status: "none",
-
-      connectionId: null,
-
-    };
-
-  }
-
-  /* =========================================================
-
-     ERROR
-
-  ========================================================= */
-
-  function getErrorMessage(data) {
-
-    if (!data) {
-
-      return "The request could not be completed.";
-
-    }
-
-    if (
-
-      typeof data === "string"
-
-    ) {
-
-      return data;
-
-    }
-
-    return (
-
-      data?.receiver_id?.[0] ||
-
-      data
-
-        ?.non_field_errors?.[0] ||
-
-      data?.detail ||
-
-      data?.message ||
-
-      "The request could not be completed."
-
-    );
-
-  }
-
-  /* =========================================================
-
-     LOAD MEMBERS
-
-  ========================================================= */
-
-  async function loadMembers() {
-
-    try {
-
-      const response =
-
-        await api.get(
-
-          "/members/"
-
-        );
-
-      const result =
-
-        response.data?.results ||
-
-        response.data ||
-
-        [];
-
-      const list =
-
-        Array.isArray(result)
-
-          ? result
-
-          : [];
-
-      const memberOnly =
-
-        list.filter(member => {
-
-          const accountType =
-
-            member?.profile
-
-              ?.account_type ||
-
-            member?.account_type;
-
-          return (
-
-            accountType !==
-
-            "partner"
-
-          );
-
-        });
-
-      setMembers(memberOnly);
-
-    } catch (requestError) {
-
-      console.error(
-
-        "Unable to load members:",
-
-        requestError
-
-      );
-
-      setError(
-
-        requestError
-
-          ?.response
-
-          ?.data
-
-          ?.detail ||
-
-          "Registered members could not be loaded."
-
-      );
-
-    }
-
-  }
-
-  /* =========================================================
-
-     LOAD FOOD MATCHES
-
-  ========================================================= */
-
-  /* =========================================================
-
-     LOAD CONNECTIONS
-
-  ========================================================= */
-
-  async function loadConnections() {
-
-    try {
-
-      const [
-
-        incomingResponse,
-
-        sentResponse,
-
-        acceptedResponse,
-
-      ] =
-
-        await Promise.all([
-
-          api.get(
-
-            "/connections/incoming/"
-
-          ),
-
-          api.get(
-
-            "/connections/sent/"
-
-          ),
-
-          api.get(
-
-            "/connections/accepted/"
-
-          ),
-
-        ]);
-
-      const incoming =
-
-        incomingResponse
-
-          .data?.results ||
-
-        incomingResponse.data ||
-
-        [];
-
-      const sent =
-
-        sentResponse
-
-          .data?.results ||
-
-        sentResponse.data ||
-
-        [];
-
-      const accepted =
-
-        acceptedResponse
-
-          .data?.results ||
-
-        acceptedResponse.data ||
-
-        [];
-
-      setIncomingRequests(
-
-        Array.isArray(incoming)
-
-          ? incoming
-
-          : []
-
-      );
-
-      setSentRequests(
-
-        Array.isArray(sent)
-
-          ? sent
-
-          : []
-
-      );
-
-      setConnections(
-
-        Array.isArray(accepted)
-
-          ? accepted.filter(
-
-              connection => {
-
-                const other =
-
-                  Number(
-
-                    connection
-
-                      ?.sender
-
-                      ?.id
-
-                  ) ===
-
-                  Number(user?.id)
-
-                    ? connection
-
-                        ?.receiver
-
-                    : connection
-
-                        ?.sender;
-
-                const type =
-
-                  other
-
-                    ?.profile
-
-                    ?.account_type ||
-
-                  other
-
-                    ?.account_type;
-
-                return (
-
-                  type !==
-
-                  "partner"
-
-                );
-
-              }
-
-            )
-
-          : []
-
-      );
-
-    } catch (requestError) {
-
-      console.error(
-
-        "Connection loading error:",
-
-        requestError
-
-      );
-
-      setError(
-
-        "Connection details could not be loaded."
-
-      );
-
-    }
-
-  }
-
-  /* =========================================================
-
-     LOAD PAGE
-
-  ========================================================= */
-
-  async function loadPage() {
-
+  const loadPage = useCallback(async () => {
+    const version = ++requestVersion.current;
     setLoading(true);
-
-    setError("");
-
-    await Promise.all([
-
-      loadMembers(),
-
-      loadConnections(),
-
+    setLoadError("");
+    const results = await Promise.allSettled([
+      api.get("/members/"),
+      api.get("/connections/incoming/"),
+      api.get("/connections/sent/"),
+      api.get("/connections/accepted/"),
     ]);
-
+    if (version !== requestVersion.current) return;
+    const [memberResult, incoming, sent, accepted] = results;
+    const membersOK = memberResult.status === "fulfilled";
+    const connectionsOK = [incoming, sent, accepted].every(result => result.status === "fulfilled");
+    const rows = result => result.status === "fulfilled" ? getRows(result.value) : [];
+    const unique = new Map(rows(memberResult).filter(member => member?.id != null && !isPartner(member))
+      .map(member => [String(member.id), member]));
+    setMembers([...unique.values()]);
+    setIncomingRequests(rows(incoming));
+    setSentRequests(rows(sent));
+    setConnections(rows(accepted).filter(connection => {
+      const other = Number(connection?.sender?.id) === Number(user?.id) ? connection?.receiver : connection?.sender;
+      return other && !isPartner(other);
+    }));
+    setMembersReady(membersOK);
+    setConnectionsReady(connectionsOK);
+    setLoadError(!membersOK && !connectionsOK ? "Members and connection requests could not be loaded. Please refresh." :
+      !membersOK ? "Member discovery could not be loaded. Please refresh." :
+      !connectionsOK ? "Some connection details could not be verified. Refresh before sending or changing requests." : "");
     setLoading(false);
-
-  }
+  }, [user?.id]);
 
   useEffect(() => {
-
     loadPage();
+    return () => { requestVersion.current += 1; };
+  }, [loadPage]);
 
-    // eslint-disable-next-line
-
-  }, []);
-
-  /* =========================================================
-
-     RESET FILTERS
-
-  ========================================================= */
-
-  function resetFilters() {
-
-    setSelectedFood("All");
-
-    setSelectedLocation("All");
-
-  }
-
-  /* =========================================================
-
-     FILTER
-
-  ========================================================= */
-
-  // Hide accepted connections in discovery and recommendations.
   const connectedMemberIds = useMemo(() => {
     const ids = new Set();
-    const currentUserId = Number(user?.id);
-
     for (const connection of connections) {
       const senderId = Number(connection?.sender?.id);
       const receiverId = Number(connection?.receiver?.id);
-      if (!Number.isFinite(currentUserId)) continue;
-      if (senderId === currentUserId && Number.isFinite(receiverId)) {
-        ids.add(receiverId);
-      } else if (receiverId === currentUserId && Number.isFinite(senderId)) {
-        ids.add(senderId);
-      }
+      if (senderId === Number(user?.id) && Number.isFinite(receiverId)) ids.add(receiverId);
+      if (receiverId === Number(user?.id) && Number.isFinite(senderId)) ids.add(senderId);
     }
     return ids;
   }, [connections, user?.id]);
 
-  function isConnectedMember(member) {
-    const memberId = Number(member?.id);
-    return member?.connection_status === "connected" ||
-      (Number.isFinite(memberId) && connectedMemberIds.has(memberId));
-  }
+  const discoverableMembers = useMemo(() => members.filter(member =>
+    Number(member.id) !== Number(user?.id) &&
+    member?.connection_status !== "connected" && !connectedMemberIds.has(Number(member.id))
+  ), [members, user?.id, connectedMemberIds]);
 
   const filteredMembers = useMemo(() => {
-
-  // ---------------------------------------------------------
-
-  // NORMALIZE TEXT
-
-  // ---------------------------------------------------------
-
-  const normalizeText = (value = "") => {
-
-    return String(value)
-
-      .trim()
-
-      .toLowerCase()
-
-      .replaceAll("_", " ")
-
-      .replace(/\s+/g, " ");
-
-  };
-
-  // ---------------------------------------------------------
-
-  // NORMALIZE LOCATION
-
-  // Bangalore and Bengaluru should be treated as same city
-
-  // ---------------------------------------------------------
-
-  const normalizeLocation = value => normalizeMatchText(value);
-
-  return members.filter(member => {
-    if (Number(member?.id) === Number(user?.id) || isConnectedMember(member)) {
-      return false;
-    }
-
-
-    const profile =
-
-      member?.profile || {};
-
-    // -------------------------------------------------------
-
-    // FOOD
-
-    // -------------------------------------------------------
-
-    const food = normalizeText(
-
-      profile.dietary_preference || ""
-
-    );
-
-    // -------------------------------------------------------
-
-    // LOCATION
-
-    // -------------------------------------------------------
-
-    const rawLocation = [
-
-      profile.locality,
-
-      profile.city,
-
-      profile.state,
-
-      profile.postcode,
-
-    ]
-
-      .filter(Boolean)
-
-      .join(" ");
-
-    const location =
-
-      normalizeLocation(rawLocation);
-
-    // -------------------------------------------------------
-
-    // FOOD FILTER
-
-    // -------------------------------------------------------
-
-    const foodPass =
-
-      selectedFood === "All" ||
-
-      food.includes(
-
-        normalizeText(selectedFood)
-
-      );
-
-    // -------------------------------------------------------
-
-    // LOCATION FILTER
-
-    // -------------------------------------------------------
-
-    const locationPass =
-
-      selectedLocation === "All" ||
-
-      location.includes(
-
-        normalizeLocation(
-
-          selectedLocation
-
-        )
-
-      );
-
-    return (
-
-      foodPass &&
-
-      locationPass
-
-    );
-
-  });
-
-}, [members, connectedMemberIds, user?.id, selectedFood, selectedLocation]);
-
-  /* =========================================================
-
-     BEST MATCHES
-
-  ========================================================= */
-
-  const bestMatches = useMemo(() => {
-    const myProfile = user?.profile;
-    if (!myProfile) return [];
-
-    return members
-      .filter(member =>
-        Number(member?.id) !== Number(user?.id) &&
-        member?.connection_status !== "connected" &&
-        !connectedMemberIds.has(Number(member?.id))
-      )
-      .map(member => ({
-        member,
-        score: calculateFoodMatch(myProfile, member?.profile)?.food_match ?? null,
-      }))
-      .filter(item => item.score !== null && item.score >= 60)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 4);
-  }, [members, connectedMemberIds, user?.id, user?.profile]);
-
-  /* =========================================================
-     SEND
-  ========================================================= */
-
-  async function sendRequest(
-
-    memberId
-
-  ) {
-
+    const query = normalizeMatchText(searchQuery);
+    return discoverableMembers.filter(member => {
+      const profile = member.profile || {};
+      const location = normalizeMatchText([profile.locality, profile.city, profile.state, profile.postcode].filter(Boolean).join(" "));
+      const foodPass = selectedFood === "All" || normalizeDiet(profile.dietary_preference) === normalizeDiet(selectedFood);
+      const locationPass = selectedLocation === "All" || location.includes(normalizeMatchText(selectedLocation));
+      const searchable = normalizeMatchText([getMemberName(member), getLocation(member), profile.role,
+        getDiet(member), ...displayList(profile.favorite_cuisines), ...displayList(profile.interests)].filter(Boolean).join(" "));
+      const searchPass = !query || query.split(" ").every(token => searchable.includes(token));
+      return foodPass && locationPass && searchPass;
+    });
+  }, [discoverableMembers, selectedFood, selectedLocation, searchQuery]);
+
+  const bestMatches = useMemo(() => filteredMembers
+    .map(member => ({ member, match: calculateFoodMatch(user?.profile, member?.profile) }))
+    .filter(item => item.match && item.match.food_match >= 60)
+    .sort((a, b) => b.match.food_match - a.match.food_match).slice(0, 4),
+    [filteredMembers, user?.profile]);
+  const featuredIds = new Set(bestMatches.map(item => String(item.member.id)));
+  const otherMembers = filteredMembers.filter(member => !featuredIds.has(String(member.id)));
+  const blocked = loading || Boolean(busyKey) || !connectionsReady;
+  const hasFilters = selectedFood !== "All" || selectedLocation !== "All" || Boolean(searchQuery.trim());
+
+  function resetFilters() {
+    setSelectedFood("All");
+    setSelectedLocation("All");
+    setSearchQuery("");
+  }
+  function getMemberConnectionState(member) {
+    const id = Number(member?.id);
+    const accepted = connections.find(connection => Number(connection?.sender?.id) === id || Number(connection?.receiver?.id) === id);
+    if (accepted) return { status: "connected", connectionId: accepted.id };
+    const sent = sentRequests.find(connection => Number(connection?.receiver?.id) === id);
+    if (sent) return { status: "request_sent", connectionId: sent.id };
+    const incoming = incomingRequests.find(connection => Number(connection?.sender?.id) === id);
+    if (incoming) return { status: "request_received", connectionId: incoming.id };
+    const status = member?.connection_status;
+    return ["connected", "request_sent", "request_received"].includes(status)
+      ? { status, connectionId: member?.connection_id || null } : { status: "none", connectionId: null };
+  }
+
+  async function updateConnection(key, url, body, successMessage) {
+    if (actionRef.current || loading || !connectionsReady) return;
+    actionRef.current = true;
+    setBusyKey(key);
     setError("");
-
     setMessage("");
-
     try {
-
-      await api.post(
-
-        "/connections/",
-
-        {
-
-          receiver_id:
-
-            memberId,
-
-        }
-
-      );
-
-      setMessage(
-
-        "Connection request sent."
-
-      );
-
-      await Promise.all([
-
-        loadMembers(),
-
-        loadConnections(),
-
-      ]);
-
-    } catch (requestError) {
-
-      setError(
-
-        getErrorMessage(
-
-          requestError
-
-            ?.response
-
-            ?.data
-
-        )
-
-      );
-
-    }
-
-  }
-
-  /* =========================================================
-
-     ACCEPT
-
-  ========================================================= */
-
-  async function acceptRequest(
-
-    connectionId
-
-  ) {
-
-    try {
-
-      setError("");
-
-      await api.post(
-
-        `/connections/${connectionId}/accept/`
-
-      );
-
-      setMessage(
-
-        "Connection request accepted."
-
-      );
-
+      await api.post(url, body);
+      setMessage(successMessage);
       await loadPage();
-
     } catch (requestError) {
-
-      setError(
-
-        getErrorMessage(
-
-          requestError
-
-            ?.response
-
-            ?.data
-
-        )
-
-      );
-
+      setError(getErrorMessage(requestError?.response?.data));
+    } finally {
+      actionRef.current = false;
+      setBusyKey("");
     }
-
   }
-
-  /* =========================================================
-
-     DECLINE
-
-  ========================================================= */
-
-  async function declineRequest(
-
-    connectionId
-
-  ) {
-
-    try {
-
-      setError("");
-
-      await api.post(
-
-        `/connections/${connectionId}/decline/`
-
-      );
-
-      setMessage(
-
-        "Connection request declined."
-
-      );
-
-      await loadPage();
-
-    } catch (requestError) {
-
-      setError(
-
-        getErrorMessage(
-
-          requestError
-
-            ?.response
-
-            ?.data
-
-        )
-
-      );
-
-    }
-
+  async function sendRequest(memberId) {
+    if (memberId == null || Number(memberId) === Number(user?.id)) return;
+    const member = members.find(item => String(item.id) === String(memberId));
+    if (!member || getMemberConnectionState(member).status !== "none") return;
+    await updateConnection(`send-${memberId}`, "/connections/", { receiver_id: memberId }, "Connection request sent.");
   }
-
-  /* =========================================================
-
-     CANCEL
-
-  ========================================================= */
-
-  async function cancelRequest(
-
-    connectionId
-
-  ) {
-
-    if (!connectionId) {
-
-      return;
-
-    }
-
-    try {
-
-      setError("");
-
-      await api.post(
-
-        `/connections/${connectionId}/cancel/`
-
-      );
-
-      setMessage(
-
-        "Connection request cancelled."
-
-      );
-
-      await loadPage();
-
-    } catch (requestError) {
-
-      setError(
-
-        getErrorMessage(
-
-          requestError
-
-            ?.response
-
-            ?.data
-
-        )
-
-      );
-
-    }
-
+  async function acceptRequest(id) {
+    if (id != null) await updateConnection(`accept-${id}`, `/connections/${id}/accept/`, undefined, "Connection request accepted.");
   }
-
-  /* =========================================================
-
-     REMOVE
-
-  ========================================================= */
-
-  async function removeConnection(
-
-    connectionId
-
-  ) {
-
-    if (
-
-      !window.confirm(
-
-        "Remove this member from your circle?"
-
-      )
-
-    ) {
-
-      return;
-
-    }
-
-    try {
-
-      setError("");
-
-      await api.post(
-
-        `/connections/${connectionId}/remove/`
-
-      );
-
-      setMessage(
-
-        "Connection removed."
-
-      );
-
-      await loadPage();
-
-    } catch (requestError) {
-
-      setError(
-
-        getErrorMessage(
-
-          requestError
-
-            ?.response
-
-            ?.data
-
-        )
-
-      );
-
-    }
-
+  async function declineRequest(id) {
+    if (id != null) await updateConnection(`decline-${id}`, `/connections/${id}/decline/`, undefined, "Connection request declined.");
   }
+  async function cancelRequest(id) {
+    if (id != null) await updateConnection(`cancel-${id}`, `/connections/${id}/cancel/`, undefined, "Connection request cancelled.");
+  }
+  async function removeConnection(id) {
+    if (blocked || id == null || !window.confirm("Remove this member from your circle?")) return;
+    await updateConnection(`remove-${id}`, `/connections/${id}/remove/`, undefined, "Connection removed.");
+  }
+  function refresh() { setError(""); setMessage(""); loadPage(); }
 
-  /* =========================================================
-
-     AVATAR
-
-  ========================================================= */
-
-  function MemberAvatar({
-
-    member,
-
-    large = false,
-
-  }) {
-
-    const photo =
-
-      getMemberPhoto(member);
-
-    if (photo) {
-
-      return (
-
-        <img
-
-          src={photo}
-
-          alt={getMemberName(
-
-            member
-
-          )}
-
-          className={
-
-            large
-
-              ? "fk-avatar fk-avatar-large"
-
-              : "fk-avatar"
-
-          }
-
-        />
-
-      );
-
-    }
-
+  function MemberActions({ member }) {
+    const { status, connectionId } = getMemberConnectionState(member);
     return (
-
-      <div
-
-        className={
-
-          large
-
-            ? "fk-avatar-placeholder fk-avatar-large"
-
-            : "fk-avatar-placeholder"
-
-        }
-
-      >
-
-        {getMemberInitial(
-
-          member
-
-        )}
-
-      </div>
-
-    );
-
-  }
-
-  /* =========================================================
-
-     ACTION BUTTONS
-
-  ========================================================= */
-
-  function MemberActions({
-
-    member,
-
-  }) {
-
-    const {
-
-      status,
-
-      connectionId,
-
-    } =
-
-      getMemberConnectionState(
-
-        member
-
-      );
-
-    if (
-
-      status === "connected"
-
-    ) {
-
-      return (
-
-        <div className="fk-member-actions">
-
-          <Link
-
-            to={`/connect/member/${member.id}`}
-
-            className="fk-btn fk-btn-secondary"
-
-          >
-
-            View profile
-
-          </Link>
-
-          <span className="fk-connected">
-
-            <UserCheck size={17} />
-
-            Connected
-
-          </span>
-
-        </div>
-
-      );
-
-    }
-
-    if (
-
-      status ===
-
-      "request_sent"
-
-    ) {
-
-      return (
-
-        <div className="fk-member-actions">
-
-          <Link
-
-            to={`/connect/member/${member.id}`}
-
-            className="fk-btn fk-btn-secondary"
-
-          >
-
-            View profile
-
-          </Link>
-
-          <button
-
-            type="button"
-
-            className="fk-btn fk-btn-pending"
-
-            onClick={() =>
-
-              cancelRequest(
-
-                connectionId
-
-              )
-
-            }
-
-          >
-
-            <Clock3 size={16} />
-
-            Requested
-
-          </button>
-
-        </div>
-
-      );
-
-    }
-
-    if (
-
-      status ===
-
-      "request_received"
-
-    ) {
-
-      return (
-
-        <div className="fk-member-actions">
-
-          <Link
-
-            to={`/connect/member/${member.id}`}
-
-            className="fk-btn fk-btn-secondary"
-
-          >
-
-            View profile
-
-          </Link>
-
-          <button
-
-                  type="button"
-
-                  className="fk-btn fk-btn-primary"
-
-                  onClick={() => {
-
-                    setActiveTab("discover");
-
-                    setTimeout(() => {
-
-                      const discoverSection =
-
-                        document.getElementById(
-
-                          "discover-people-section"
-
-                        );
-
-                      if (discoverSection) {
-
-                        discoverSection.scrollIntoView({
-
-                          behavior: "smooth",
-
-                          block: "start",
-
-                        });
-
-                      } else {
-
-                        window.scrollTo({
-
-                          top: 0,
-
-                          behavior: "smooth",
-
-                        });
-
-                      }
-
-                    }, 100);
-
-                  }}
-
-                >
-
-  <Sparkles size={17} />
-
-  Discover people
-
-</button>
-
-        </div>
-
-      );
-
-    }
-
-    return (
-
       <div className="fk-member-actions">
-
-        <Link
-
-          to={`/connect/member/${member.id}`}
-
-          className="fk-btn fk-btn-secondary"
-
-        >
-
-          View profile
-
-        </Link>
-
-        <button
-
-          type="button"
-
-          className="fk-btn fk-btn-primary"
-
-          onClick={() =>
-
-            sendRequest(
-
-              member.id
-
-            )
-
-          }
-
-        >
-
-          <UserPlus size={17} />
-
-          Connect
-
-        </button>
-
+        <Link to={`/connect/member/${member.id}`} className="fk-btn fk-btn-secondary">View profile <ArrowUpRight size={15} aria-hidden="true" /></Link>
+        {status === "connected" ? <span className="fk-connected"><UserCheck size={17} /> Connected</span> :
+          status === "request_sent" ? (
+            <button type="button" className="fk-btn fk-btn-pending" disabled={blocked || !connectionId} onClick={() => cancelRequest(connectionId)} title="Cancel pending request"><Clock3 size={16} /> Cancel request</button>
+          ) : status === "request_received" ? (
+            <button type="button" className="fk-btn fk-btn-primary" onClick={() => setActiveTab("requests")}><UserPlus size={16} /> Review request</button>
+          ) : <button type="button" className="fk-btn fk-btn-primary" disabled={blocked} onClick={() => sendRequest(member.id)}><UserPlus size={17} /> {busyKey === `send-${member.id}` ? "Sending…" : "Connect"}</button>}
       </div>
-
     );
-
   }
 
-  /* =========================================================
-
-     MEMBER CARD
-
-  ========================================================= */
-
-  function MemberCard({
-
-    member,
-
-    featured = false,
-
-  }) {
-
-    const profile =
-
-      member?.profile || {};
-
-    const match = calculateFoodMatch(user?.profile, member?.profile);
-
-    const score = match?.food_match ?? null;
-
-    const matchLevel = getMatchLevel(score ?? 0);
-
-    const location =
-
-      getLocation(member);
-
-    const diet =
-
-      getDiet(member);
-
+  function MemberCard({ member, featured = false }) {
+    const profile = member.profile || {};
+    const match = calculateFoodMatch(user?.profile, member.profile);
+    const cuisine = displayList(profile.favorite_cuisines);
+    const interests = displayList(profile.interests);
+    const location = getLocation(member);
+    const diet = getDiet(member);
     return (
-
-      <article
-
-        className={
-
-          featured
-
-            ? "fk-person-card featured"
-
-            : "fk-person-card"
-
-        }
-
-      >
-
-        <div className="fk-person-visual">
-
-          <div className="fk-person-glow" />
-
-          <MemberAvatar
-
-            member={member}
-
-            large
-
-          />
-
-          {score !== null && (
-
-            <div className="fk-score-bubble">
-
-              <strong>
-
-                {score}%
-
-              </strong>
-
-              <span>
-
-                match
-
-              </span>
-
-            </div>
-
-          )}
-
-          <div className="fk-online-dot" />
-
+      <article className={`fk-person-card${featured ? " featured" : ""}`}>
+        <div className="fkc-person-header">
+          <MemberAvatar member={member} />
+          <div className="fkc-person-identity">
+            <h3>{getMemberName(member)}</h3>
+            {profile.role && <p>{profile.role}</p>}
+            {location && <p className="fkc-person-location"><MapPin size={14} aria-hidden="true" /> {location}</p>}
+          </div>
         </div>
-
-        <div className="fk-person-content">
-
-          <div className="fk-person-name-row">
-
-            <div>
-
-              <h3>
-
-                {getMemberName(
-
-                  member
-
-                )}
-
-              </h3>
-
-              {profile.role && (
-
-                <p className="fk-person-role">
-
-                  {profile.role}
-
-                </p>
-
-              )}
-
-            </div>
-
-            {score !== null && (
-
-              <span
-
-                className={`fk-match-label ${matchLevel.className}`}
-
-              >
-
-                <Sparkles
-
-                  size={13}
-
-                />
-
-                {
-
-                  matchLevel.label
-
-                }
-
-              </span>
-
-            )}
-
-          </div>
-
-          <div className="fk-person-meta">
-
-            {location && (
-
-              <span>
-
-                <MapPin
-
-                  size={15}
-
-                />
-
-                {location}
-
-              </span>
-
-            )}
-
-            {profile
-
-              .college_workplace && (
-
-              <span>
-
-                <BriefcaseBusiness
-
-                  size={15}
-
-                />
-
-                {
-
-                  profile
-
-                    .college_workplace
-
-                }
-
-              </span>
-
-            )}
-
-          </div>
-
-          <div className="fk-person-tags">
-
-            {diet && (
-
-              <span>
-
-                <Utensils
-
-                  size={14}
-
-                />
-
-                {diet}
-
-              </span>
-
-            )}
-
-            {profile
-
-              .favorite_cuisines && (
-
-              <span>
-
-                {
-
-                  profile
-
-                    .favorite_cuisines
-
-                    .split(",")[0]
-
-                }
-
-              </span>
-
-            )}
-
-            {profile.interests && (
-
-              <span>
-
-                {
-
-                  profile
-
-                    .interests
-
-                    .split(",")[0]
-
-                }
-
-              </span>
-
-            )}
-
-          </div>
-
-          {score !== null && (
-
-            <div className="fk-match-progress">
-
-              <div className="fk-match-progress-top">
-
-                <span>
-
-                  Food compatibility
-
-                </span>
-
-                <strong>
-
-                  {score}%
-
-                </strong>
-
-              </div>
-
-              <div className="fk-match-track">
-
-                <span
-
-                  style={{
-
-                    width:
-
-                      `${score}%`,
-
-                  }}
-
-                />
-
-              </div>
-
-            </div>
-
-          )}
-
-          {Array.isArray(
-
-            match?.match_reasons
-
-          ) &&
-
-            match
-
-              .match_reasons
-
-              .length > 0 && (
-
-              <p className="fk-match-reason">
-
-                {
-
-                  match
-
-                    .match_reasons[0]
-
-                }
-
-              </p>
-
-            )}
-
-          <MemberActions
-
-            member={member}
-
-          />
-
+        <div className="fkc-person-details">
+          {profile.college_workplace && <p className="fkc-workplace"><BriefcaseBusiness size={15} aria-hidden="true" /> {profile.college_workplace}</p>}
+          {(diet || cuisine.length || interests.length) > 0 && <div className="fk-person-tags">
+            {diet && <span className="fkc-diet"><Utensils size={14} aria-hidden="true" /> {diet}</span>}
+            {cuisine.slice(0, 3).map(item => <span key={`cuisine-${item}`}>{item}</span>)}
+            {interests.slice(0, 1).map(item => <span key={`interest-${item}`}>{item}</span>)}
+          </div>}
+          {match ? <div className="fkc-overlap">
+            <div className="fkc-overlap-heading"><span>Profile similarity</span><strong>{match.food_match}%</strong></div>
+            <div className="fkc-overlap-track" aria-hidden="true"><span style={{ width: `${match.food_match}%` }} /></div>
+            <p>{match.match_reasons.length ? match.match_reasons.slice(0, 2).join(" · ") : "No shared profile details found yet."}</p>
+          </div> : <p className="fkc-no-overlap">Not enough profile details to compare interests.</p>}
         </div>
-
+        <MemberActions member={member} />
       </article>
-
     );
-
   }
 
-  /* =========================================================
-
-     FILTER
-
-  ========================================================= */
-
-  function FilterSelect({
-
-    icon,
-
-    label,
-
-    value,
-
-    options,
-
-    onChange,
-
-  }) {
-
+  function RequestCard({ connection, type }) {
+    const member = type === "incoming" ? connection?.sender : connection?.receiver;
+    if (!member) return null;
     return (
-
-      <label className="fk-filter-control">
-
-        <span className="fk-filter-icon">
-
-          {icon}
-
-        </span>
-
-        <span className="fk-filter-copy">
-
-          <small>
-
-            {label}
-
-          </small>
-
-          <strong>
-
-            {
-
-              value === "All"
-
-                ? `Any ${label.toLowerCase()}`
-
-                : value
-
-            }
-
-          </strong>
-
-        </span>
-
-        <select
-
-          value={value}
-
-          onChange={event =>
-
-            onChange(
-
-              event.target.value
-
-            )
-
-          }
-
-        >
-
-          {options.map(option => (
-
-            <option
-
-              key={option}
-
-              value={option}
-
-            >
-
-              {option}
-
-            </option>
-
-          ))}
-
-        </select>
-
-        <ChevronDown
-
-          className="fk-filter-chevron"
-
-          size={17}
-
-        />
-
-      </label>
-
-    );
-
-  }
-
-  /* =========================================================
-
-     REQUEST CARD
-
-  ========================================================= */
-
-  function RequestCard({
-
-    connection,
-
-    type,
-
-  }) {
-
-    const member =
-
-      type === "incoming"
-
-        ? connection?.sender
-
-        : connection?.receiver;
-
-    if (!member) {
-
-      return null;
-
-    }
-
-    return (
-
       <article className="fk-request-card">
-
-        <div className="fk-request-person">
-
-          <MemberAvatar
-
-            member={member}
-
-          />
-
-          <div>
-
-            <h3>
-
-              {getMemberName(
-
-                member
-
-              )}
-
-            </h3>
-
-            <p>
-
-              {getLocation(
-
-                member
-
-              ) ||
-
-                "FoodKindl member"}
-
-            </p>
-
-          </div>
-
-        </div>
-
+        <div className="fk-request-person"><MemberAvatar member={member} /><div><h3>{getMemberName(member)}</h3><p>{getLocation(member) || getDiet(member) || "FoodKindl member"}</p></div></div>
         <div className="fk-request-actions">
-
-          <Link
-
-            to={`/connect/member/${member.id}`}
-
-            className="fk-btn fk-btn-secondary"
-
-          >
-
-            Profile
-
-          </Link>
-
-          {type ===
-
-          "incoming" ? (
-
-            <>
-
-              <button
-
-                type="button"
-
-                className="fk-btn fk-btn-primary"
-
-                onClick={() =>
-
-                  acceptRequest(
-
-                    connection.id
-
-                  )
-
-                }
-
-              >
-
-                <Check
-
-                  size={17}
-
-                />
-
-                Accept
-
-              </button>
-
-              <button
-
-                type="button"
-
-                className="fk-icon-button"
-
-                onClick={() =>
-
-                  declineRequest(
-
-                    connection.id
-
-                  )
-
-                }
-
-                title="Decline"
-
-              >
-
-                <X
-
-                  size={18}
-
-                />
-
-              </button>
-
-            </>
-
-          ) : (
-
-            <button
-
-              type="button"
-
-              className="fk-btn fk-btn-pending"
-
-              onClick={() =>
-
-                cancelRequest(
-
-                  connection.id
-
-                )
-
-              }
-
-            >
-
-              Cancel request
-
-            </button>
-
-          )}
-
+          <Link to={`/connect/member/${member.id}`} className="fk-btn fk-btn-secondary">Profile</Link>
+          {type === "incoming" ? <>
+            <button type="button" className="fk-btn fk-btn-secondary" disabled={blocked} onClick={() => declineRequest(connection.id)}><X size={16} /> Decline</button>
+            <button type="button" className="fk-btn fk-btn-primary" disabled={blocked} onClick={() => acceptRequest(connection.id)}><Check size={16} /> Accept</button>
+          </> : <button type="button" className="fk-btn fk-btn-pending" disabled={blocked} onClick={() => cancelRequest(connection.id)}><Clock3 size={16} /> Cancel request</button>}
         </div>
-
       </article>
-
     );
-
   }
 
-  /* =========================================================
-
-     LOADING
-
-  ========================================================= */
-
-  if (loading) {
-
-    return (
-
-      <main className="connect-page">
-
-        <div className="fk-loading">
-
-          <div className="fk-loader">
-
-            🍜
-
-          </div>
-
-          <h2>
-
-            Finding your food people
-
-          </h2>
-
-          <p>
-
-            Building your FoodKindl
-
-            matches...
-
-          </p>
-
-        </div>
-
-      </main>
-
-    );
-
-  }
-
-  /* =========================================================
-
-     PAGE
-
-  ========================================================= */
+  const tabs = [
+    { value: "discover", label: "Discover", icon: UsersRound, count: loading || !membersReady || !connectionsReady ? "—" : discoverableMembers.length },
+    { value: "requests", label: "Requests", icon: UserPlus, count: loading || !connectionsReady ? "—" : incomingRequests.length },
+    { value: "connections", label: "My Circle", icon: UserCheck, count: loading || !connectionsReady ? "—" : connections.length },
+  ];
 
   return (
-
-    <main
-
-      className={
-
-        embedded
-
-          ? "connect-page connect-page-embedded"
-
-          : "connect-page"
-
-      }
-
-    >
-
-      {/* =====================================================
-
-          HERO
-
-      ===================================================== */}
-
-      <section className="fk-connect-hero">
-
-        <div className="fk-hero-content">
-
-          <span className="fk-eyebrow">
-
-            CONNECT
-
-          </span>
-
-          <h1>
-
-            Find your
-
-            <span>
-
-              {" "}food people.
-
-            </span>
-
-          </h1>
-
-          <p>
-
-            Meet people who share your
-
-            taste, discover great food
-
-            matches and turn a meal into
-
-            a real connection.
-
-          </p>
-
-          <div className="fk-hero-stats">
-
-            <div>
-
-              <strong>
-
-                {members.length}
-
-              </strong>
-
-              <span>
-
-                People nearby
-
-              </span>
-
-            </div>
-
-            <div>
-
-              <strong>
-
-                {
-
-                  connections.length
-
-                }
-
-              </strong>
-
-              <span>
-
-                In your circle
-
-              </span>
-
-            </div>
-
-            <div>
-
-              <strong>
-
-                {
-
-                  incomingRequests
-
-                    .length
-
-                }
-
-              </strong>
-
-              <span>
-
-                New requests
-
-              </span>
-
-            </div>
-
+    <PageTag className={`connect-page fkc-connect${embedded ? " connect-page-embedded" : ""}`}>
+      <div className="fkc-shell">
+        <section className="fk-connect-hero" aria-label="Connect through food">
+          <img className="fkc-hero-photo" src="/images/foodkindl-connect-hero.webp" alt="" />
+          <div className="fkc-hero-copy">
+            <p className="fkc-eyebrow"><ChefHat size={16} aria-hidden="true" /> FoodKindl Connect</p>
+            <HeroHeading>Shared tastes.<br /><em>New connections.</em></HeroHeading>
+            <p>Find people who enjoy the food, places and experiences you love.</p>
           </div>
-
-        </div>
-
-        <div className="fk-hero-art">
-
-          <div className="fk-hero-orbit orbit-1" />
-
-          <div className="fk-hero-orbit orbit-2" />
-
-          <div className="fk-hero-orbit orbit-3" />
-
-          <div className="fk-hero-bowl">
-
-            🍜
-
-          </div>
-
-          <div className="fk-floating-pill fk-pill-one">
-
-            <MapPin size={16} />
-
-            <div>
-
-              <small>
-
-                NEARBY
-
-              </small>
-
-              <strong>
-
-                Discover locally
-
-              </strong>
-
-            </div>
-
-          </div>
-
-          <div className="fk-floating-pill fk-pill-two">
-
-            <Utensils
-
-              size={16}
-
-            />
-
-            <div>
-
-              <small>
-
-                FOOD MATCH
-
-              </small>
-
-              <strong>
-
-                Find your people
-
-              </strong>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* =====================================================
-
-          NAVIGATION
-
-      ===================================================== */}
-
-      <nav className="fk-connect-tabs">
-
-        <button
-
-          type="button"
-
-          className={
-
-            activeTab ===
-
-            "discover"
-
-              ? "active"
-
-              : ""
-
-          }
-
-          onClick={() =>
-
-            setActiveTab(
-
-              "discover"
-
-            )
-
-          }
-
-        >
-
-          <Sparkles
-
-            size={18}
-
-          />
-
-          Discover
-
-        </button>
-
-        <button
-
-          type="button"
-
-          className={
-
-            activeTab ===
-
-            "requests"
-
-              ? "active"
-
-              : ""
-
-          }
-
-          onClick={() =>
-
-            setActiveTab(
-
-              "requests"
-
-            )
-
-          }
-
-        >
-
-          <UserPlus
-
-            size={18}
-
-          />
-
-          Requests
-
-          {incomingRequests
-
-            .length > 0 && (
-
-            <span className="fk-tab-count">
-
-              {
-
-                incomingRequests
-
-                  .length
-
-              }
-
-            </span>
-
+        </section>
+
+        <nav className="fk-connect-tabs" aria-label="Connect navigation">
+          {tabs.map(({ value, label, icon: Icon, count }) =>
+            <button key={value} type="button" className={activeTab === value ? "active" : ""} aria-pressed={activeTab === value} onClick={() => setActiveTab(value)}>
+              <span className="fkc-tab-icon"><Icon size={20} aria-hidden="true" /></span>
+              <span className="fkc-tab-label">{label}</span><strong className="fk-tab-count">{count}</strong>
+            </button>
           )}
+        </nav>
 
-        </button>
+        {loadError && <div className="fkc-feedback fkc-warning" role="alert"><AlertCircle size={20} /><span>{loadError}</span></div>}
+        {error && <div className="fkc-feedback fkc-error" role="alert"><AlertCircle size={20} /><span>{error}</span></div>}
+        {message && <div className="fkc-feedback fkc-success" role="status"><Check size={20} /><span>{message}</span><button type="button" aria-label="Dismiss message" onClick={() => setMessage("")}><X size={17} /></button></div>}
 
-        <button
-
-          type="button"
-
-          className={
-
-            activeTab ===
-
-            "connections"
-
-              ? "active"
-
-              : ""
-
-          }
-
-          onClick={() =>
-
-            setActiveTab(
-
-              "connections"
-
-            )
-
-          }
-
-        >
-
-          <UsersRound
-
-            size={18}
-
-          />
-
-          My Circle
-
-        </button>
-
-      </nav>
-
-      {/* =====================================================
-
-          ALERTS
-
-      ===================================================== */}
-
-      {message && (
-
-        <div className="fk-alert success">
-
-          <Check size={18} />
-
-          {message}
-
-        </div>
-
-      )}
-
-      {error && (
-
-        <div className="fk-alert error">
-
-          <X size={18} />
-
-          {error}
-
-        </div>
-
-      )}
-
-      {/* =====================================================
-
-          DISCOVER
-
-      ===================================================== */}
-
-      {activeTab ===
-
-        "discover" && (
-
-        <>
-
-          {/* BEST MATCHES */}
-
-          {bestMatches.length >
-
-            0 && (
-
-            <section className="fk-section">
-
-              <div className="fk-section-heading">
-
-                <div>
-
-                  <span className="fk-section-kicker">
-
-                    ✨ MADE FOR YOU
-
-                  </span>
-
-                  <h2>
-
-                    Your best food matches
-
-                  </h2>
-
-                  <p>
-
-                    People you may click
-
-                    with based on your
-
-                    FoodKindl preferences.
-
-                  </p>
-
-                </div>
-
+        {activeTab === "discover" && (
+          <section id="discover-people-section" className="fk-section" aria-labelledby="fkc-discover-heading" aria-busy={loading}>
+            <div className="fk-section-heading">
+              <div><h2 id="fkc-discover-heading">Explore food people</h2><p>Discover members by cuisine, dietary preference or location.</p></div>
+              <div className="fkc-heading-actions">
+                <button className="fkc-refresh" type="button" onClick={refresh} disabled={loading || Boolean(busyKey)}><RefreshCw size={16} className={loading ? "fkc-spin" : ""} /> Refresh</button>
+                <button className="fk-filter-toggle" type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(value => !value)}><SlidersHorizontal size={16} /> Filters</button>
               </div>
-
-              <div className="fk-best-match-grid">
-
-                {bestMatches.map(
-
-                  item => (
-
-                    <MemberCard
-
-                      key={
-
-                        item
-
-                          .member
-
-                          .id
-
-                      }
-
-                      member={
-
-                        item.member
-
-                      }
-
-                      featured
-
-                    />
-
-                  )
-
-                )}
-
+            </div>
+            <div className="fk-filter-panel">
+              <div className="fk-filter-grid">
+                <label className="fkc-search-control"><span><Search size={15} aria-hidden="true" /> Find members</span><input type="search" value={searchQuery} placeholder="Name, cuisine or city…" onChange={event => setSearchQuery(event.target.value)} /></label>
+                {filtersOpen && <>
+                  <label className="fk-filter-control"><span><Utensils size={15} aria-hidden="true" /> Food preference</span><select value={selectedFood} onChange={event => setSelectedFood(event.target.value)}>{FOOD_OPTIONS.map(option => <option key={option} value={option}>{option === "All" ? "Any preference" : option}</option>)}</select></label>
+                  <label className="fk-filter-control"><span><MapPin size={15} aria-hidden="true" /> Location</span><select value={selectedLocation} onChange={event => setSelectedLocation(event.target.value)}>{LOCATION_OPTIONS.map(option => <option key={option} value={option}>{option === "All" ? "Any location" : option}</option>)}</select></label>
+                </>}
               </div>
-
-            </section>
-
-          )}
-
-          {/* DISCOVER */}
-
-                        <section
-
-                id="discover-people-section"
-
-                className="fk-section fk-discover-section"
-
-              >
-
-            <div className="fk-section-heading fk-discover-heading">
-
-              <div>
-
-                <span className="fk-section-kicker">
-
-                  DISCOVER PEOPLE
-
-                </span>
-
-                <h2>
-
-                  Meet people through food
-
-                </h2>
-
-                <p>
-
-                  Filter your FoodKindl
-
-                  community by what
-
-                  matters to you.
-
-                </p>
-
+              <div className="fk-filter-footer">
+                <span>{loading ? "Finding members…" : !membersReady ? "Members unavailable" : `${filteredMembers.length} ${filteredMembers.length === 1 ? "member" : "members"} shown`}</span>
+                {hasFilters && <button type="button" onClick={resetFilters}><RefreshCw size={15} /> Reset filters</button>}
               </div>
-
-              <button
-
-                type="button"
-
-                className={
-
-                  filtersOpen
-
-                    ? "fk-filter-toggle active"
-
-                    : "fk-filter-toggle"
-
-                }
-
-                onClick={() =>
-
-                  setFiltersOpen(
-
-                    value =>
-
-                      !value
-
-                  )
-
-                }
-
-              >
-
-                <SlidersHorizontal
-
-                  size={17}
-
-                />
-
-                Filters
-
-              </button>
-
             </div>
 
-            {/* FILTERS */}
-
-            {filtersOpen && (
-
-              <div className="fk-filter-panel">
-
-                <div className="fk-filter-grid">
-
-                  <FilterSelect
-
-                    icon={
-
-                      <Utensils
-
-                        size={19}
-
-                      />
-
-                    }
-
-                    label="Food preference"
-
-                    value={
-
-                      selectedFood
-
-                    }
-
-                    options={
-
-                      FOOD_OPTIONS
-
-                    }
-
-                    onChange={
-
-                      setSelectedFood
-
-                    }
-
-                  />
-
-                  <FilterSelect
-
-                    icon={
-
-                      <MapPin
-
-                        size={19}
-
-                      />
-
-                    }
-
-                    label="Location"
-
-                    value={
-
-                      selectedLocation
-
-                    }
-
-                    options={
-
-                      LOCATION_OPTIONS
-
-                    }
-
-                    onChange={
-
-                      setSelectedLocation
-
-                    }
-
-                  />
-
-                </div>
-
-                <div className="fk-filter-footer">
-
-                  <span>
-
-                    <Sparkles
-
-                      size={16}
-
-                    />
-
-                    Showing{" "}
-
-                    <strong>
-
-                      {
-
-                        filteredMembers
-
-                          .length
-
-                      }
-
-                    </strong>{" "}
-
-                    people
-
-                  </span>
-
-                  <button
-
-                    type="button"
-
-                    onClick={
-
-                      resetFilters
-
-                    }
-
-                  >
-
-                    <RefreshCw
-
-                      size={15}
-
-                    />
-
-                    Reset filters
-
-                  </button>
-
-                </div>
-
-              </div>
-
-            )}
-
-            {/* MEMBER GRID */}
-
-            {filteredMembers
-
-              .length > 0 ? (
-
-              <div className="fk-people-grid">
-
-                {filteredMembers.map(
-
-                  member => (
-
-                    <MemberCard
-
-                      key={
-
-                        member.id
-
-                      }
-
-                      member={
-
-                        member
-
-                      }
-
-                    />
-
-                  )
-
-                )}
-
-              </div>
-
-            ) : (
-
-              <div className="fk-empty-state">
-
-                <div>
-
-                  🔎
-
-                </div>
-
-                <h3>
-
-                  No matching people yet
-
-                </h3>
-
-                <p>
-
-                  Try a different food preference
-
-                  or location.
-
-                </p>
-
-                <button
-
-                  type="button"
-
-                  className="fk-btn fk-btn-primary"
-
-                  onClick={
-
-                    resetFilters
-
-                  }
-
-                >
-
-                  Reset filters
-
-                </button>
-
-              </div>
-
-            )}
-
+            {loading && !members.length ? <div className="fk-empty-state"><RefreshCw className="fkc-spin" size={26} /><h3>Finding your food community…</h3></div> :
+              !membersReady ? <div className="fk-empty-state"><AlertCircle size={28} /><h3>Members could not be loaded</h3><p>Refresh to try again.</p><button type="button" className="fk-btn fk-btn-primary" disabled={loading || Boolean(busyKey)} onClick={refresh}>Try again</button></div> :
+              filteredMembers.length === 0 ? <div className="fk-empty-state"><UsersRound size={28} /><h3>{hasFilters ? "No members match these filters" : "Your next food connection is still to come"}</h3><p>{hasFilters ? "Try a different name, preference or location." : "New FoodKindl members will appear here as they join."}</p>{hasFilters && <button type="button" className="fk-btn fk-btn-primary" onClick={resetFilters}>Reset filters</button>}</div> :
+              <>
+                {bestMatches.length > 0 && <div className="fkc-member-section">
+                  <div className="fkc-subheading"><span className="fkc-subheading-icon"><ChefHat size={19} /></span><div><h3>Shared interests</h3><p>Suggested from your profile preferences, cuisines and location.</p></div></div>
+                  <div className="fk-best-match-grid">{bestMatches.map(({ member }) => <MemberCard key={member.id} member={member} featured />)}</div>
+                </div>}
+                {otherMembers.length > 0 && <div className="fkc-member-section">
+                  {bestMatches.length > 0 && <div className="fkc-subheading"><span className="fkc-subheading-icon"><UsersRound size={19} /></span><div><h3>More food people</h3></div></div>}
+                  <div className="fk-people-grid">{otherMembers.map(member => <MemberCard key={member.id} member={member} />)}</div>
+                </div>}
+                <p className="fkc-match-note">Profile similarity is a profile-based estimate using shared cuisines, dietary preferences, locality, city, workplace and role. It is not a guarantee of compatibility.</p>
+              </>}
           </section>
+        )}
 
-        </>
-
-      )}
-
-      {/* =====================================================
-
-          REQUESTS
-
-      ===================================================== */}
-
-      {activeTab ===
-
-        "requests" && (
-
-        <section className="fk-section">
-
-          <div className="fk-section-heading">
-
-            <div>
-
-              <span className="fk-section-kicker">
-
-                CONNECTION REQUESTS
-
-              </span>
-
-              <h2>
-
-                People who want to connect
-
-              </h2>
-
-              <p>
-
-                Review your incoming
-
-                requests and invitations
-
-                you've already sent.
-
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="fk-request-columns">
-
-            <div className="fk-request-column">
-
-              <div className="fk-column-title">
-
-                <h3>
-
-                  Incoming
-
-                </h3>
-
-                <span>
-
-                  {
-
-                    incomingRequests
-
-                      .length
-
-                  }
-
-                </span>
-
-              </div>
-
-              {incomingRequests
-
-                .length ? (
-
-                incomingRequests.map(
-
-                  connection => (
-
-                    <RequestCard
-
-                      key={
-
-                        connection.id
-
-                      }
-
-                      connection={
-
-                        connection
-
-                      }
-
-                      type="incoming"
-
-                    />
-
-                  )
-
-                )
-
-              ) : (
-
-                <div className="fk-mini-empty">
-
-                  No new requests.
-
+        {activeTab === "requests" && (
+          <section className="fk-section" aria-labelledby="fkc-requests-heading" aria-busy={loading}>
+            <div className="fk-section-heading"><div><h2 id="fkc-requests-heading">Connection requests</h2><p>Review incoming requests and manage the requests you've sent.</p></div><button type="button" className="fkc-refresh" disabled={loading || Boolean(busyKey)} onClick={refresh}><RefreshCw size={16} /> Refresh</button></div>
+            <div className="fk-request-columns">
+              {[{ label: "Incoming", rows: incomingRequests, type: "incoming" }, { label: "Sent by you", rows: sentRequests, type: "sent" }].map(({ label, rows, type }) =>
+                <div className="fk-request-column" key={type}>
+                  <div className="fk-column-title"><h3>{label}</h3><span>{loading || !connectionsReady ? "—" : rows.length}</span></div>
+                  {rows.length > 0 ? rows.map(connection => <RequestCard key={connection.id} connection={connection} type={type} />) :
+                    <div className="fk-mini-empty">{loading ? "Checking requests…" : !connectionsReady ? "Request status unavailable" : type === "incoming" ? "No new requests." : "No pending sent requests."}</div>}
                 </div>
-
               )}
-
             </div>
-
-            <div className="fk-request-column">
-
-              <div className="fk-column-title">
-
-                <h3>
-
-                  Sent by you
-
-                </h3>
-
-                <span>
-
-                  {
-
-                    sentRequests
-
-                      .length
-
-                  }
-
-                </span>
-
-              </div>
-
-              {sentRequests.length ? (
-
-                sentRequests.map(
-
-                  connection => (
-
-                    <RequestCard
-
-                      key={
-
-                        connection.id
-
-                      }
-
-                      connection={
-
-                        connection
-
-                      }
-
-                      type="sent"
-
-                    />
-
-                  )
-
-                )
-
-              ) : (
-
-                <div className="fk-mini-empty">
-
-                  You have no pending
-
-                  sent requests.
-
-                </div>
-
-              )}
-
-            </div>
-
-          </div>
-
-        </section>
-
-      )}
-
-      {/* =====================================================
-
-          CONNECTIONS
-
-      ===================================================== */}
-
-      {activeTab ===
-
-        "connections" && (
-
-        <section className="fk-section">
-
-          <div className="fk-section-heading">
-
-            <div>
-
-              <span className="fk-section-kicker">
-
-                YOUR FOOD CIRCLE
-
-              </span>
-
-              <h2>
-
-                People you've connected with
-
-              </h2>
-
-              <p>
-
-                Your growing FoodKindl
-
-                circle.
-
-              </p>
-
-            </div>
-
-          </div>
-
-          {connections.length >
-
-          0 ? (
-
-            <div className="fk-circle-grid">
-
-              {connections.map(
-
-                connection => {
-
-                  const member =
-
-                    getOtherMember(
-
-                      connection
-
-                    );
-
-                  if (!member) {
-
-                    return null;
-
-                  }
-
-                  return (
-
-                    <article
-
-                      className="fk-circle-card"
-
-                      key={
-
-                        connection.id
-
-                      }
-
-                    >
-
-                      <MemberAvatar
-
-                        member={
-
-                          member
-
-                        }
-
-                      />
-
-                      <div className="fk-circle-info">
-
-                        <h3>
-
-                          {
-
-                            getMemberName(
-
-                              member
-
-                            )
-
-                          }
-
-                        </h3>
-
-                        <p>
-
-                          {
-
-                            getLocation(
-
-                              member
-
-                            ) ||
-
-                            getDiet(
-
-                              member
-
-                            ) ||
-
-                            "FoodKindl member"
-
-                          }
-
-                        </p>
-
-                      </div>
-
-                      <div className="fk-circle-actions">
-
-                        <Link
-
-                          to={`/connect/member/${member.id}`}
-
-                          className="fk-btn fk-btn-secondary"
-
-                        >
-
-                          Profile
-
-                        </Link>
-
-                        <button
-
-                          type="button"
-
-                          className="fk-icon-button danger"
-
-                          title="Remove connection"
-
-                          onClick={() =>
-
-                            removeConnection(
-
-                              connection.id
-
-                            )
-
-                          }
-
-                        >
-
-                          <UserMinus
-
-                            size={18}
-
-                          />
-
-                        </button>
-
-                      </div>
-
-                    </article>
-
-                  );
-
-                }
-
-              )}
-
-            </div>
-
-          ) : (
-
-            <div className="fk-empty-state">
-
-              <div>
-
-                👋
-
-              </div>
-
-              <h3>
-
-                Your circle is just getting started
-
-              </h3>
-
-              <p>
-
-                Discover people who share
-
-                your food interests and
-
-                start connecting.
-
-              </p>
-
-              <button
-
-                type="button"
-
-                className="fk-btn fk-btn-primary"
-
-                onClick={() =>
-
-                  setActiveTab(
-
-                    "discover"
-
-                  )
-
-                }
-
-              >
-
-                Discover people
-
-              </button>
-
-            </div>
-
-          )}
-
-        </section>
-
-      )}
-
-    </main>
-
+          </section>
+        )}
+
+        {activeTab === "connections" && (
+          <section className="fk-section" aria-labelledby="fkc-circle-heading" aria-busy={loading}>
+            <div className="fk-section-heading"><div><h2 id="fkc-circle-heading">Your food circle</h2><p>People you've connected with on FoodKindl.</p></div><button type="button" className="fkc-refresh" disabled={loading || Boolean(busyKey)} onClick={refresh}><RefreshCw size={16} /> Refresh</button></div>
+            {connections.length ? <div className="fk-circle-grid">{connections.map(connection => {
+              const member = getOtherMember(connection);
+              if (!member) return null;
+              return <article className="fk-circle-card" key={connection.id}>
+                <MemberAvatar member={member} /><div className="fk-circle-info"><h3>{getMemberName(member)}</h3><p>{getLocation(member) || getDiet(member) || "FoodKindl member"}</p><span className="fk-connected"><UserCheck size={15} /> Connected</span></div>
+                <div className="fk-circle-actions"><Link to={`/connect/member/${member.id}`} className="fk-btn fk-btn-secondary">View profile</Link><button type="button" className="fk-icon-button danger" aria-label={`Remove ${getMemberName(member)} from your circle`} disabled={blocked} onClick={() => removeConnection(connection.id)}><UserMinus size={18} /></button></div>
+              </article>;
+            })}</div> : <div className="fk-empty-state"><UsersRound size={30} /><h3>{loading ? "Checking your food circle…" : !connectionsReady ? "Your circle could not be checked" : "Your circle is just getting started"}</h3><p>{connectionsReady ? "Connect with members who share your food interests." : "Refresh to check your connections."}</p>{connectionsReady && <button type="button" className="fk-btn fk-btn-primary" onClick={() => setActiveTab("discover")}>Discover people</button>}</div>}
+          </section>
+        )}
+      </div>
+    </PageTag>
   );
-
 }

@@ -1,0 +1,159 @@
+/* Plan route only. Dine Out discovery, map, dish preview and popup stay unchanged. */
+#fk-compact-dineout-plan {
+  box-sizing:border-box; display:block!important; grid-template-columns:none!important; grid-template-rows:none!important;
+  width:100%!important; min-width:0!important; max-width:1200px!important; flex:1 1 auto!important;
+  grid-column:1/-1!important; margin:0 auto!important; padding:22px clamp(12px,2.5vw,28px) 30px!important;
+}
+#fk-compact-dineout-plan > .fk-dine-main-content {
+  box-sizing:border-box; display:block!important; width:100%!important; min-width:0!important; max-width:none!important;
+  grid-column:1/-1!important; margin:0!important; padding:0!important; container-name:fk-plan;container-type:inline-size;
+}
+#fk-compact-dineout-plan #plan-meetup.fk-compact-plan {
+  --fk-plan-panel:#231912; --fk-plan-line:#50372a; --fk-plan-text:#fff1e3; --fk-plan-muted:#bba493; --fk-plan-accent:#ffa06a;
+  box-sizing:border-box; display:block!important; position:relative!important; grid-column:1/-1!important;
+  width:100%!important; min-width:0!important; max-width:none!important; height:auto!important;
+  min-height:0!important; margin:0!important; padding:0!important; background:transparent!important;
+  border:0!important; box-shadow:none!important; color:var(--fk-plan-text);
+}
+#fk-compact-dineout-plan #plan-meetup * { box-sizing:border-box; }
+#fk-compact-dineout-plan .fk-plan-header { display:flex!important; justify-content:space-between; align-items:flex-end; gap:14px; margin:0 0 16px!important; }
+#fk-compact-dineout-plan .fk-plan-header h2 {
+  font-family:Georgia,"Times New Roman",serif!important; font-size:clamp(29px,3.5vw,42px)!important;
+  letter-spacing:-.7px; line-height:1.13!important; margin:8px 0 0!important; color:var(--fk-plan-text)!important;
+}
+#fk-compact-dineout-plan .fk-plan-header .dineout-plan-back {
+  display:inline-flex!important; align-items:center; gap:4px; width:auto!important; min-width:0!important;
+  min-height:30px!important; padding:4px 0!important; margin:0!important; background:transparent!important;
+  border:0!important; color:#ffb48b!important; font-size:12px!important; box-shadow:none!important; cursor:pointer;
+}
+#fk-compact-dineout-plan .fk-plan-venue {
+  display:grid!important; grid-template-columns:100px minmax(0,1fr); align-items:center; gap:15px;
+  padding:12px!important; margin:0 0 16px!important; background:linear-gradient(120deg,#39241a,#261912);
+  border:1px solid #805137; border-radius:13px; min-width:0;
+}
+#fk-compact-dineout-plan .fk-plan-venue > .restaurant-image {
+  width:100px!important;height:77px!important;min-height:0!important;max-height:77px!important;
+  min-width:0!important;margin:0!important;border-radius:8px!important;
+}
+#fk-compact-dineout-plan .fk-plan-venue-copy { min-width:0; }
+#fk-compact-dineout-plan .fk-plan-venue-label { display:flex;align-items:center;gap:5px;color:var(--fk-plan-accent);font-size:11px;font-weight:700; }
+#fk-compact-dineout-plan .fk-plan-venue h3 {
+  margin:4px 0!important;line-height:1.25!important;font-family:inherit!important;font-size:19px!important;
+  color:var(--fk-plan-text)!important;overflow-wrap:anywhere;
+}
+#fk-compact-dineout-plan .fk-plan-venue p { font-size:12px!important;line-height:1.4;margin:0!important;color:var(--fk-plan-muted);overflow-wrap:anywhere; }
+#fk-compact-dineout-plan .fk-plan-columns { display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px!important;align-items:start; }
+#fk-compact-dineout-plan .fk-plan-panel {
+  display:grid!important;align-content:start;gap:13px!important;min-width:0!important;
+  padding:17px!important;border:1px solid var(--fk-plan-line);border-radius:13px;
+  background:var(--fk-plan-panel);margin:0!important;
+}
+#fk-compact-dineout-plan .fk-plan-panel-heading {
+  display:flex!important;align-items:center;gap:8px;margin:0 0 1px!important;padding:0!important;
+  font-family:inherit!important;font-size:16px!important;font-weight:750!important;color:var(--fk-plan-text)!important;
+}
+#fk-compact-dineout-plan .fk-plan-panel-heading svg,#fk-compact-dineout-plan .fk-compact-schedule label svg { color:var(--fk-plan-accent);flex-shrink:0; }
+#fk-compact-dineout-plan .fk-plan-field { display:grid!important;gap:5px!important;min-width:0!important;margin:0!important; }
+#fk-compact-dineout-plan :is(.fk-plan-field,.fk-plan-capacity) label {
+  margin:0!important;padding:0!important;display:flex!important;align-items:center;gap:6px;
+  font-size:12px!important;font-weight:650!important;color:#f0d9c7!important;
+}
+#fk-compact-dineout-plan :is(.fk-plan-field input,.fk-plan-field textarea,.fk-plan-capacity input) {
+  box-sizing:border-box; width:100%!important;min-width:0!important;max-width:none!important;
+  margin:0!important;padding:9px 10px!important;min-height:40px!important;
+  height:auto!important;color:var(--fk-plan-text)!important;background:#170f0b!important;
+  border:1px solid #674632!important;border-radius:8px!important;font-size:13px!important;
+  line-height:1.35!important;box-shadow:none!important;color-scheme:dark;
+}
+#fk-compact-dineout-plan .fk-plan-field textarea { min-height:62px!important;max-height:180px!important;resize:vertical; }
+#fk-compact-dineout-plan .fk-plan-field :is(input,textarea)::placeholder { color:#9f8979!important; }
+#fk-compact-dineout-plan .fk-plan-field small { color:var(--fk-plan-muted);font-size:10px; }
+#fk-compact-dineout-plan .fk-compact-schedule { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px!important;align-items:start; }
+#fk-compact-dineout-plan .fk-plan-date-shortcuts { display:flex;gap:5px;flex-wrap:wrap; }
+#fk-compact-dineout-plan .fk-plan-date-shortcuts button {
+  width:auto!important;min-width:0!important;min-height:25px!important;padding:4px 8px!important;margin:0!important;
+  border-radius:6px!important;background:#38261b!important;border:1px solid #60412e!important;color:#e5c4ac!important;font-size:10px!important;
+}
+#fk-compact-dineout-plan .fk-plan-date-shortcuts button[aria-pressed="true"] { background:#5b341f!important;color:#ffba8c!important;border-color:#aa7048!important; }
+#fk-compact-dineout-plan .fk-plan-capacity {
+  display:grid;grid-template-columns:minmax(0,1fr) 86px;align-items:center;gap:12px;
+  background:#2d1e16;border:1px solid #5d3d2b;border-radius:9px;padding:9px 11px;
+}
+#fk-compact-dineout-plan .fk-plan-capacity input { min-height:36px!important;text-align:center;font-weight:700; }
+#fk-compact-dineout-plan .dineout-visibility-fieldset {
+  min-width:0!important;width:100%!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:7px!important;border:0!important;background:transparent!important;margin:0!important;padding:0!important;
+}
+#fk-compact-dineout-plan .dineout-visibility-fieldset legend { font-size:12px!important;font-weight:700;color:#f0d9c7!important;margin:0 0 6px!important;padding:0!important; }
+#fk-compact-dineout-plan .dineout-visibility-option {
+  display:flex!important;align-items:flex-start!important;gap:8px!important;min-width:0!important;
+  padding:10px!important;margin:0!important;min-height:0!important;border:1px solid #583a29!important;
+  border-radius:8px!important;background:#2b1e16!important;cursor:pointer;
+}
+#fk-compact-dineout-plan .dineout-visibility-option:has(input:checked) { background:#412819!important;border-color:#ba7b50!important; }
+#fk-compact-dineout-plan .dineout-visibility-option input,
+#fk-compact-dineout-plan .dineout-member-option input { width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;margin:2px 0 0!important;accent-color:#ffa06a;flex:none!important; }
+#fk-compact-dineout-plan .dineout-visibility-option span { display:block!important;min-width:0; }
+#fk-compact-dineout-plan .dineout-visibility-option strong { font-size:12px!important;color:#f9e0cd;line-height:1.35; }
+#fk-compact-dineout-plan .dineout-visibility-option small { display:block!important;font-size:11px!important;color:var(--fk-plan-muted);line-height:1.35; }
+#fk-compact-dineout-plan .dineout-member-picker {
+  width:100%!important;min-width:0!important;padding:10px!important;margin:0!important;
+  background:#1a130e!important;border:1px solid #5b3d2a!important;border-radius:9px!important;
+}
+#fk-compact-dineout-plan .dineout-member-picker__heading { display:flex!important;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px!important;font-size:12px!important;color:#f7dabf; }
+#fk-compact-dineout-plan .dineout-member-picker__heading span { color:var(--fk-plan-accent);font-size:11px!important; }
+#fk-compact-dineout-plan .dineout-member-picker__list {
+  display:grid!important;gap:5px!important;max-height:185px!important;overflow:auto!important;
+  scrollbar-width:thin;scrollbar-color:#b9784f #211710;
+}
+#fk-compact-dineout-plan .dineout-member-option {
+  display:flex!important;align-items:center!important;gap:8px!important;padding:7px!important;margin:0!important;
+  min-height:0!important;min-width:0!important;border:1px solid #493323!important;border-radius:7px!important;
+  background:#271b13!important;font-size:12px!important;cursor:pointer;
+}
+#fk-compact-dineout-plan .dineout-member-option span { min-width:0;display:block!important;overflow-wrap:anywhere; }
+#fk-compact-dineout-plan .dineout-member-option small { display:block;color:var(--fk-plan-muted);font-size:10px!important; }
+#fk-compact-dineout-plan .fk-plan-footer { display:flex!important;justify-content:flex-end!important;align-items:center;gap:10px;margin:15px 0 0!important;padding:0!important; }
+#fk-compact-dineout-plan .fk-plan-submit {
+  display:inline-flex!important;align-items:center;justify-content:center;gap:8px!important;width:auto!important;
+  min-height:43px!important;min-width:235px!important;padding:10px 18px!important;margin:0!important;
+  color:#26160d!important;background:linear-gradient(100deg,#ffb175,#ff8854)!important;border:0!important;
+  border-radius:9px!important;font-size:13px!important;font-weight:800!important;
+}
+#fk-compact-dineout-plan .fk-plan-submit:disabled { opacity:.65;cursor:not-allowed; }
+#fk-compact-dineout-plan #plan-meetup :is(button,input,textarea):focus-visible { outline:2px solid #ffb48b;outline-offset:3px; }
+@container fk-plan (max-width:730px) {
+  #fk-compact-dineout-plan .fk-plan-columns { grid-template-columns:minmax(0,1fr)!important;gap:12px!important; }
+  #fk-compact-dineout-plan .fk-plan-panel { padding:13px!important; }
+  #fk-compact-dineout-plan .fk-plan-footer .fk-plan-submit { width:100%!important;min-width:0!important; }
+}
+@container fk-plan (max-width:360px) {
+  #fk-compact-dineout-plan .fk-compact-schedule { grid-template-columns:minmax(0,1fr)!important; }
+  #fk-compact-dineout-plan .fk-plan-venue { grid-template-columns:70px minmax(0,1fr);gap:10px; }
+  #fk-compact-dineout-plan .fk-plan-venue > .restaurant-image { width:70px!important;height:70px!important;max-height:70px!important; }
+}
+
+/* Profile links in selected guest rows. Link is outside the checkbox label. */
+#fk-compact-dineout-plan .fk-plan-member-row{
+ display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0;
+ border:1px solid #493323;border-radius:7px;background:#271b13;
+ padding:3px 7px 3px 0;
+}
+#fk-compact-dineout-plan .fk-plan-member-row.is-selected{
+ border-color:#b77549;background:#3a2519;
+}
+#fk-compact-dineout-plan .fk-plan-member-row .dineout-member-option{
+ flex:1 1 120px;min-width:0!important;border:0!important;background:transparent!important;
+}
+#fk-compact-dineout-plan .fk-plan-view-profile{
+ display:inline-flex!important;align-items:center;gap:4px;flex:none;
+ padding:6px 7px!important;border:1px solid #805236;border-radius:6px;
+ color:#ffba8c!important;background:#362418;font-size:11px!important;
+ font-weight:650;text-decoration:none!important;white-space:nowrap;line-height:1.2;
+}
+#fk-compact-dineout-plan .fk-plan-view-profile:hover{
+ background:#563521;color:#ffddc7!important;
+}
+#fk-compact-dineout-plan .fk-plan-view-profile:focus-visible{
+ outline:2px solid #ffb48b;outline-offset:2px;
+}

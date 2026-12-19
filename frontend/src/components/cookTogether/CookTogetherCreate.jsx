@@ -13,6 +13,7 @@ import {
 } from "./cookTogetherApi";
 
 import "./CookTogetherCreate.css";
+import "./CookTogetherGuests.css";
 
 
 const initialForm = {
@@ -28,15 +29,13 @@ const initialForm = {
 
   visibility: "public",
 
-  verified_only: true,
   women_only: false,
   host_approval_required: false,
 
   maximum_guests: 6,
   dietary_notes: "",
 
-  invited_member_ids: [],
-  invited_member_names: [],
+  invited_members: [],
 
   agreed: false,
 };
@@ -52,28 +51,24 @@ const dishSuggestions = [
 
 
 function getMemberName(member) {
-  return (
-    member?.full_name ||
-    [
-      member?.first_name,
-      member?.last_name,
-    ]
-      .filter(Boolean)
-      .join(" ") ||
-    member?.email ||
-    "FoodKindl member"
-  );
+  const candidates = [
+    member?.full_name,
+    member?.profile?.full_name,
+    [member?.first_name, member?.last_name].filter(Boolean).join(" "),
+    member?.username,
+  ];
+  return candidates.map(value => String(value ?? "").trim())
+    .find(value => value && !value.includes("@")) || "FoodKindl member";
 }
 
-
-function isVerifiedMember(member) {
-  return (
-    member?.profile?.is_verified === true ||
-    member?.profile?.verification_status ===
-      "approved"
-  );
+// Never infer gender from a name or photograph. A server-provided eligibility
+// flag is preferred; fall back to a gender field explicitly returned by the API.
+function isEligibleForWomenOnly(member) {
+  const eligibility = member?.eligible_for_women_only ?? member?.profile?.eligible_for_women_only;
+  if (typeof eligibility === "boolean") return eligibility;
+  const gender = String(member?.profile?.gender ?? member?.gender ?? "").trim().toLowerCase();
+  return ["female", "woman", "women", "f"].includes(gender);
 }
-
 
 function formatPreviewDate(
   eventDate,
@@ -171,6 +166,11 @@ export default function CookTogetherCreate({
   }
 
 
+  function updateGuests(transform) {
+    setForm(current => ({ ...current, ...transform(current) }));
+    setError("");
+  }
+
   function toggleSection(
     section
   ) {
@@ -242,6 +242,15 @@ export default function CookTogetherCreate({
       return false;
     }
 
+    if (
+      form.invited_members.length > form.maximum_guests ||
+      (form.women_only && form.invited_members.some(member => !member.womenEligible))
+    ) {
+      setOpenSection("guests");
+      setError("Please review your selected guests before saving.");
+      return false;
+    }
+
     setBusy(true);
     setError("");
 
@@ -272,8 +281,7 @@ export default function CookTogetherCreate({
         visibility:
           "public",
 
-        verified_only:
-          form.verified_only,
+        verified_only: false,
 
         women_only:
           form.women_only,
@@ -290,7 +298,7 @@ export default function CookTogetherCreate({
           form.dietary_notes.trim(),
 
         invited_member_ids:
-          form.invited_member_ids,
+          form.invited_members.map(member => member.id),
       };
 
       const saved =
@@ -467,6 +475,8 @@ export default function CookTogetherCreate({
           <GuestSection
             form={form}
             update={update}
+            updateGuests={updateGuests}
+            currentUser={currentUser}
             isOpen={
               openSection ===
               "guests"
@@ -924,498 +934,256 @@ function PlaceSection({
 }
 
 
-function GuestSection({
-  form,
-  update,
-  isOpen,
-  toggle,
-}) {
-  const [
-    members,
-    setMembers,
-  ] = useState([]);
+function GuestSection({ form, update, updateGuests, currentUser, isOpen, toggle }) {
+  const [members, setMembers] = useState([]);
+  const [search, setSearch] = useState("");
+  const [request, setRequest] = useState({ query: "", delay: 0 });
+  const [loading, setLoading] = useState(false);
+  const [memberError, setMemberError] = useState("");
+  const [notice, setNotice] = useState("");
 
-  const [
-    search,
-    setSearch,
-  ] = useState("");
+  const selected = form.invited_members;
+  const selectedCount = selected.length;
+  const remaining = Math.max(0, form.maximum_guests - selectedCount);
+  const full = remaining === 0;
+  const currentUserId = Number(currentUser?.id ?? currentUser?.user_id ?? currentUser?.user?.id);
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(false);
+  // Load members when Step 3 opens or the women-only switch changes.
+  // Debounce typing, and cancel stale results on closure or at capacity.
+  useEffect(() => {
+    if (!isOpen || full || !request) return undefined;
+    let active = true;
+    setLoading(true);
+    setMemberError("");
+    setMembers([]);
+    const timer = setTimeout(() => {
+      searchFoodKindlMembers(request.query, { womenOnly: form.women_only })
+        .then(results => {
+          if (active) setMembers(Array.isArray(results) ? results : []);
+        })
+        .catch(error => {
+          if (active) setMemberError(error?.message || "Could not load FoodKindl members.");
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }, request.delay || 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isOpen, full, request, form.women_only]);
 
-  const [
-    memberError,
-    setMemberError,
-  ] = useState("");
+  const results = useMemo(() => {
+    const selectedIds = new Set(selected.map(member => member.id));
+    const seen = new Set();
+    return members.filter(member => {
+      const id = Number(member?.id);
+      if (!Number.isSafeInteger(id) || id <= 0 || id === currentUserId ||
+          selectedIds.has(id) || seen.has(id) ||
+          [member?.profile?.account_type, member?.account_type].some(value =>
+            String(value ?? "").trim().toLowerCase() === "partner") ||
+          (form.women_only && !isEligibleForWomenOnly(member))) return false;
+      seen.add(id);
+      return true;
+    });
+  }, [members, selected, currentUserId, form.women_only]);
 
-
-  useEffect(
-    () => {
-      if (!isOpen) {
-        return undefined;
-      }
-
-      let active =
-        true;
-
-      const timer =
-        setTimeout(
-          async () => {
-            setLoading(true);
-            setMemberError("");
-
-            try {
-              const results =
-                await searchFoodKindlMembers(
-                  search
-                );
-
-              if (active) {
-                setMembers(
-                  Array.isArray(
-                    results
-                  )
-                    ? results
-                    : []
-                );
-              }
-            } catch (
-              requestError
-            ) {
-              if (active) {
-                setMemberError(
-                  requestError?.message ||
-                  "Could not load FoodKindl members."
-                );
-              }
-            } finally {
-              if (active) {
-                setLoading(false);
-              }
-            }
-          },
-          300
-        );
-
-      return () => {
-        active = false;
-
-        clearTimeout(
-          timer
-        );
-      };
-    },
-    [
-      search,
-      isOpen,
-    ]
-  );
-
-
-  function isSelected(
-    memberId
-  ) {
-    return (
-      form
-        .invited_member_ids
-        .includes(
-          Number(
-            memberId
-          )
-        )
-    );
+  function changeMaximum(delta) {
+    updateGuests(current => ({
+      maximum_guests: Math.max(
+        Math.max(1, current.invited_members.length),
+        Math.min(20, current.maximum_guests + delta)
+      )
+    }));
+    setNotice("");
   }
 
+  function setWomenOnly(value) {
+    const removed = value ? selected.filter(member => !member.womenEligible).length : 0;
+    updateGuests(current => ({
+      women_only: value,
+      invited_members: value
+        ? current.invited_members.filter(member => member.womenEligible)
+        : current.invited_members
+    }));
+    // Reset old search text so the preference immediately displays eligible members.
+    setSearch("");
+    setMembers([]);
+    setMemberError("");
+    setLoading(true);
+    setRequest({ query: "", delay: 0 });
+    setNotice(removed
+      ? `${removed} selected ${removed === 1 ? "member was" : "members were"} removed because eligibility for women-only gatherings is not confirmed.`
+      : "");
+  }
 
-  function toggleMember(
-    member
-  ) {
-    const memberId =
-      Number(
-        member.id
-      );
+  function removeMember(id) {
+    updateGuests(current => ({
+      invited_members: current.invited_members.filter(member => member.id !== id)
+    }));
+    setNotice("");
+  }
 
-    const memberName =
-      getMemberName(
-        member
-      );
+  function addMember(member) {
+    const id = Number(member?.id);
+    if (!Number.isSafeInteger(id) || id <= 0 || id === currentUserId ||
+        [member?.profile?.account_type, member?.account_type].some(value =>
+          String(value ?? "").trim().toLowerCase() === "partner")) return;
+    const womenEligible = isEligibleForWomenOnly(member);
+    updateGuests(current => {
+      if (current.invited_members.length >= current.maximum_guests ||
+          current.invited_members.some(item => item.id === id) ||
+          (current.women_only && !womenEligible)) return {};
+      return {
+        invited_members: [...current.invited_members, {
+          id, name: getMemberName(member), womenEligible
+        }]
+      };
+    });
+    setNotice("");
+  }
 
-    if (
-      isSelected(
-        memberId
-      )
-    ) {
-      update(
-        "invited_member_ids",
-        form
-          .invited_member_ids
-          .filter(
-            id =>
-              id !==
-              memberId
-          )
-      );
+  function runSearch() {
+    if (full) return;
+    setMemberError("");
+    setMembers([]);
+    setLoading(true);
+    setRequest({ query: search.trim(), delay: 0 });
+  }
 
-      update(
-        "invited_member_names",
-        form
-          .invited_member_names
-          .filter(
-            name =>
-              name !==
-              memberName
-          )
-      );
-
-      return;
-    }
-
-    if (
-      form
-        .invited_member_ids
-        .length >=
-      form.maximum_guests
-    ) {
-      setMemberError(
-        `You can invite up to ${form.maximum_guests} people.`
-      );
-
-      return;
-    }
-
-    update(
-      "invited_member_ids",
-      [
-        ...form
-          .invited_member_ids,
-        memberId,
-      ]
-    );
-
-    update(
-      "invited_member_names",
-      [
-        ...form
-          .invited_member_names,
-        memberName,
-      ]
-    );
-
+  function changeSearch(value) {
+    setSearch(value);
+    setRequest({ query: value.trim(), delay: 300 });
+    setMembers([]);
+    setLoading(true);
     setMemberError("");
   }
 
-
-  function decreaseGuests() {
-    const minimum =
-      Math.max(
-        1,
-        form
-          .invited_member_ids
-          .length
-      );
-
-    update(
-      "maximum_guests",
-      Math.max(
-        minimum,
-        form.maximum_guests -
-          1
-      )
-    );
-  }
-
-
   return (
-    <article
-      className={
-        isOpen
-          ? "ct-accordion is-open"
-          : "ct-accordion"
-      }
-    >
-
+    <article className={isOpen ? "ct-accordion is-open" : "ct-accordion"}>
       <AccordionHeader
         number="3"
         title="Who would you like to join?"
-        description="Invite friends, your community, or meet new food lovers."
+        description="Set your guest limit and invite FoodKindl members."
         isOpen={isOpen}
         onClick={toggle}
       />
-
-
       {isOpen && (
-        <div className="ct-accordion-body">
-
-          <div className="ct-guest-summary">
-
-            <div>
-
-              <strong>
-                Invite FoodKindl members
-              </strong>
-
-              <small>
-                Directly invited members can see
-                the exact location before accepting.
-              </small>
-
-            </div>
-
-            <span>
-              {
-                form
-                  .invited_member_ids
-                  .length
-              }
-              /
-              {
-                form
-                  .maximum_guests
-              }
-            </span>
-
-          </div>
-
-
-          <input
-            type="search"
-            className="ct-member-search"
-            value={search}
-            placeholder="Search members by name"
-            onChange={event =>
-              setSearch(
-                event.target.value
-              )
-            }
-          />
-
-
-          {form
-            .invited_member_names
-            .length > 0 && (
-            <div className="ct-selected-members">
-
-              {form
-                .invited_member_names
-                .map(
-                  name => (
-                    <span
-                      key={
-                        name
-                      }
-                    >
-                      {name}
-                    </span>
-                  )
-                )}
-
-            </div>
-          )}
-
-
-          <div className="ct-member-list">
-
-            {loading && (
-              <p className="ct-member-message">
-                Loading members...
-              </p>
-            )}
-
-
-            {!loading &&
-              memberError && (
-              <p className="ct-member-error">
-                {memberError}
-              </p>
-            )}
-
-
-            {!loading &&
-              !memberError &&
-              members.length ===
-                0 && (
-              <p className="ct-member-message">
-                No members found.
-              </p>
-            )}
-
-
-            {!loading &&
-              members.map(
-                member => {
-                  const selected =
-                    isSelected(
-                      member.id
-                    );
-
-                  const name =
-                    getMemberName(
-                      member
-                    );
-
-                  return (
-                    <button
-                      type="button"
-                      key={
-                        member.id
-                      }
-                      className={
-                        selected
-                          ? "ct-member is-selected"
-                          : "ct-member"
-                      }
-                      onClick={() =>
-                        toggleMember(
-                          member
-                        )
-                      }
-                    >
-
-                      <span className="ct-member-avatar">
-                        {name
-                          .charAt(0)
-                          .toUpperCase()}
-                      </span>
-
-                      <span className="ct-member-info">
-
-                        <strong>
-                          {name}
-                        </strong>
-
-                        <small>
-                          {isVerifiedMember(
-                            member
-                          )
-                            ? "✓ Verified profile"
-                            : member.email ||
-                              ""}
-                        </small>
-
-                      </span>
-
-                      <span className="ct-member-toggle">
-                        {selected
-                          ? "✓"
-                          : "+"}
-                      </span>
-
-                    </button>
-                  );
-                }
-              )}
-
-          </div>
-
-
-          <div className="ct-guest-settings">
-
-            <label className="ct-counter">
-
-              <span>
-                Maximum guests
-              </span>
-
+        <div className="ct-accordion-body ctg-body">
+          <section className="ctg-capacity" aria-label="Guest capacity">
+            <div className="ctg-capacity-top">
               <div>
-
-                <button
-                  type="button"
-                  onClick={
-                    decreaseGuests
-                  }
-                >
-                  −
-                </button>
-
-                <strong>
-                  {
-                    form
-                      .maximum_guests
-                  }
-                </strong>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    update(
-                      "maximum_guests",
-                      Math.min(
-                        20,
-                        form.maximum_guests +
-                          1
-                      )
-                    )
-                  }
-                >
-                  +
-                </button>
-
+                <strong>Maximum guests</strong>
+                <span>Guests only, excluding you.</span>
               </div>
+              <div className="ctg-counter">
+                <button type="button" aria-label="Decrease maximum guests"
+                  disabled={form.maximum_guests <= Math.max(1, selectedCount)}
+                  onClick={() => changeMaximum(-1)}>−</button>
+                <strong aria-live="polite">{form.maximum_guests}</strong>
+                <button type="button" aria-label="Increase maximum guests"
+                  disabled={form.maximum_guests >= 20}
+                  onClick={() => changeMaximum(1)}>+</button>
+              </div>
+            </div>
+            <div className="ctg-status" aria-live="polite">
+              <strong>{selectedCount} of {form.maximum_guests} members selected</strong>
+              <span className={full ? "ctg-full" : ""}>
+                {full ? "Guest limit reached" : `${remaining} ${remaining === 1 ? "spot" : "spots"} available`}
+              </span>
+            </div>
+            <div className="ctg-progress" role="progressbar" aria-label="Guest spots selected"
+              aria-valuemin={0} aria-valuemax={form.maximum_guests} aria-valuenow={selectedCount}>
+              <span style={{ width: `${(selectedCount / form.maximum_guests) * 100}%` }} />
+            </div>
+            {selectedCount > 0 && (
+              <div className="ctg-chips" aria-label="Selected members">
+                {selected.map(member => (
+                  <span className="ctg-chip" key={member.id}>
+                    <span className="ctg-chip-initial">{member.name.charAt(0).toUpperCase()}</span>
+                    <span>{member.name}</span>
+                    <button type="button" aria-label={`Remove ${member.name}`}
+                      onClick={() => removeMember(member.id)}>×</button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
 
-            </label>
-
-
-            <Switch
-              label="Verified profiles only"
-              checked={
-                form.verified_only
-              }
-              onChange={value =>
-                update(
-                  "verified_only",
-                  value
-                )
-              }
-            />
-
-
-            <Switch
-              label="Women-only gathering"
-              checked={
-                form.women_only
-              }
-              onChange={value =>
-                update(
-                  "women_only",
-                  value
-                )
-              }
-            />
-
+          <div className="ctg-preference">
+            <Switch label="Women-only gathering" checked={form.women_only} onChange={setWomenOnly} />
+            {form.women_only && <p>Only members who have indicated they are women can be selected.</p>}
+            {notice && <p className="ctg-notice" role="status">{notice}</p>}
           </div>
 
+          <section className="ctg-invite" aria-label="Invite FoodKindl members">
+            <div className="ctg-invite-title">
+              <strong>Invite FoodKindl members</strong>
+              <small>Directly invited members can see the exact location before accepting.</small>
+            </div>
+            <div className="ctg-search">
+              <input type="search" className="ct-member-search" aria-label="Search FoodKindl members"
+                placeholder={full ? "Guest limit reached" : "Search by name…"} value={search}
+                disabled={full} onChange={event => changeSearch(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === "Enter") { event.preventDefault(); runSearch(); }
+                }} />
+              <button className="ctg-search-button" type="button" disabled={full}
+                onClick={runSearch} aria-expanded={!full && !!request}>
+                Search
+              </button>
+            </div>
+            {full ? (
+              <div className="ctg-limit" role="status">
+                <strong>All guest spots are filled.</strong>
+                <span>Remove a member or increase maximum guests to invite someone else.</span>
+              </div>
+            ) : request && (
+              <div className="ctg-results" aria-live="polite" aria-busy={loading}>
+                {loading ? <p className="ct-member-message">Searching members…</p>
+                  : memberError ? <p className="ct-member-error" role="alert">{memberError}</p>
+                  : results.length === 0 ? <p className="ct-member-message">
+                    {form.women_only
+                      ? "No eligible women found. Try another name. If all searches are empty, check that the member API returns gender or women-only eligibility."
+                      : "No matching members available."}
+                  </p> : (
+                    <div className="ctg-result-list" role="list">
+                      {results.map(member => {
+                        const id = Number(member.id);
+                        const name = getMemberName(member);
+                        const location = [member?.profile?.locality, member?.profile?.city]
+                          .filter(Boolean).join(", ");
+                        return (
+                          <div key={id} className="ctg-result" role="listitem">
+                            <span className="ctg-avatar" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
+                            <div className="ctg-result-info">
+                              <strong>{name}</strong>
+                              {location && <small>{location}</small>}
+                              <a href={`/connect/member/${id}`} target="_blank" rel="noopener noreferrer"
+                                aria-label={`View ${name}'s profile (opens in a new tab)`}>View profile ↗</a>
+                            </div>
+                            <button type="button" className="ctg-add" disabled={full}
+                              aria-label={`Invite ${name}`} onClick={() => addMember(member)}>+</button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+              </div>
+            )}
+          </section>
 
-          <label className="ct-field">
-
-            <span>
-              Dietary preferences or allergies
-            </span>
-
-            <input
-              type="text"
-              value={
-                form.dietary_notes
-              }
-              placeholder="Add anything guests should know"
-              onChange={event =>
-                update(
-                  "dietary_notes",
-                  event.target.value
-                )
-              }
-            />
-
+          <label className="ct-field ctg-diet">
+            <span>Dietary preferences or allergies</span>
+            <input type="text" value={form.dietary_notes} placeholder="Add anything guests should know"
+              onChange={event => update("dietary_notes", event.target.value)} />
           </label>
-
         </div>
       )}
-
     </article>
   );
 }
-
 
 function Switch({
   label,
@@ -1534,7 +1302,8 @@ function LivePreview({
 
           Up to {
             form.maximum_guests
-          } people
+          } guests
+          {form.women_only ? " · Women-only gathering" : ""}
         </p>
 
         <p>

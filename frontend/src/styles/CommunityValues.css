@@ -1,0 +1,90 @@
+/* COMMUNITY VALUES */
+
+#trust-safety.fk-community-values {
+  display: grid !important;
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 28px !important;
+
+  width: min(1320px, calc(100% - 48px)) !important;
+  max-width: 1320px !important;
+  margin: 24px auto !important;
+  padding: 32px !important;
+
+  box-sizing: border-box;
+  border: 1px solid rgba(207, 115, 62, 0.28);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1b110c, #100c09);
+}
+
+#trust-safety .fk-values-heading {
+  min-width: 0;
+}
+
+#trust-safety .fk-values-heading h2 {
+  font-family: inherit !important;
+  font-size: clamp(24px, 2.4vw, 36px) !important;
+  font-weight: 800 !important;
+  color: #fff7ef !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.035em;
+  margin: 0 !important;
+}
+
+#trust-safety .fk-values-heading h2 span {
+  color: #ff652e !important;
+}
+
+#trust-safety .fk-values-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 10px;
+}
+
+#trust-safety .fk-values-item svg {
+  width: 20px !important;
+  height: 20px !important;
+  color: #98ce8d !important;
+  margin: 0 0 4px !important;
+}
+
+#trust-safety .fk-values-item h3 {
+  color: #fff7ef !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.4;
+  margin: 0 !important;
+}
+
+#trust-safety .fk-values-item p {
+  color: #bfaea1 !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+  margin: 0 !important;
+}
+
+/* Tablet */
+
+@media (max-width: 1050px) {
+  #trust-safety.fk-community-values {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+
+  #trust-safety .fk-values-heading {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 650px) {
+  #trust-safety.fk-community-values {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: calc(100% - 32px) !important;
+    padding: 22px !important;
+    gap: 24px !important;
+  }
+}

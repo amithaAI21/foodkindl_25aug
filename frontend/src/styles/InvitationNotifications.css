@@ -1,0 +1,19 @@
+/* Only affects the existing notification tab, invitation inbox and toast. */
+.fkd-nav-link.fk-nav-unread {color:#ffb183!important;background:#382419;}
+.fk-nav-unread .fk-notification-badge {display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-width:24px;height:24px;padding:0 5px;border-radius:999px;background:#ff984f;color:#251208;font-size:12px;font-weight:800;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.fk-invite-toast {position:fixed;right:24px;top:100px;z-index:10000;display:flex;align-items:flex-start;gap:13px;width:min(390px,calc(100vw - 32px));padding:17px;border-radius:15px;background:#231811;color:#fff1e5;border:1px solid #9a5831;box-shadow:0 14px 38px #0007;font:14px/1.45 system-ui,sans-serif;animation:fk-toast-enter .2s ease-out;}
+.fk-invite-toast-icon {flex:0 0 45px;height:45px;display:grid;place-items:center;background:#51301c;border-radius:12px;color:#ffab73;}
+.fk-invite-toast-body {flex:1;min-width:0;display:grid;gap:5px;overflow-wrap:anywhere;}
+.fk-invite-toast-body strong {font-size:15px;color:#fff3e9;}
+.fk-invite-toast-body > span {color:#dcc8b9;font-size:13px;}
+.fk-invite-toast-body a {color:#ffa66b;text-decoration:none;font-weight:700;width:fit-content;}
+.fk-invite-toast-close {background:none;border:none;color:#ceb9aa;cursor:pointer;padding:3px;flex-shrink:0;}
+.fk-invite-toast a:focus-visible,.fk-invite-toast button:focus-visible {outline:2px solid #ffad76;outline-offset:3px;}
+.fk-inbox-controls {display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.fk-inbox-unread {color:#b96326;font-size:12px;font-weight:700;}
+.fk-inbox-read-all {background:transparent;border:1px solid currentColor;border-radius:8px;padding:7px 10px;color:inherit;font:inherit;font-size:12px;cursor:pointer;}
+.fk-inbox-new {display:inline-flex;padding:4px 8px;background:#ff9c58;color:#331707;border-radius:20px;font-size:11px;font-weight:750;white-space:nowrap;}
+.fkn-card.fk-inbox-unread-card {border-color:#df8d51;}
+@keyframes fk-toast-enter {from {opacity:0;transform:translateY(-7px)} to {opacity:1;transform:translateY(0)}}
+@media(max-width:650px) {.fk-invite-toast {top:76px;right:16px;}.fkd-nav-link.fk-nav-unread{position:relative;}.fk-nav-unread .fk-notification-badge {position:absolute;top:2px;right:4px;min-width:17px;height:17px;font-size:10px;padding:0 3px;}}
+@media(prefers-reduced-motion:reduce){.fk-invite-toast{animation:none;}}

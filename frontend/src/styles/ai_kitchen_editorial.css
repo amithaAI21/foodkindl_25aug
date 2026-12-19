@@ -1,0 +1,1264 @@
+/* FOODKINDL · AI KITCHEN
+   Replacement for the supplied AI Kitchen "simple" override stylesheet.
+   Keep ai_kitchen.css and load this file AFTER it.
+   No API, recipe generation or sharing changes are required. */
+
+.ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2,
+main.ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2,
+.ak-editorial-v2 .foodkindl-ai {
+  --ak-bg: #110a07;
+  --ak-card: #25150e;
+  --ak-card-light: #311c12;
+  --ak-surface: #190e09;
+  --ak-border: #68432e;
+  --ak-text: #fff1e3;
+  --ak-muted: #d5b6a1;
+  --ak-soft: #ffcead;
+  --ak-accent: #ff9259;
+  --ak-gold: #ffb661;
+  --ak-green: #a9dfb2;
+  color: var(--ak-text);
+}
+.ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2,
+main.ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2 {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 100vh;
+  padding: clamp(22px, 3vw, 46px) clamp(16px, 4vw, 52px) 72px !important;
+  background: radial-gradient(ellipse at 75% 0%, #372012 0, transparent 48%), var(--ak-bg) !important;
+  color: var(--ak-text) !important;
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  opacity: 1 !important;
+  visibility: visible !important;
+  font: 15px/1.6 Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+html:has(.ai-kitchen-simple.ak-editorial-v2), body:has(.ai-kitchen-simple.ak-editorial-v2) { background: #110a07; }
+.ai-kitchen-simple.ak-editorial-v2 *, .ak-editorial-v2 .foodkindl-ai * { box-sizing: border-box; }
+.ai-kitchen-simple.ak-editorial-v2 img, .ak-editorial-v2 .foodkindl-ai img { max-width: 100%; height: auto; }
+.ai-kitchen-simple.ak-editorial-v2 button, .ai-kitchen-simple.ak-editorial-v2 input, .ak-editorial-v2 .foodkindl-ai button, .ak-editorial-v2 .foodkindl-ai input { font: inherit; min-width: 0; }
+.ai-kitchen-simple.ak-editorial-v2 button:not(:disabled), .ak-editorial-v2 .foodkindl-ai button:not(:disabled) { cursor: pointer; }
+.ai-kitchen-simple.ak-editorial-v2 button:disabled, .ak-editorial-v2 .foodkindl-ai button:disabled { opacity: .55; cursor: not-allowed; }
+.ai-kitchen-simple.ak-editorial-v2 button:focus-visible, .ai-kitchen-simple.ak-editorial-v2 input:focus-visible,
+.ai-kitchen-simple.ak-editorial-v2 a:focus-visible, .ak-editorial-v2 .foodkindl-ai button:focus-visible,
+.ak-editorial-v2 .foodkindl-ai input:focus-visible { outline: 2px solid #ffd0a1; outline-offset: 3px; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-kitchen-glow, .ai-kitchen-simple.ak-editorial-v2 .ai-kitchen-glow-one,
+.ai-kitchen-simple.ak-editorial-v2 .ai-kitchen-glow-two { display: none !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-wrap, .ai-kitchen-simple.ak-editorial-v2 .ai-simple-flow,
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home {
+  opacity: 1 !important; visibility: visible !important;
+  min-width: 0; width: 100% !important; max-width: 1240px !important;
+  margin-inline: auto; position: relative;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-wrap { z-index: 1; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-topbar {
+  max-width: 1240px; display: flex; justify-content: space-between; align-items: center;
+  gap: 14px; flex-wrap: wrap; margin: 0 auto 18px !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-back {
+  display: inline-flex; align-items: center; gap: 8px; color: var(--ak-soft);
+  border: 1px solid var(--ak-border); background: var(--ak-card); border-radius: 9px;
+  padding: 9px 14px; text-decoration: none; font-size: 13px; font-weight: 650;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-brand {
+  display: inline-flex; gap: 8px; align-items: center; color: var(--ak-soft);
+  font-size: 13px; font-weight: 750;
+}
+
+/* Editorial hero: actual photographic asset, generic to cooking, never a
+   falsely labelled image of a dynamically generated recipe. */
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-heading,
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home,
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-header {
+  position: relative;
+  color: var(--ak-text) !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-heading {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  min-height: 205px; margin: 0 0 18px !important; border: 1px solid #784c33;
+  border-radius: 18px; padding: clamp(24px, 4vw, 46px);
+  background: linear-gradient(95deg, #160b06f7 0%, #1d100bee 29%, #28170cb0 52%, #28170c24 100%),
+    url('/images/ai-kitchen-editorial.webp') center 52% / cover no-repeat, #332014;
+  overflow: hidden;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-eyebrow, .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-label,
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-label {
+  display: inline-flex; align-items: center; gap: 7px; color: var(--ak-accent) !important;
+  font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home h1, .ai-kitchen-simple.ak-editorial-v2 .ai-simple-heading h1,
+.ai-kitchen-simple.ak-editorial-v2 .ai-editorial-form .ai-simple-heading h1,
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-heading-copy h2 {
+  font: 700 clamp(36px, 4.3vw, 58px)/1.08 Georgia, "Times New Roman", serif !important;
+  letter-spacing: -.035em; color: var(--ak-text) !important; margin: 7px 0 9px !important;
+  max-width: 760px; overflow-wrap: anywhere;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-heading > p,
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home > p, .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-heading-copy p {
+  font: 400 15px/1.6 Inter, system-ui, sans-serif !important;
+  color: #f3d6c0 !important; margin: 0; max-width: 575px;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home { text-align: left; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home > h1 { margin-top: 9px; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-choices {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px;
+  max-width: none; margin: 30px 0 0;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice {
+  display: flex; flex-direction: column; align-items: flex-start; min-height: 230px;
+  padding: clamp(22px, 3vw, 34px); border: 1px solid var(--ak-border);
+  border-radius: 16px; color: var(--ak-text);
+  background: linear-gradient(145deg,#3c2112,#21130c); text-align: left;
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice:hover { border-color: var(--ak-accent); transform: translateY(-3px); box-shadow: 0 12px 25px #0004; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice-icon {
+  display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 20px;
+  border-radius: 13px; background: #57331b; color: var(--ak-accent);
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice strong { font: 700 clamp(23px,2.5vw,32px)/1.2 Georgia,serif; color: var(--ak-text); }
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice > span:not(.ai-simple-choice-icon) { margin-top: 8px; color: var(--ak-muted); font-size: 14px; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice b { margin-top: auto; padding-top: 16px; color: var(--ak-soft); font-size: 14px; }
+
+/* Keep both existing flows as a single readable content column at the top.
+   The old CSS removed the maximum content width and hid its hero photo. */
+.ai-kitchen-simple.ak-editorial-v2 .ai-editorial-stage {
+  display: block !important; min-width: 0; width: 100% !important;
+  max-width: 1240px !important; margin: 0 auto;
+  background: transparent !important; border: none !important;
+  border-radius: 0; box-shadow: none !important; overflow: visible !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-editorial-form {
+  min-width: 0; width: 100% !important; max-width: none !important; padding: 0 !important;
+  background: transparent !important; color: var(--ak-text);
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-editorial-photo {
+  display: none !important; /* Hero photo is now embedded in the heading, not duplicated. */
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-editorial-results { margin-top: 18px; min-width: 0; width: 100%; max-width: none; background: transparent !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-ingredients-workspace,
+.ai-kitchen-simple.ak-editorial-v2 .foodkindl-ai, .ak-editorial-v2 .foodkindl-ai {
+  min-width: 0; width: 100% !important; max-width: 1240px !important;
+  margin: 0 auto; padding: clamp(16px, 2.2vw, 26px) !important;
+  border: 1px solid var(--ak-border) !important; border-radius: 15px;
+  background: linear-gradient(145deg,#2e190e,#21130d) !important;
+  color: var(--ak-text) !important; box-shadow: 0 12px 30px #0002;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-editorial-form:has(.ai-simple-heading) .ai-ingredients-heading,
+.ai-kitchen-simple.ak-editorial-v2 .ai-editorial-form:has(.ai-simple-heading) .foodkindl-ai-header { display: none !important; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; min-height: 190px; border-radius: 13px; padding: 25px; margin-bottom: 20px;
+  background: linear-gradient(90deg,#190e08ed 15%,#211309ad 58%,#21130930),
+    url('/images/ai-kitchen-editorial.webp') center 55% / cover no-repeat, #332014;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-icon { display: none; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-heading-copy { max-width: 75%; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-heading-copy h2 { font-size: clamp(30px,4vw,48px) !important; }
+
+/* Recipe input and suggestion buttons */
+.ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-shell, .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-search {
+  display: flex !important; flex-wrap: nowrap; gap: 10px; align-items: stretch;
+  min-width: 0; width: 100%; margin: 0 !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-search-input {
+  display: flex; flex: 1 1 0; gap: 10px; align-items: center; position: relative;
+  min-width: 0 !important; width: auto !important; min-height: 51px;
+  padding: 0 13px; background: var(--ak-surface) !important;
+  color: var(--ak-soft); border: 1px solid #805235 !important; border-radius: 9px;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-search-input > svg { flex: 0 0 auto; color: var(--ak-accent); }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-search-input:focus-within { border-color: var(--ak-accent) !important; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-search-input input {
+  flex: 1 1 0; min-width: 0; width: 100%; min-height: 50px;
+  background: transparent !important; border: 0 !important; box-shadow: none;
+  outline: none; color: var(--ak-text) !important; padding: 10px 0; font-size: 15px !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-shell input {
+  flex: 1 1 0; min-width: 0; width: auto; min-height: 51px;
+  padding: 12px 14px; background: var(--ak-surface) !important;
+  border: 1px solid #805235 !important; border-radius: 9px;
+  color: var(--ak-text) !important; font-size: 15px !important;
+}
+.ak-editorial-v2 .foodkindl-ai input::placeholder, .ai-kitchen-simple.ak-editorial-v2 input::placeholder { color: #bea08d; opacity: 1; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-generate,
+.ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-shell button,
+.ai-kitchen-simple.ak-editorial-v2 .ai-create-recipe-book {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  gap: 9px; flex: 0 0 auto; min-height: 50px; padding: 12px 20px !important;
+  background: linear-gradient(105deg, #ffbc6a, #ff8452 76%) !important;
+  color: #301407 !important; border: 1px solid #ffac73 !important; border-radius: 9px;
+  font-size: 14px !important; font-weight: 800 !important; text-align: center;
+  box-shadow: none; white-space: nowrap;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-create-recipe-book {
+  width: 100%; margin-top: 18px; justify-content: center; white-space: normal; text-align: center;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-create-recipe-book *, .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-generate * { color: #301407 !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-create-recipe-book:hover:not(:disabled),
+.ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-shell button:hover:not(:disabled),
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-generate:hover:not(:disabled) { filter: brightness(1.08); }
+.ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-help { font-size: 12px !important; color: var(--ak-muted) !important; margin: 7px 0 13px; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-selected-ingredients, .ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-chip-list,
+.ai-kitchen-simple.ak-editorial-v2 .ai-quick-ingredients, .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-suggestions {
+  display: flex !important; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin-top: 12px; min-width: 0;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-selected-ingredients {
+  background: #3a2417; border: 1px solid #795035; border-radius: 10px; padding: 12px;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-suggestions > span { font-size: 12px; color: var(--ak-muted); font-weight: 750; margin-right: 2px; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-chip, .ai-kitchen-simple.ak-editorial-v2 .ai-quick-ingredients button,
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-suggestions button {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 5px; min-height: 35px; background: #3a2115 !important;
+  border: 1px solid #775039 !important; border-radius: 999px;
+  color: #ffe3cb !important; padding: 7px 12px !important;
+  font-size: 13px !important; font-weight: 650; line-height: 1.4;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-suggestions button:hover:not(:disabled),
+.ai-kitchen-simple.ak-editorial-v2 .ai-quick-ingredients button:hover:not(:disabled) { border-color: var(--ak-accent) !important; background: #5c3019 !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-chip button {
+  border: 0; background: transparent; color: #ffbb90; padding: 2px 4px; display: inline-flex;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-error, .ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-error {
+  color: #ffc3b5 !important; background: #4b201a; border: 1px solid #b65b45;
+  border-radius: 9px; padding: 12px 14px; margin-top: 14px; font-size: 13px;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-message {
+  color: #c4f0cf; background: #1c3725; border: 1px solid #537e5e;
+  border-radius: 9px; padding: 12px 14px; margin-top: 14px; font-size: 13px;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-loading {
+  display: flex; gap: 13px; align-items: center; color: var(--ak-text);
+  border: 1px solid var(--ak-border); border-radius: 12px;
+  background: #382219; margin-top: 15px; padding: 15px;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-loading-icon { display: grid; place-items: center; width: 45px; height: 45px; border-radius: 10px; color: var(--ak-accent); background: #56331f; flex: 0 0 auto; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-loading strong { display:block; font-size: 14px; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ai-loading span { display:block; color: var(--ak-muted); font-size: 13px; }
+
+/* Generated search recipe: recipe magazine / cookbook layout */
+.ai-kitchen-simple.ak-editorial-v2 .foodkindl-recipe, .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe,
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area {
+  min-width: 0 !important; width: 100% !important; max-width: none !important;
+  margin: 22px 0 0 !important; padding: 0 !important; overflow: hidden;
+  border: 1px solid var(--ak-border) !important; border-radius: 16px;
+  background: var(--ak-card) !important; color: var(--ak-text) !important;
+  box-shadow: 0 14px 32px #0003;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe {
+  display: grid !important;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.45fr);
+  gap: 0; align-items: start;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-header {
+  grid-column: 1 / -1; min-width: 0; padding: clamp(20px, 3vw, 36px) !important;
+  background: radial-gradient(ellipse at 95% 0%, #60311c 0, transparent 64%), linear-gradient(120deg,#362015,#2a160d) !important;
+  border: 0 !important; border-bottom: 1px solid var(--ak-border) !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-header-content { display:flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-header-content > div { flex: 1 1 350px; min-width: 0; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-header h2,
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area h2,
+.ai-kitchen-simple.ak-editorial-v2 h2.ai-generated-recipe-title,
+.ai-kitchen-simple.ak-editorial-v2 h3.ai-generated-recipe-title,
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-title h2,
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-title h3 {
+  font: 700 clamp(31px, 3.7vw, 46px)/1.12 Georgia,serif !important;
+  color: var(--ak-text) !important; letter-spacing: -.025em;
+  margin: 8px 0 9px !important; overflow-wrap: anywhere;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-header p, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-description {
+  color: var(--ak-muted) !important; font-size: 14px !important; line-height: 1.65;
+  margin: 0; max-width: 720px;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-share {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid #b4754b !important; border-radius: 9px;
+  background: #432719 !important; color: #ffe1c6 !important; padding: 10px 14px;
+  font-weight: 700; font-size: 13px !important; flex: 0 0 auto;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-share:hover { border-color: var(--ak-accent) !important; background: #63371d !important; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid {
+  grid-column: 1 / -1; display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  width: 100%; min-width: 0; gap: 10px; padding: 12px clamp(17px, 3vw, 30px) !important;
+  margin: 0 !important; background: #2e1a10 !important; border: 0 !important;
+  border-bottom: 1px solid var(--ak-border) !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-item, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid > * {
+  display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 62px;
+  padding: 10px 12px !important; background: #3d2518 !important;
+  border: 1px solid #78513a !important; border-radius: 10px; color: var(--ak-text) !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-icon {
+  display: grid; place-items: center; flex: 0 0 auto; width: 35px; height: 35px;
+  background: #59331e; color: var(--ak-accent); border-radius: 8px;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-item small, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid small {
+  display: block; font-size: 11px !important; color: var(--ak-muted) !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-item strong, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid strong {
+  display: block; font-size: 16px !important; color: var(--ak-text) !important;
+  font-weight: 750; overflow-wrap: anywhere;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section {
+  min-width: 0; padding: clamp(18px, 2.8vw, 30px) !important;
+  border: none !important; margin: 0 !important; background: transparent !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section:nth-of-type(1) {
+  grid-column: 1; align-self: stretch; border-right: 1px solid var(--ak-border) !important;
+  background: #28180f !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section:nth-of-type(2) { grid-column: 2; background: #21130d !important; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section-heading {
+  display: flex; gap: 12px; align-items: flex-start; margin: 0 0 14px;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section-heading > span {
+  /* Section numbers come from the existing JSX, but only actual cooking
+     step numbers need prominence. */
+  display: none !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section-heading h3,
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-book-section h3 {
+  font: 700 clamp(23px, 2.3vw, 29px)/1.2 Georgia,serif !important;
+  margin: 0 0 4px !important; color: var(--ak-text) !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section-heading p {
+  font-size: 12px !important; color: var(--ak-muted) !important; line-height: 1.5; margin: 0;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ingredients {
+  display: grid !important; grid-template-columns: minmax(0,1fr) !important;
+  gap: 0 !important; padding: 0; margin: 0; min-width: 0;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ingredient {
+  display: flex; align-items: flex-start; gap: 11px; min-height: 42px;
+  min-width: 0; padding: 11px 0 !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important;
+  border-bottom: 1px solid #543827 !important; border-radius: 0 !important;
+  color: var(--ak-text) !important; font-size: 14px !important; line-height: 1.55;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ingredient > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-ingredient-dot {
+  flex: 0 0 7px; width: 7px; height: 7px; margin-top: .55em;
+  border-radius: 50%; background: var(--ak-accent) !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-steps {
+  display: grid !important; grid-template-columns: minmax(0,1fr) !important;
+  gap: 10px !important; padding: 0; margin: 0; min-width: 0;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-step {
+  display: flex !important; align-items: flex-start; gap: 12px;
+  min-width: 0; min-height: 0; padding: 13px !important;
+  border: 1px solid #65432e !important; border-radius: 10px;
+  background: #322015 !important; color: var(--ak-text);
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-step-number {
+  display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px;
+  background: linear-gradient(135deg,#ffbd70,#ff8256) !important;
+  color: #32170a !important; font-weight: 850; font-size: 13px;
+  border-radius: 50%; margin: 0;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-step p {
+  color: #f5deca !important; font-size: 14px !important;
+  line-height: 1.7 !important; margin: 0 !important; min-width: 0; overflow-wrap: anywhere;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-notes {
+  grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px; padding: 17px clamp(17px, 3vw, 30px) !important;
+  border: 0 !important; border-top: 1px solid var(--ak-border) !important;
+  background: #2b1a10 !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-note {
+  display: flex; align-items: flex-start; gap: 12px; padding: 16px !important;
+  border: 1px solid #805638 !important; border-radius: 11px;
+  background: #3c2518 !important; color: var(--ak-text) !important;
+}
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-note > svg { flex: 0 0 auto; color: var(--ak-accent); margin-top: 2px; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-safety { border-color: #4e7151 !important; background: #233225 !important; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-safety > svg { color: var(--ak-green); }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-note > div { min-width: 0; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-note strong { display: block; font-size: 15px; color: var(--ak-text) !important; margin-bottom: 4px; }
+.ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-note p { font-size: 13px !important; line-height: 1.7; color: var(--ak-muted) !important; margin: 0; overflow-wrap: anywhere; }
+
+/* "Cook with what I have" results; uses the actual class names from the
+   supplied override. Keep source order; never fake an ingredient match. */
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area {
+  padding: clamp(18px, 3vw, 30px) !important;
+  background: linear-gradient(150deg,#2f1b10,#21130d) !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-title { color: var(--ak-text) !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area h1,
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area h2,
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area h3,
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area strong { color: var(--ak-text) !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-reason, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-prompt-preview {
+  display: block; padding: 12px 15px !important; margin: 10px 0;
+  color: #e7c8b3 !important; background: #382317 !important; border: 1px solid #66432c !important; border-radius: 9px;
+  font-size: 14px !important; line-height: 1.65;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-match {
+  display: flex; align-items: center; gap: 8px; margin: 10px 0;
+  background: #203424 !important; color: var(--ak-green) !important;
+  border: 1px solid #567854 !important; border-radius: 9px; padding: 11px 15px !important;
+  font-size: 13px !important; font-weight: 750;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area .ai-recipe-meta-grid {
+  border: 1px solid #684630 !important; border-radius: 12px; margin: 18px 0 0 !important; padding: 10px !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-book-section {
+  min-width: 0; width: 100%; margin-top: 22px !important; padding-top: 18px !important;
+  border-top: 1px solid var(--ak-border) !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-book-list, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-step-list,
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-tip-list {
+  display: grid !important; width: 100% !important; max-width: none !important;
+  min-width: 0; gap: 10px !important; margin: 10px 0 0 !important; padding: 0 !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-book-list { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-step-list { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-tip-list { grid-template-columns: minmax(0,1fr) !important; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-book-list > *, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-step-list > *,
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-tip-list > * {
+  min-width: 0; min-height: 0 !important; height: auto !important;
+  background: #322015 !important; border: 1px solid #65432e !important;
+  border-radius: 10px; color: var(--ak-text) !important;
+  padding: 12px 14px !important; font-size: 14px !important; line-height: 1.65 !important;
+  overflow-wrap: anywhere;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-step-list > * { display: flex; align-items: flex-start; gap: 12px; }
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-step-list > * p, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-tip-list > * p {
+  min-width: 0; margin: 0 !important; color: #f5deca !important; font-size: 14px !important; line-height: 1.65 !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-book-list > * svg, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-step-list > * svg,
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-tip-list > * svg { flex: 0 0 auto; color: var(--ak-accent); }
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-step-list > * > :first-child:not(p):not(svg) {
+  flex-shrink: 0;
+}
+
+/* Preserve the existing optional shopping integration. */
+.ai-amazon-shopping { margin-top: 22px; padding: 20px; border: 1px solid #78442c; border-radius: 13px; background: #21120d; color: #fff4e6; }
+.ai-amazon-shopping h3 { margin: 0 0 8px; }
+.ai-amazon-shopping p, .ai-amazon-shopping small { color: #d6bcb0; line-height: 1.6; }
+.ai-amazon-shopping ul { padding-left: 22px; margin: 16px 0; }
+.ai-amazon-button { display: inline-flex; margin: 12px 0; padding: 12px 20px; border-radius: 9px; background: #ff9900; color: #171717; text-decoration: none; font-weight: 750; }
+.ai-amazon-button:hover { background: #ffb733; }
+.ai-amazon-shopping small { display: block; margin-top: 10px; }
+
+/* Mobile / tablet: no forced zoom and no eight-column cooking-step grid. */
+@media (max-width: 850px) {
+  .ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2, main.ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2 { padding: 20px 16px 64px !important; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-heading { min-height: 188px; background-position: 58% center; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe { grid-template-columns: minmax(0,1fr) !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section:nth-of-type(1),
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section:nth-of-type(2) { grid-column: 1; border: 0 !important; border-bottom: 1px solid var(--ak-border) !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-ingredients { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 0 15px !important; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-step-list { grid-template-columns: minmax(0,1fr) !important; }
+}
+@media (max-width: 580px) {
+  .ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2, main.ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2 { padding: 14px 12px 60px !important; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-topbar { margin-bottom: 13px !important; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-heading { min-height: 180px; padding: 22px 18px; border-radius: 13px; background-image: linear-gradient(90deg,#160b06ed,#211108c4 70%,#21110865),url('/images/ai-kitchen-editorial.webp'); }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-heading h1, .ai-kitchen-simple.ak-editorial-v2 .ai-simple-home h1,
+  .ai-kitchen-simple.ak-editorial-v2 .ai-editorial-form .ai-simple-heading h1 { font-size: clamp(31px,8.5vw,41px) !important; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-heading > p, .ai-kitchen-simple.ak-editorial-v2 .ai-simple-home > p { font-size: 13px !important; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-choices { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice { min-height: 180px; padding: 20px; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-ingredients-workspace, .ai-kitchen-simple.ak-editorial-v2 .foodkindl-ai, .ak-editorial-v2 .foodkindl-ai { padding: 14px !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-header { padding: 18px; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-heading-copy { max-width: 94%; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-shell, .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-search { flex-direction: column; gap: 8px; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-search-input, .ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-shell input { width: 100% !important; min-height: 48px; flex: 1 1 auto; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-search-input input, .ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-shell input { font-size: 16px !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-ai-generate, .ai-kitchen-simple.ak-editorial-v2 .ai-ingredient-input-shell button { width: 100% !important; min-height: 46px; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid { gap: 6px; padding: 10px !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-item, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid > * { flex-direction: column; align-items: flex-start; padding: 8px !important; gap: 6px; min-height: 85px; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-item strong, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid strong { font-size: 13px !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-item small, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid small { font-size: 10px !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-icon { width: 29px; height: 29px; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-section { padding: 17px 14px !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-ingredients, .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-notes,
+  .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-book-list { grid-template-columns: minmax(0,1fr) !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-header { padding: 19px 14px !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-share { width: 100%; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-notes { padding: 14px !important; }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-area { padding: 16px !important; }
+}
+@media (max-width: 350px) {
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .ak-editorial-v2 .foodkindl-ai .foodkindl-recipe-meta-item, .ai-kitchen-simple.ak-editorial-v2 .ai-recipe-meta-grid > * { flex-direction: row; min-height: 48px; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-kitchen-simple.ak-editorial-v2 *, .ak-editorial-v2 .foodkindl-ai * { transition: none !important; animation-duration: .001ms !important; }
+}
+
+
+/* AI Kitchen V2 overrides. These deliberately use a dedicated root class
+   so the layout wins over any old shared AI Kitchen override. */
+main.ai-kitchen-page.ai-kitchen-simple.ak-editorial-v2 {
+  --foodkindl-ai-editorial: v2;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home {
+  padding: clamp(24px,4vw,44px) !important;
+  border: 1px solid #75482d;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  background: #24150e !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(270px, 68%);
+  background: linear-gradient(90deg,#160b07f5,#160b07a6 60%,#160b071f),
+    url('/images/ai-kitchen-editorial.webp') center 52% / cover no-repeat;
+  pointer-events: none;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home > * {
+  position: relative;
+  z-index: 1;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-home .ai-simple-choices {
+  gap: 16px;
+  margin-top: 30px;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice {
+  min-height: 205px;
+  background: linear-gradient(145deg,#472815,#25160e) !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-selected-ingredients-title {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: #ffbf95;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .06em;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-quick-ingredients > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-title > div > span {
+  display: block;
+  color: var(--ak-accent) !important;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .1em;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-generated-recipe-title > svg {
+  color: var(--ak-soft);
+  flex-shrink: 0;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-prompt-preview span,
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-prompt-preview strong {
+  display: block;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-match {
+  display: flex !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-reason > svg {
+  color: var(--ak-accent);
+  flex-shrink: 0;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-reason > p { margin: 0; }
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-body {
+  display: grid;
+  grid-template-columns: minmax(0,.88fr) minmax(0,1.45fr);
+  background: #21130d;
+  border: 1px solid var(--ak-border);
+  border-radius: 13px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-ingredients,
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-instructions {
+  padding: clamp(17px,2.2vw,26px);
+  min-width: 0;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-ingredients {
+  background: #28180f;
+  border-right: 1px solid var(--ak-border);
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-body .ai-recipe-book-section:first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-body .ai-recipe-book-list,
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-body .ai-recipe-step-list {
+  grid-template-columns: minmax(0,1fr) !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-ingredients .ai-recipe-book-list > * {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: transparent !important;
+  padding: 10px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #543827 !important;
+  border-radius: 0;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-ingredients .ai-recipe-book-list > * > svg {
+  margin-top: 4px;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-step::before,
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-step::after {
+  content: none !important;
+  display: none !important;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-step-number {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#ffbd70,#ff8256);
+  color: #32170a !important;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-tip-list > p {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-recipe-tip-list > p > svg {
+  margin-top: 4px;
+  flex: 0 0 auto;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-create-recipe-book > div {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-create-recipe-book strong {
+  display: block;
+}
+.ai-kitchen-simple.ak-editorial-v2 .ai-create-recipe-book small {
+  display: block;
+  font-size: 12px;
+  font-weight: 550;
+}
+@media (max-width:850px) {
+  .ai-kitchen-simple.ak-editorial-v2 .ak-pantry-body {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .ai-kitchen-simple.ak-editorial-v2 .ak-pantry-ingredients {
+    border-right: 0;
+    border-bottom: 1px solid var(--ak-border);
+  }
+}
+@media (max-width:580px) {
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-home {
+    padding: 20px !important;
+  }
+  .ai-kitchen-simple.ak-editorial-v2 .ai-simple-choice {
+    min-height: 170px;
+  }
+  .ai-kitchen-simple.ak-editorial-v2 .ak-pantry-ingredients,
+  .ai-kitchen-simple.ak-editorial-v2 .ak-pantry-instructions {
+    padding: 16px 13px;
+  }
+}
+
+/* If a partial recipe response omits an entire group, don't leave an empty column. */
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-body:has(.ak-pantry-ingredients:empty),
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-body:has(.ak-pantry-instructions:empty) {
+  grid-template-columns: minmax(0,1fr);
+}
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-ingredients:empty,
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-instructions:empty,
+.ai-kitchen-simple.ak-editorial-v2 .ak-pantry-body:has(.ak-pantry-ingredients:empty):has(.ak-pantry-instructions:empty) {
+  display: none;
+}
+/* Optional CSS-only patch for an older AI Kitchen component.
+   Append to the VERY END of the active AI Kitchen stylesheet if the full
+   V3 JSX has not been installed. The V3 package already includes these rules.
+   Works with legacy CSS-generated numbers and V2 explicit step numbers. */
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  counter-reset: fk-legacy-step;
+  gap: 12px !important;
+  padding: 0 !important;
+  margin: 12px 0 0 !important;
+  list-style: none !important;
+}
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li) {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 36px minmax(0, 1fr) !important;
+  align-items: start !important;
+  column-gap: 14px !important;
+  counter-increment: fk-legacy-step;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 15px !important;
+  margin: 0 !important;
+  border: 1px solid #694733 !important;
+  border-radius: 12px !important;
+  background: #382319 !important;
+  overflow: visible !important;
+}
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li)::before {
+  content: counter(fk-legacy-step) !important;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  float: none !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  border-radius: 50% !important;
+  background: #ffad6b !important;
+  color: #2b160a !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li):has(> .ak-pantry-step-number)::before,
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li):has(> .foodkindl-step-number)::before,
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > .ak-pantry-step::before,
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li)::after,
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li) > p::before,
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li) > p::after {
+  content: none !important;
+  display: none !important;
+}
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li) > :is(.ak-pantry-step-number,.foodkindl-step-number) {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  border-radius: 50% !important;
+  background: #ffad6b !important;
+  color: #2b160a !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+.ai-kitchen-simple .ai-generated-recipe-area .ai-recipe-step-list > :is(div, li) > p {
+  position: static !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: block !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 3px 0 0 !important;
+  text-indent: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.75 !important;
+  color: #f5e0cf !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  overflow: visible !important;
+}
+
+/* FOODKINDL AI KITCHEN V3
+   A fresh recipe-book design. The pantry steps use independent grid cells
+   rather than absolutely positioned counters; each number and sentence
+   have their own reserved space. */
+main.ai-kitchen-page.ai-kitchen-simple.ak-editorial-v3 {
+  --foodkindl-ai-editorial: v3;
+  --ak-cream: #fff1e3;
+  --ak-body: #f2ddcb;
+  --ak-subtle: #c9ab95;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ai-generated-recipe-area.ak-pantry-recipe {
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #21130c !important;
+  border: 1px solid #795036 !important;
+  border-radius: 18px !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header {
+  padding: clamp(20px,3vw,34px) !important;
+  background: radial-gradient(ellipse at 100% 0%,#58311b 0,transparent 67%),
+    linear-gradient(135deg,#352014,#2a180e);
+  border-bottom: 1px solid #704831;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ai-generated-recipe-title {
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ai-generated-recipe-title h2 {
+  font: 700 clamp(32px,4vw,47px)/1.1 Georgia,serif !important;
+  letter-spacing: -.035em;
+  margin: 7px 0 10px !important;
+  color: var(--ak-cream) !important;
+  overflow-wrap: anywhere;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ai-recipe-description {
+  color: var(--ak-body) !important;
+  font-size: 15px !important;
+  line-height: 1.7;
+  margin: 0 0 17px !important;
+  max-width: 800px;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-prompt-preview,
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-match {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 240px;
+  min-width: 0 !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  min-height: 60px;
+  border-radius: 10px !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-prompt-preview {
+  flex-direction: column;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  background: #27180f !important;
+  border-color: #74513a !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-prompt-preview span,
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-match small {
+  display: block;
+  font-size: 12px !important;
+  color: #cbb09d !important;
+  line-height: 1.4;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-prompt-preview strong,
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-match strong {
+  display: block;
+  font-size: 14px !important;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-match {
+  background: #233728 !important;
+  border-color: #638260 !important;
+  color: #b5e9c2 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-match svg {
+  flex: 0 0 auto;
+  color: #b5e9c2;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-context .ai-recipe-match strong {
+  color: #b5e9c2 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ai-recipe-reason {
+  display: flex !important;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 15px !important;
+  padding: 10px 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ai-recipe-reason p {
+  color: var(--ak-subtle) !important;
+  font-size: 14px !important;
+  margin: 0 !important;
+  line-height: 1.65 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ai-recipe-meta-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ak-pantry-meta-item {
+  display: grid !important;
+  grid-template-columns: 27px minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 11px !important;
+  min-height: 73px;
+  padding: 11px 13px !important;
+  background: #422817 !important;
+  border: 1px solid #815338 !important;
+  border-radius: 11px !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-meta-item svg {
+  color: #ffbc86 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-meta-item > div {
+  min-width: 0;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-meta-item span {
+  display: block;
+  font-size: 12px !important;
+  color: #ddbda6 !important;
+  line-height: 1.4;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-meta-item strong {
+  display: block;
+  font-size: clamp(15px,1.8vw,19px) !important;
+  line-height: 1.4;
+  font-weight: 750;
+  color: var(--ak-cream) !important;
+  overflow-wrap: anywhere;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-body {
+  display: grid !important;
+  grid-template-columns: minmax(240px,.88fr) minmax(0,1.55fr) !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  background: #21130d !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-ingredients,
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-instructions {
+  min-width: 0 !important;
+  padding: clamp(20px,3vw,32px) !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-ingredients {
+  background: #2d1b11 !important;
+  border-right: 1px solid #6a462f !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-column-heading,
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-column-heading {
+  font: 700 clamp(24px,2.4vw,31px)/1.2 Georgia,serif !important;
+  letter-spacing: -.02em;
+  margin: 0 0 16px !important;
+  color: var(--ak-cream) !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-group {
+  margin: 0 0 22px;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-group:last-child {
+  margin-bottom: 0;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-group h4 {
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+  font: 700 14px/1.4 Inter,system-ui,sans-serif !important;
+  color: #e8c4a9 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  gap: 0 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-list > li {
+  display: grid !important;
+  grid-template-columns: 18px minmax(0,1fr) !important;
+  align-items: start !important;
+  gap: 10px;
+  padding: 10px 0 !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  border-bottom: 1px solid #513828;
+  color: var(--ak-body);
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  overflow-wrap: anywhere;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-list > li::before,
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-list > li::after {
+  content: none !important;
+  display: none !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-list > li > svg {
+  margin-top: 3px;
+  color: #a6d9ac;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-list.is-optional > li > svg {
+  color: #ffb57e;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-ingredient-list.is-unused > li {
+  color: var(--ak-subtle);
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-muted-dot {
+  width: 6px;
+  height: 6px;
+  margin: 9px 0 0 5px;
+  background: #b69a86;
+  border-radius: 50%;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-instructions-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-instructions-heading > span {
+  color: #d9b69e;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-timeline {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  gap: 13px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none !important;
+  counter-reset: none !important;
+}
+/* Explicit grid cells replace the old absolutely positioned counters.
+   The step copy can wrap over any number of lines without covering the circle. */
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-timeline > .ak-timeline-step {
+  display: grid !important;
+  position: relative !important;
+  grid-template-columns: 38px minmax(0,1fr) !important;
+  align-items: start !important;
+  column-gap: 14px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 15px !important;
+  margin: 0 !important;
+  border: 1px solid #694733 !important;
+  border-radius: 12px !important;
+  background: #372218 !important;
+  list-style: none !important;
+  overflow: visible !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-timeline > .ak-timeline-step::before,
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-timeline > .ak-timeline-step::after,
+.ai-kitchen-simple.ak-editorial-v3 .ak-timeline-copy::before,
+.ai-kitchen-simple.ak-editorial-v3 .ak-timeline-copy::after,
+.ai-kitchen-simple.ak-editorial-v3 .ak-timeline-copy p::before,
+.ai-kitchen-simple.ak-editorial-v3 .ak-timeline-copy p::after {
+  content: none !important;
+  display: none !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-timeline-number {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: grid !important;
+  place-items: center !important;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  float: none !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 50%;
+  background: linear-gradient(145deg,#ffc07b,#ff8c55) !important;
+  color: #2b160a !important;
+  font: 850 15px/1 system-ui,sans-serif !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-timeline-copy {
+  display: block !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  position: static !important;
+  margin: 0 !important;
+  padding: 3px 0 0 !important;
+  overflow: visible !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-timeline-copy p {
+  display: block !important;
+  position: static !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--ak-body) !important;
+  font: 400 15px/1.75 Inter, system-ui, sans-serif !important;
+  white-space: normal !important;
+  text-indent: 0 !important;
+  overflow-wrap: anywhere !important;
+  overflow: visible !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-muted {
+  color: var(--ak-subtle);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-notes {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 14px;
+  padding: 20px clamp(20px,3vw,32px) !important;
+  background: #2b1a10 !important;
+  border-top: 1px solid #6a462f;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-card {
+  min-width: 0;
+  background: #392419;
+  border: 1px solid #80553a;
+  border-radius: 12px;
+  padding: 16px;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-heading > svg {
+  color: #ffb579;
+  flex: 0 0 auto;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-heading h3 {
+  font: 700 19px/1.3 Georgia,serif !important;
+  color: var(--ak-cream) !important;
+  padding: 0;
+  margin: 0 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-card p,
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-card li {
+  color: var(--ak-body) !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+  margin: 0 !important;
+  overflow-wrap: anywhere;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-card ul {
+  padding: 0 0 0 19px !important;
+  margin: 0 !important;
+  list-style: disc;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-card li + li { margin-top: 7px !important; }
+.ai-kitchen-simple.ak-editorial-v3 .ak-note-card.ak-safety-card {
+  background: #213226;
+  border-color: #55765a;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-safety-card .ak-note-heading > svg { color: #a9dfb2; }
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-shopping {
+  padding: 16px clamp(20px,3vw,32px) 27px !important;
+  border-top: 1px solid #6a462f;
+}
+.ai-kitchen-simple.ak-editorial-v3 .ak-pantry-shopping .ai-recipe-book-section {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+/* Search-by-dish flow: use the same safe fixed number column. */
+.ai-kitchen-simple.ak-editorial-v3 .foodkindl-ai .foodkindl-step {
+  display: grid !important;
+  grid-template-columns: 36px minmax(0,1fr) !important;
+  column-gap: 12px !important;
+  align-items: start !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 14px !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .foodkindl-ai .foodkindl-step-number {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  grid-column: 1;
+  grid-row: 1;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .foodkindl-ai .foodkindl-step p {
+  position: static !important;
+  grid-column: 2;
+  grid-row: 1;
+  display: block !important;
+  min-width: 0;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 3px 0 0 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  text-indent: 0 !important;
+}
+.ai-kitchen-simple.ak-editorial-v3 .foodkindl-ai .foodkindl-step::before,
+.ai-kitchen-simple.ak-editorial-v3 .foodkindl-ai .foodkindl-step::after,
+.ai-kitchen-simple.ak-editorial-v3 .foodkindl-ai .foodkindl-step p::before,
+.ai-kitchen-simple.ak-editorial-v3 .foodkindl-ai .foodkindl-step p::after { content: none !important; display: none !important; }
+
+@media (max-width: 850px) {
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-body {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-ingredients {
+    border-right: 0 !important;
+    border-bottom: 1px solid #6a462f !important;
+  }
+}
+@media (max-width: 580px) {
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header { padding: 18px 15px !important; }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-ingredients,
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe .ak-pantry-instructions {
+    padding: 18px 14px !important;
+  }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ai-recipe-meta-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    gap: 7px !important;
+  }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-recipe-header .ak-pantry-meta-item {
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 5px !important;
+    padding: 9px !important;
+  }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-meta-item span { font-size: 11px !important; }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-meta-item strong { font-size: 14px !important; }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-timeline > .ak-timeline-step {
+    grid-template-columns: 32px minmax(0,1fr) !important;
+    gap: 10px !important;
+    padding: 12px !important;
+  }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-timeline-number {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 13px !important;
+  }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-timeline-copy p { font-size: 14px !important; }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-notes { grid-template-columns: minmax(0,1fr) !important; padding: 15px !important; }
+  .ai-kitchen-simple.ak-editorial-v3 .ak-pantry-shopping { padding: 16px 15px !important; }
+}

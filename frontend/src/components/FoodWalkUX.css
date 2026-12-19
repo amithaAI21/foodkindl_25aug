@@ -42,3 +42,91 @@
     flex-wrap: wrap;
   }
 }
+
+/* ==========================================
+   FOOD WALK — RESTAURANT OPENING STATUS
+========================================== */
+
+.fw-premium .fw-panel
+.fw-chips[aria-label="Restaurant opening status"] {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 14px;
+}
+
+.fw-premium .fw-panel
+.fw-chips[aria-label="Restaurant opening status"] button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  visibility: visible !important;
+  min-height: 44px;
+  width: 100%;
+  padding: 12px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+
+.fw-premium .fw-panel
+.fw-chips[aria-label="Restaurant opening status"]
+button:nth-child(2).active {
+  background: #245d42 !important;
+  border: 1px solid #55c48b !important;
+  color: #d2ffe0 !important;
+}
+
+.fw-premium .fw-panel
+.fw-chips[aria-label="Restaurant opening status"]
+button:focus-visible {
+  outline: 2px solid #55c48b;
+  outline-offset: 3px;
+}
+
+/* OPEN NOW — VISIBILITY FIX */
+
+.fw-premium .fw-panel
+.fw-chips[aria-label="Restaurant opening status"] {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  height: auto !important;
+  min-height: 44px !important;
+  overflow: visible !important;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 15px;
+}
+
+.fw-premium .fw-panel
+.fw-chips[aria-label="Restaurant opening status"] button {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #34231c;
+  border: 1px solid #795142;
+  color: #ffffff;
+  font-size: 12px;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.fw-premium .fw-panel
+.fw-chips[aria-label="Restaurant opening status"]
+button.active {
+  background: #245d42 !important;
+  border-color: #55c48b !important;
+  color: #d2ffe0 !important;
+}

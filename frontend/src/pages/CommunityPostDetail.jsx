@@ -21,6 +21,7 @@ import {
 } from "react-router-dom";
 
 import api from "../api";
+import ReportPostButton from "../components/ReportPostButton";
 import { useAuth } from "../context/AuthContext";
 import "../styles/community_post_detail.css";
 
@@ -141,8 +142,6 @@ export default function CommunityPostDetail() {
       ]
         .filter(Boolean)
         .join(" ") ||
-
-      author?.email ||
 
       "FoodKindl Member"
     );
@@ -339,8 +338,9 @@ export default function CommunityPostDetail() {
             .response
             ?.status === 404
         ) {
+          setPost(null);
           setError(
-            "This post was not found."
+            "This post is no longer available or is awaiting moderation."
           );
 
         } else if (
@@ -348,11 +348,13 @@ export default function CommunityPostDetail() {
             .response
             ?.status === 401
         ) {
+          setPost(null);
           setError(
             "Please log in again to view this post."
           );
 
         } else {
+          if (requestError.response?.status === 403) setPost(null);
           setError(
             "This post could not be loaded."
           );
@@ -395,7 +397,8 @@ export default function CommunityPostDetail() {
 
   useEffect(() => {
     async function recordUniqueView() {
-      if (!post?.id) {
+      if (!post?.id || (post.moderation_status &&
+          post.moderation_status !== "published")) {
         return;
       }
 
@@ -422,14 +425,14 @@ export default function CommunityPostDetail() {
           );
 
         setPost(
-          (currentPost) => ({
+          (currentPost) => currentPost?.id === post.id ? ({
             ...currentPost,
 
             unique_view_count:
               response
                 .data
                 .unique_view_count,
-          })
+          }) : currentPost
         );
 
       } catch (
@@ -449,7 +452,7 @@ export default function CommunityPostDetail() {
 
     recordUniqueView();
 
-  }, [post?.id]);
+  }, [post?.id, post?.moderation_status]);
 
 
   // =========================================================
@@ -892,6 +895,9 @@ export default function CommunityPostDetail() {
   // DISPLAY DATA
   // =========================================================
 
+  const unpublished = Boolean(post.moderation_status &&
+    post.moderation_status !== "published");
+
   const authorName =
     getAuthorName(
       post.author
@@ -1164,6 +1170,18 @@ export default function CommunityPostDetail() {
             ACTIONS
         ================================================= */}
 
+        {unpublished && (
+          <div className="fk-moderation-status" role="status" style={{
+            margin: "10px 0", padding: "10px 12px",
+            border: "1px solid currentColor", borderRadius: 8
+          }}>
+            <strong>{post.moderation_status === "rejected"
+              ? "Not published — rejected" : "Awaiting moderation"}</strong>
+            {post.moderation_reason && <p>{post.moderation_reason}</p>}
+          </div>
+        )}
+
+        {!unpublished && (
         <div className="community-detail-actions">
 
           <div className="reaction-control">
@@ -1351,6 +1369,18 @@ export default function CommunityPostDetail() {
           </button>
 
         </div>
+        )}
+
+        {user?.id && post.author?.id &&
+          String(post.author.id) !== String(user.id) &&
+          post.moderation_status === "published" && (
+            <ReportPostButton
+              key={`report-${post.id}`}
+              postId={post.id}
+              onReported={refreshPost}
+              buttonClassName="interaction-button"
+            />
+          )}
 
 
         {/* =================================================
@@ -1375,6 +1405,7 @@ export default function CommunityPostDetail() {
             COMMENTS
         ================================================= */}
 
+        {!unpublished && (
         <section className="community-comments">
 
           <h2>
@@ -1564,6 +1595,7 @@ export default function CommunityPostDetail() {
           </div>
 
         </section>
+        )}
 
       </article>
 

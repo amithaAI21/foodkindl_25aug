@@ -2,6 +2,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -20,7 +21,7 @@ import {
 } from "lucide-react";
 
 import api from "../api";
-import "../styles/Notifications.css";
+import "../styles/FoodCalendar.css";
 
 const COOK_TOGETHER_ENDPOINT = "/cook-togethers/";
 const DINE_OUT_ENDPOINT = "/dineout/dine-outs/";
@@ -204,479 +205,327 @@ function buildCalendarDays(currentMonth) {
 }
 
 /* =========================================================
-   COMPONENT
+   COMPACT CALENDAR + AGENDA
 ========================================================= */
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const longDay = new Intl.DateTimeFormat("en-IN", {
+  weekday: "long", day: "numeric", month: "long", year: "numeric",
+});
+const shortDay = new Intl.DateTimeFormat("en-IN", { weekday: "long" });
+const monthFormat = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" });
+const shortMonth = new Intl.DateTimeFormat("en-IN", { month: "short" });
+
+function startOfMonth(date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+function EventRow({ event, onSelect }) {
+  const isCook = event.calendar_type === "cook_together";
+  return (
+    <button type="button" className="fkc-event-row" onClick={() => onSelect(event)}>
+      <span className="fkc-date-tile" aria-hidden="true">
+        <strong>{event.eventDate.getDate()}</strong>
+        <small>{shortMonth.format(event.eventDate)}</small>
+      </span>
+      <span className="fkc-event-content">
+        <span className={`fkc-event-kind ${isCook ? "is-cook" : "is-dine"}`}>
+          <i aria-hidden="true" />{event.type_label}
+        </span>
+        <strong className="fkc-event-title">{event.title}</strong>
+        <span className="fkc-event-meta">
+          <span><Clock3 size={14} aria-hidden="true" />{getTimeLabel(event)}</span>
+          <span><MapPin size={14} aria-hidden="true" />{event.location}</span>
+        </span>
+      </span>
+      <ChevronRight className="fkc-event-arrow" size={19} aria-hidden="true" />
+    </button>
+  );
+}
 
 export default function Calendar() {
   const navigate = useNavigate();
-
-  const today = useMemo(() => new Date(), []);
-
-  const [currentMonth, setCurrentMonth] = useState(
-    new Date(today.getFullYear(), today.getMonth(), 1)
-  );
-
+  const [today, setToday] = useState(() => new Date());
+  const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const requestVersion = useRef(0);
+  const modalRef = useRef(null);
+  const closeRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
+  // Preserve the existing endpoints and eligibility rules. Partial request
+  // failures are visible instead of being mistaken for an empty calendar.
   const loadCalendarEvents = useCallback(async () => {
+    const version = ++requestVersion.current;
     setLoading(true);
     setError("");
-
     try {
       const requests = [
-        {
-          type: "cook-approved",
-          request: api.get(
-            `${COOK_TOGETHER_ENDPOINT}my-invitations/?status=approved`
-          ),
-        },
-        {
-          type: "cook-hosted",
-          request: api.get(`${COOK_TOGETHER_ENDPOINT}created-by-me/`),
-        },
-        {
-          type: "dine",
-          request: api.get(DINE_OUT_ENDPOINT),
-        },
+        { type: "cook-approved", url: `${COOK_TOGETHER_ENDPOINT}my-invitations/?status=approved` },
+        { type: "cook-hosted", url: `${COOK_TOGETHER_ENDPOINT}created-by-me/` },
+        { type: "dine", url: DINE_OUT_ENDPOINT },
       ];
-
-      const results = await Promise.allSettled(
-        requests.map((item) => item.request)
-      );
-
+      const results = await Promise.allSettled(requests.map(({ url }) => api.get(url)));
+      if (version !== requestVersion.current) return;
       let calendarEvents = [];
-
+      let failures = 0;
       results.forEach((result, index) => {
         if (result.status !== "fulfilled") {
-          console.error(
-            "CALENDAR REQUEST FAILED:",
-            requests[index].type,
-            result.reason
-          );
+          failures += 1;
+          console.error("CALENDAR REQUEST FAILED:", requests[index].type, result.reason);
           return;
         }
-
         const rows = extractResults(result.value);
-
-        if (
-          requests[index].type === "cook-approved" ||
-          requests[index].type === "cook-hosted"
-        ) {
-          const validCookEvents = rows.filter((event) => {
-            const status = String(event.status || "").toLowerCase();
-
-            return status !== "draft" && status !== "cancelled";
-          });
-
-          calendarEvents.push(
-            ...validCookEvents.map(normalizeCookTogether)
-          );
-          return;
-        }
-
-        const approvedDineOuts = rows.filter((invite) => {
+        const valid = rows.filter((invite) => {
           const status = String(invite.status || "").toLowerCase();
-
-          if (status === "draft" || status === "cancelled") {
-            return false;
-          }
-
-          const isHost = Boolean(invite.is_host);
-          const response = String(
-            invite.my_response_status || ""
-          ).toLowerCase();
-
-          return isHost || response === "accepted";
+          return invite.id != null && status !== "draft" && status !== "cancelled";
         });
-
-        calendarEvents.push(
-          ...approvedDineOuts.map(normalizeDineOut)
-        );
+        if (requests[index].type !== "dine") {
+          calendarEvents.push(...valid.map(normalizeCookTogether));
+        } else {
+          const approved = valid.filter((invite) =>
+            Boolean(invite.is_host) ||
+            String(invite.my_response_status || "").toLowerCase() === "accepted"
+          );
+          calendarEvents.push(...approved.map(normalizeDineOut));
+        }
       });
-
-      calendarEvents = Array.from(
-        new Map(
-          calendarEvents.map((event) => [
-            event.unique_key,
-            event,
-          ])
-        ).values()
-      );
-
-      calendarEvents = calendarEvents.filter(
-        (event) => event.eventDate
-      );
-
-      calendarEvents.sort(
-        (first, second) =>
-          first.eventDate.getTime() -
-          second.eventDate.getTime()
-      );
-
+      if (failures === requests.length) {
+        setError("Unable to load your food calendar. Please refresh to try again.");
+        return; // Keep any previously loaded events on a complete failure.
+      }
+      calendarEvents = [...new Map(calendarEvents.map(event => [event.unique_key, event])).values()]
+        .filter(event => event.eventDate)
+        .sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime());
       setEvents(calendarEvents);
+      if (failures > 0) setError("Some invitations could not be loaded. Refresh to try again.");
     } catch (requestError) {
-      console.error("FOODKINDL CALENDAR ERROR:", requestError);
-
-      setError(
-        requestError?.response?.data?.detail ||
-          "Unable to load your FoodKindl calendar."
-      );
+      if (version === requestVersion.current) {
+        console.error("FOODKINDL CALENDAR ERROR:", requestError);
+        setError("Unable to load your FoodKindl calendar.");
+      }
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadCalendarEvents();
-  }, [loadCalendarEvents]);
-
-  useEffect(() => {
     function refreshCalendar() {
+      setToday(new Date());
       loadCalendarEvents();
     }
-
     window.addEventListener("focus", refreshCalendar);
-
+    const timer = window.setInterval(() => setToday(new Date()), 60000);
     return () => {
+      requestVersion.current += 1;
       window.removeEventListener("focus", refreshCalendar);
+      window.clearInterval(timer);
     };
   }, [loadCalendarEvents]);
 
-  const calendarDays = useMemo(
-    () => buildCalendarDays(currentMonth),
-    [currentMonth]
-  );
-
+  const calendarDays = useMemo(() => buildCalendarDays(currentMonth), [currentMonth]);
   const eventsByDate = useMemo(() => {
-    const map = {};
-
-    events.forEach((event) => {
+    const map = new Map();
+    for (const event of events) {
       const key = dateKey(event.eventDate);
-
-      if (!map[key]) {
-        map[key] = [];
-      }
-
-      map[key].push(event);
-    });
-
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(event);
+    }
     return map;
   }, [events]);
+  const selectedKey = dateKey(selectedDate);
+  const todayKey = dateKey(today);
+  const selectedEvents = eventsByDate.get(selectedKey) || [];
+  const monthEvents = useMemo(() => events.filter(event =>
+    event.eventDate.getFullYear() === currentMonth.getFullYear() &&
+    event.eventDate.getMonth() === currentMonth.getMonth()
+  ), [events, currentMonth]);
+  const upcomingEvents = useMemo(() => events.filter(
+    event => event.eventDate.getTime() >= today.getTime()
+  ), [events, today]);
+  const monthLabel = monthFormat.format(currentMonth);
+  const selectedDateLabel = longDay.format(selectedDate);
+  const upcomingShown = upcomingEvents.slice(0, 5);
 
-  const upcomingEvents = useMemo(() => {
-    const now = Date.now();
-
-    return events
-      .filter((event) => event.eventDate.getTime() >= now)
-      .slice(0, 5);
-  }, [events]);
-
-  const monthLabel = new Intl.DateTimeFormat("en-IN", {
-    month: "long",
-    year: "numeric",
-  }).format(currentMonth);
-
-  function previousMonth() {
-    setCurrentMonth(
-      (current) =>
-        new Date(
-          current.getFullYear(),
-          current.getMonth() - 1,
-          1
-        )
-    );
+  function changeMonth(delta) {
+    const next = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1);
+    setCurrentMonth(next);
+    // Keep the same day-of-month where possible (e.g. Jan 31 -> Feb 28).
+    const last = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+    setSelectedDate(new Date(next.getFullYear(), next.getMonth(), Math.min(selectedDate.getDate(), last)));
   }
 
-  function nextMonth() {
-    setCurrentMonth(
-      (current) =>
-        new Date(
-          current.getFullYear(),
-          current.getMonth() + 1,
-          1
-        )
-    );
+  function chooseDay(day) {
+    setSelectedDate(day);
+    if (day.getFullYear() !== currentMonth.getFullYear() || day.getMonth() !== currentMonth.getMonth()) {
+      setCurrentMonth(startOfMonth(day));
+    }
   }
 
   function goToday() {
-    setCurrentMonth(
-      new Date(today.getFullYear(), today.getMonth(), 1)
-    );
+    const now = new Date();
+    setToday(now);
+    setCurrentMonth(startOfMonth(now));
+    setSelectedDate(now);
   }
 
+  function openEvent(event) {
+    previousFocusRef.current = document.activeElement;
+    setSelectedEvent(event);
+  }
+
+  useEffect(() => {
+    if (!selectedEvent) return;
+    closeRef.current?.focus();
+    function onKey(event) {
+      if (event.key === "Escape") {
+        setSelectedEvent(null);
+      } else if (event.key === "Tab") {
+        const items = modalRef.current?.querySelectorAll("button:not(:disabled), a[href]");
+        if (!items?.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      previousFocusRef.current?.focus();
+    };
+  }, [selectedEvent]);
+
   return (
-    <main className="fk-calendar-page">
-      <section className="fk-calendar-header">
-        <div>
-          <span className="fk-calendar-eyebrow">
-            FOODKINDL PLANNER
-          </span>
-
-          <h1>Your Food Calendar</h1>
-
-          <p>
-            Accepted food experiences automatically appear here.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="fk-refresh"
-          onClick={loadCalendarEvents}
-        >
-          <RefreshCw
-            size={17}
-            className={loading ? "spinning" : ""}
-          />
-          Refresh
-        </button>
-      </section>
-
-      {error && (
-        <div className="fk-calendar-error" role="alert">
-          {error}
-        </div>
-      )}
-
-      <section className="fk-calendar-layout">
-        <div className="fk-calendar-card">
-          <div className="fk-calendar-toolbar">
-            <div className="fk-calendar-nav">
-              <button
-                type="button"
-                onClick={previousMonth}
-                aria-label="Previous month"
-              >
-                <ChevronLeft size={20} />
-              </button>
-
-              <button
-                type="button"
-                onClick={nextMonth}
-                aria-label="Next month"
-              >
-                <ChevronRight size={20} />
-              </button>
-
-              <button
-                type="button"
-                className="fk-today-button"
-                onClick={goToday}
-              >
-                Today
-              </button>
-            </div>
-
-            <h2>{monthLabel}</h2>
-
-            <div className="fk-event-legend">
-              <span>
-                <i className="cook" />
-                Cook Together
-              </span>
-
-              <span>
-                <i className="dine" />
-                Dine Out
-              </span>
-            </div>
+    <main className="fk-calendar-v2">
+      <div className="fkc-wrap">
+        <header className="fkc-page-header">
+          <div>
+            <p className="fkc-kicker">FOODKINDL PLANNER</p>
+            <h1>Your food calendar</h1>
+            <p className="fkc-intro">Keep track of the meals and moments you’ll share.</p>
           </div>
-
-          <div className="fk-weekdays">
-            {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map(
-              (day) => (
-                <div key={day}>{day}</div>
-              )
-            )}
-          </div>
-
-          <div className="fk-calendar-grid">
-            {calendarDays.map((calendarDay, index) => {
-              const key = dateKey(calendarDay.date);
-              const dayEvents = eventsByDate[key] || [];
-              const isToday = key === dateKey(today);
-
-              return (
-                <div
-                  key={`${key}-${index}`}
-                  className={[
-                    "fk-calendar-day",
-                    !calendarDay.currentMonth ? "outside" : "",
-                    isToday ? "today" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                >
-                  <div className="fk-day-number">
-                    <span>{calendarDay.date.getDate()}</span>
-                  </div>
-
-                  <div className="fk-day-events">
-                    {dayEvents.slice(0, 3).map((event) => (
-                      <button
-                        type="button"
-                        key={event.unique_key}
-                        className={`fk-calendar-event ${event.calendar_type}`}
-                        onClick={() => setSelectedEvent(event)}
-                      >
-                        <span className="fk-event-time">
-                          {getTimeLabel(event)}
-                        </span>
-
-                        <span className="fk-event-title">
-                          {event.title}
-                        </span>
-                      </button>
-                    ))}
-
-                    {dayEvents.length > 3 && (
-                      <span className="fk-more-events">
-                        +{dayEvents.length - 3} more
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {loading && (
-            <div className="fk-calendar-loading">
-              Loading your food experiences...
-            </div>
-          )}
-        </div>
-
-        <aside className="fk-upcoming-panel">
-          <div className="fk-upcoming-heading">
-            <div className="fk-upcoming-icon">
-              <CalendarDays size={19} />
-            </div>
-
-            <div>
-              <h3>Upcoming</h3>
-              <p>Your next food moments</p>
-            </div>
-          </div>
-
-          <div className="fk-upcoming-list">
-            {!loading && upcomingEvents.length === 0 && (
-              <div className="fk-no-events">
-                <CalendarDays size={32} />
-
-                <strong>Nothing planned yet</strong>
-
-                <p>
-                  Accepted invitations will appear here.
-                </p>
-              </div>
-            )}
-
-            {upcomingEvents.map((event) => (
-              <button
-                type="button"
-                key={event.unique_key}
-                className="fk-upcoming-event"
-                onClick={() => setSelectedEvent(event)}
-              >
-                <div
-                  className={`fk-upcoming-type ${event.calendar_type}`}
-                >
-                  {event.type_icon}
-                </div>
-
-                <div className="fk-upcoming-copy">
-                  <span>
-                    {new Intl.DateTimeFormat("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                    }).format(event.eventDate)}
-                  </span>
-
-                  <strong>{event.title}</strong>
-
-                  <small>{getTimeLabel(event)}</small>
-                </div>
-
-                <ChevronRight size={17} />
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="fk-view-invites"
-            onClick={() => navigate("/food-invites")}
-          >
-            <Utensils size={17} />
-            View Food Invites
+          <button type="button" className="fkc-secondary fkc-refresh" onClick={loadCalendarEvents} disabled={loading}>
+            <RefreshCw size={17} className={loading ? "fkc-spinning" : ""} aria-hidden="true" />
+            {loading ? "Refreshing…" : "Refresh"}
           </button>
-        </aside>
-      </section>
+        </header>
+
+        {error && <p className="fkc-alert" role="alert">{error}</p>}
+
+        <div className="fkc-layout">
+          <section className="fkc-card fkc-calendar" aria-label="Monthly calendar">
+            <div className="fkc-month-top">
+              <div className="fkc-month-heading">
+                <span className="fkc-calendar-icon"><CalendarDays size={22} aria-hidden="true" /></span>
+                <div>
+                  <h2 aria-live="polite">{monthLabel}</h2>
+                  <p>{loading && !events.length ? "Loading invitations…" : `${monthEvents.length} ${monthEvents.length === 1 ? "plan" : "plans"} this month`}</p>
+                </div>
+              </div>
+              <div className="fkc-nav">
+                <button type="button" className="fkc-icon-button" onClick={() => changeMonth(-1)} aria-label="Previous month" title="Previous month"><ChevronLeft size={22} /></button>
+                <button type="button" className="fkc-icon-button" onClick={() => changeMonth(1)} aria-label="Next month" title="Next month"><ChevronRight size={22} /></button>
+              </div>
+            </div>
+
+            <div className="fkc-weekdays" aria-hidden="true">{WEEKDAYS.map(day => <span key={day}>{day}</span>)}</div>
+            <div className="fkc-grid" key={dateKey(currentMonth)} aria-label={monthLabel}>
+              {calendarDays.map(({ date, currentMonth: inMonth }) => {
+                const key = dateKey(date);
+                const dayEvents = eventsByDate.get(key) || [];
+                const isToday = key === todayKey;
+                const isSelected = key === selectedKey;
+                const classes = ["fkc-day", !inMonth && "is-outside", isToday && "is-today", dayEvents.length > 0 && "has-invite", isSelected && "is-selected"].filter(Boolean).join(" ");
+                return (
+                  <button key={key} type="button" className={classes}
+                    onClick={() => chooseDay(date)}
+                    aria-label={`${longDay.format(date)}${isToday ? ", today" : ""}, ${dayEvents.length} ${dayEvents.length === 1 ? "invitation" : "invitations"}`}
+                    aria-current={isToday ? "date" : undefined} aria-pressed={isSelected}>
+                    <span className="fkc-day-number">{date.getDate()}</span>
+                    {dayEvents.length > 0 && <span className="fkc-invite-dot" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="fkc-calendar-bottom">
+              <div className="fkc-legend">
+                <span><i className="fkc-legend-today" />Today</span>
+                <span><i className="fkc-legend-invite" />Invitations</span>
+                <span><i className="fkc-legend-selected" />Selected</span>
+              </div>
+              <button type="button" className="fkc-today-button" onClick={goToday}>Today</button>
+            </div>
+            <p className="fkc-panel-hint">Select a date to see the invitations planned for that day.</p>
+          </section>
+
+          <section className="fkc-agenda" aria-label="Food invitations agenda">
+            <section className="fkc-card fkc-daily">
+              <div className="fkc-daily-heading">
+                <div className={`fkc-selected-tile ${selectedKey === todayKey ? "is-today" : ""}`} aria-hidden="true">
+                  <strong>{selectedDate.getDate()}</strong>
+                  <span>{shortMonth.format(selectedDate)}</span>
+                </div>
+                <div className="fkc-daily-copy">
+                  <span className="fkc-day-label">{selectedKey === todayKey ? "TODAY" : shortDay.format(selectedDate).toUpperCase()}</span>
+                  <h2>{selectedDateLabel}</h2>
+                  <p>{selectedEvents.length} {selectedEvents.length === 1 ? "food experience" : "food experiences"}</p>
+                </div>
+              </div>
+              <div className="fkc-daily-body">
+                {loading && !events.length ? <p className="fkc-status" role="status">Loading your food experiences…</p> : selectedEvents.length ? (
+                  <div className="fkc-event-list">{selectedEvents.map(event => <EventRow key={event.unique_key} event={event} onSelect={openEvent} />)}</div>
+                ) : (
+                  <div className="fkc-empty">
+                    <span className="fkc-empty-icon"><Utensils size={23} aria-hidden="true" /></span>
+                    <div><h3>{error && !events.length ? "Invitations unavailable" : "No plans on this day"}</h3><p>{error && !events.length ? "Refresh your calendar to try again." : "Choose another date or explore a new food experience."}</p></div>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <section className="fkc-card fkc-upcoming">
+              <div className="fkc-section-heading">
+                <div><h2>Upcoming invitations</h2><p>{upcomingEvents.length} upcoming {upcomingEvents.length === 1 ? "experience" : "experiences"}</p></div>
+                <span className="fkc-upcoming-icon"><Clock3 size={21} aria-hidden="true" /></span>
+              </div>
+              <div className="fkc-event-list">
+                {upcomingShown.length ? upcomingShown.map(event => <EventRow key={event.unique_key} event={event} onSelect={openEvent} />) : (
+                  <p className="fkc-status">{loading ? "Loading invitations…" : error && !events.length ? "Refresh to load upcoming invitations." : "Accepted and hosted food experiences will appear here."}</p>
+                )}
+              </div>
+              {upcomingEvents.length > upcomingShown.length && <p className="fkc-more">{upcomingEvents.length - upcomingShown.length} more upcoming. View Food Invites to explore.</p>}
+              <button type="button" className="fkc-primary" onClick={() => navigate("/food-invites")}>
+                <Utensils size={17} aria-hidden="true" />View food invites<ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </section>
+          </section>
+        </div>
+      </div>
 
       {selectedEvent && (
-        <div
-          className="fk-event-modal-backdrop"
-          onClick={() => setSelectedEvent(null)}
-        >
-          <article
-            className="fk-event-modal"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="fk-modal-close"
-              onClick={() => setSelectedEvent(null)}
-              aria-label="Close event details"
-            >
-              <X size={20} />
-            </button>
-
-            <div
-              className={`fk-modal-icon ${selectedEvent.calendar_type}`}
-            >
-              {selectedEvent.type_icon}
+        <div className="fkc-modal-backdrop" onClick={() => setSelectedEvent(null)}>
+          <article className="fkc-modal" role="dialog" aria-modal="true" aria-labelledby="fkc-event-heading" ref={modalRef} onClick={event => event.stopPropagation()}>
+            <button ref={closeRef} type="button" className="fkc-icon-button fkc-close" onClick={() => setSelectedEvent(null)} aria-label="Close event details"><X size={21} /></button>
+            <span className={`fkc-event-kind ${selectedEvent.calendar_type === "cook_together" ? "is-cook" : "is-dine"}`}><i />{selectedEvent.type_label}</span>
+            <h2 id="fkc-event-heading">{selectedEvent.title}</h2>
+            <div className="fkc-modal-details">
+              <p><CalendarDays size={19} />{getFullDateLabel(selectedEvent)}</p>
+              <p><MapPin size={19} />{selectedEvent.location}</p>
+              <p><UsersRound size={19} />{selectedEvent.attendees} confirmed</p>
+              <p><Clock3 size={19} />{getTimeLabel(selectedEvent)}</p>
             </div>
-
-            <span className="fk-modal-type">
-              {selectedEvent.type_label}
-            </span>
-
-            <h2>{selectedEvent.title}</h2>
-
-            <div className="fk-modal-details">
-              <div>
-                <CalendarDays size={18} />
-                <span>{getFullDateLabel(selectedEvent)}</span>
-              </div>
-
-              <div>
-                <MapPin size={18} />
-                <span>{selectedEvent.location}</span>
-              </div>
-
-              <div>
-                <UsersRound size={18} />
-                <span>{selectedEvent.attendees} confirmed</span>
-              </div>
-
-              <div>
-                <Clock3 size={18} />
-                <span>{getTimeLabel(selectedEvent)}</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="fk-open-event"
-              onClick={() => navigate(selectedEvent.details_route)}
-            >
-              View event details
-              <ChevronRight size={18} />
-            </button>
+            <button type="button" className="fkc-primary" onClick={() => navigate(selectedEvent.details_route)}>View event details<ChevronRight size={18} /></button>
           </article>
         </div>
       )}

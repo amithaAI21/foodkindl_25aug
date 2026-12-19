@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 
-import { RestaurantSummary } from "../components/RestaurantDashboard";
 
 import FocusedRestaurantMap from "../components/FocusedRestaurantMap";
 
@@ -32,6 +31,7 @@ import {
   Sparkles,
 
   Utensils,
+  Users,
 
   X,
 
@@ -53,6 +53,8 @@ import "../styles/DineOutPlanPage.css";
 import "../styles/DineOutPremium.css";
 import "../styles/DineOutCuisineAssistant.css";
 import "../styles/FocusedRestaurantMapFix.css";
+import "../styles/DineOutDishDetails.css";
+import "../styles/DineOutCompactPlan.css";
 
 import api from "../api";
 
@@ -91,129 +93,27 @@ function localDateKey(date) {
 }
 
 function InviteDateTimePicker({ date, time, onDateChange, onTimeChange }) {
-
-  const [month, setMonth] = useState(() => {
-
-    const selected = date ? new Date(`${date}T12:00:00`) : new Date();
-
-    return new Date(selected.getFullYear(), selected.getMonth(), 1);
-
-  });
-
   const today = localDateKey(new Date());
-
-  const firstWeekday = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
-
-  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-
-  const [hours = "", minutes = ""] = time.split(":");
-
-  const hour24 = Number(hours);
-
-  const hour12 = time ? String(hour24 % 12 || 12) : "";
-
-  const period = hour24 >= 12 ? "PM" : "AM";
-
-  
-
-  function setClock(nextHour, nextMinute, nextPeriod) {
-
-    if (!nextHour || nextMinute === "") {
-
-      onTimeChange("");
-
-      return;
-
-    }
-
-    const converted = (Number(nextHour) % 12) + (nextPeriod === "PM" ? 12 : 0);
-
-    onTimeChange(`${String(converted).padStart(2, "0")}:${nextMinute}`);
-
-  }
-
-  function selectDate(nextDate) {
-
-    onDateChange(nextDate);
-
-    const parsed = new Date(`${nextDate}T12:00:00`);
-
-    setMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
-
-  }
-
+  const tomorrow = localDateKey(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 1));
   return (
-
-    <div className="invite-schedule">
-
-      <div className="invite-calendar">
-
-        <div className="invite-picker-heading"><CalendarDays size={18} /><strong>Pick a date</strong></div>
-
-        <div className="invite-calendar-nav">
-
-          <button type="button" aria-label="Previous month" disabled={localDateKey(new Date(month.getFullYear(), month.getMonth() + 1, 0)) < today} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft size={18} /></button>
-
-          <strong>{month.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</strong>
-
-          <button type="button" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight size={18} /></button>
-
+    <div className="fk-compact-schedule">
+      <div className="fk-plan-field">
+        <label htmlFor="fk-plan-date"><CalendarDays size={16} /> Date</label>
+        <input id="fk-plan-date" type="date" min={today} value={date}
+          onChange={event => onDateChange(event.target.value)} />
+        <div className="fk-plan-date-shortcuts">
+          <button type="button" aria-pressed={date === today} onClick={() => onDateChange(today)}>Today</button>
+          <button type="button" aria-pressed={date === tomorrow} onClick={() => onDateChange(tomorrow)}>Tomorrow</button>
         </div>
-
-        <div className="invite-calendar-grid" role="group" aria-label="Choose Dine Out date">
-
-          {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => <span className="invite-weekday" key={day}>{day}</span>)}
-
-          {Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} />)}
-
-          {Array.from({ length: daysInMonth }, (_, index) => {
-
-            const day = index + 1;
-
-            const key = localDateKey(new Date(month.getFullYear(), month.getMonth(), day));
-
-            return <button key={key} type="button" aria-label={new Date(`${key}T12:00:00`).toLocaleDateString(undefined, { dateStyle: "full" })} aria-pressed={date === key} className={date === key ? "is-active" : ""} disabled={key < today} onClick={() => selectDate(key)}>{day}</button>;
-
-          })}
-
-        </div>
-
-        <div className="invite-date-shortcuts">
-
-          <button type="button" onClick={() => selectDate(today)}>Today</button>
-
-          <button type="button" onClick={() => selectDate(localDateKey(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 1)))}>Tomorrow</button>
-
-        </div>
-
       </div>
-
-      <div className="invite-clock">
-
-        <div className="invite-picker-heading"><Clock3 size={18} /><strong>Pick a time</strong></div>
-
-        <div className="invite-clock-controls">
-
-          <label>Hour<select aria-label="Hour" value={hour12} onChange={(event) => setClock(event.target.value, minutes || "00", period)}><option value="">HH</option>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>{String(index + 1).padStart(2, "0")}</option>)}</select></label>
-
-          <span aria-hidden="true">:</span>
-
-          <label>Minute<select aria-label="Minute" value={minutes} onChange={(event) => setClock(hour12 || "12", event.target.value, period)}><option value="">MM</option>{["00", "15", "30", "45"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-
-          <label>Period<select aria-label="AM or PM" value={period} onChange={(event) => setClock(hour12 || "12", minutes || "00", event.target.value)}><option>AM</option><option>PM</option></select></label>
-
-        </div>
-
-        <p className="invite-time-hint">Choose a future date and time. Times are shown in your local timezone.</p>
-
-        {date && time && <p className="invite-schedule-summary">{new Date(`${date}T${time}:00`).toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>}
-
+      <div className="fk-plan-field">
+        <label htmlFor="fk-plan-time"><Clock3 size={16} /> Time</label>
+        <input id="fk-plan-time" type="time" step="900" value={time}
+          onChange={event => onTimeChange(event.target.value)} />
+        <small>Your local timezone</small>
       </div>
-
     </div>
-
   );
-
 }
 
 function cuisineTokens(restaurant) {
@@ -530,6 +430,13 @@ function googleField(restaurant, ...keys) {
 }
 
 const WIKI_FOOD_ALIASES = {
+  "manchurian": "Manchurian (dish)",
+  "gobi manchurian": "Manchurian (dish)",
+  "cauliflower manchurian": "Manchurian (dish)",
+  "chicken manchurian": "Manchurian (dish)",
+  "veg manchurian": "Manchurian (dish)",
+  "vegetable manchurian": "Manchurian (dish)",
+  "paneer manchurian": "Manchurian (dish)",
   "risotti": "Risotto",
   "risotto": "Risotto",
   "classic lasagna": "Lasagne",
@@ -579,45 +486,105 @@ function twoSentenceWikiSummary(text) {
   return words.length > 34 ? `${words.slice(0, 34).join(" ")}…` : firstTwo;
 }
 
-function GoogleRestaurantFacts({ restaurant }) {
-  const hours = googleField(restaurant, "currentOpeningHours", "regularOpeningHours", "opening_hours");
-  const hoursText = typeof hours === "string" ? hours : (hours?.weekdayDescriptions || []).join(" · ");
-  const phone = googleField(restaurant, "phone", "nationalPhoneNumber", "internationalPhoneNumber");
-  const website = safeWebsiteUrl(googleField(restaurant, "website", "websiteUri", "website_uri", "website_url"));
-  const mapsUrl = googleField(restaurant, "google_maps_uri", "googleMapsUri");
-  const validMapsUrl = typeof mapsUrl === "string" && /^https?:\/\//i.test(mapsUrl) ? mapsUrl : null;
-  return <>
-    <dl className="osm-facts">
-      {hoursText && <div><dt>Opening hours</dt><dd>{hoursText}</dd></div>}
-      {phone && <div><dt>Phone</dt><dd>{phone}</dd></div>}
-      {website && <div><dt>Website</dt><dd><a href={website} target="_blank" rel="noopener noreferrer">Visit website</a></dd></div>}
-      {validMapsUrl && <div><dt>Google Maps</dt><dd><a href={validMapsUrl} target="_blank" rel="noopener noreferrer">View listing</a></dd></div>}
-    </dl>
-    {restaurant.source === "google" && <small>Listing provided by Google Maps</small>}
-    {(restaurant.attributions || []).map((a, i) => <small key={i} style={{ display: "block" }}>
-      {a.providerUri && /^https?:\/\//i.test(a.providerUri)
-        ? <a href={a.providerUri} target="_blank" rel="noopener noreferrer">{a.provider || "Data provider"}</a>
-        : (a.provider || "")}
-    </small>)}
-  </>;
+function WikiDishPreview({ query, description, image, source, loading }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => setImageFailed(false), [image]);
+  if (!query || (!loading && !description)) return null;
+
+  const imageUrl = typeof image === "string" && image.startsWith("//")
+    ? "https:" + image
+    : image;
+  const showImage = Boolean(imageUrl && !imageFailed && !loading);
+  return (
+    <section id="fk-dineout-dish-preview" className={showImage ? "has-wiki-image" : ""}
+      aria-labelledby="fk-dineout-dish-title" aria-live="polite" aria-busy={loading}>
+      {showImage && (
+        <figure className="fk-dish-preview-photo">
+          <img src={imageUrl} alt={`${query} – Wikipedia food reference`}
+            onError={() => setImageFailed(true)} decoding="async" />
+          <figcaption>Wikipedia reference image · not a restaurant photo</figcaption>
+        </figure>
+      )}
+      <div className="fk-dish-preview-content">
+        <span className="fk-dish-preview-kicker"><Utensils size={14} aria-hidden="true" /> Food discovery</span>
+        <h2 id="fk-dineout-dish-title">About {query}</h2>
+        <p>{loading ? "Finding a short description from Wikipedia…" : description}</p>
+        {!loading && source && (
+          <div className="fk-dish-preview-source">
+            <a href={source} target="_blank" rel="noopener noreferrer">Read more on Wikipedia <ExternalLink size={13} /></a>
+            <small>Excerpt shortened · CC BY-SA</small>
+          </div>
+        )}
+      </div>
+    </section>
+  );
 }
 
-function RestaurantDetailsSection({ restaurant, onClose, onChoose, onNavigate, searchedFood = "", foodDescription = "", foodDescriptionLoading = false, foodDescriptionSource = "", foodDescriptionImage = "" }) {
+// Keep rating and review information on the card, without the full
+// RestaurantSummary component (which also renders contact and listing data).
+function RestaurantRatingBadge({ restaurant }) {
+  const rating = googleField(restaurant, "rating");
+  const reviews = googleField(restaurant, "userRatingCount", "review_count", "user_ratings_total");
+  const count = Number(reviews);
+  if (rating === undefined || rating === null || !Number.isFinite(Number(rating)) || Number(rating) <= 0) {
+    return <span className="fk-card-unrated">Not rated yet</span>;
+  }
+  return (
+    <span className="fk-card-rating">
+      ★ {Number(rating).toFixed(1)}
+      {reviews != null && Number.isFinite(count) && count >= 0
+        ? ` · ${count.toLocaleString("en-IN")} ratings` : ""}
+    </span>
+  );
+}
+
+function RestaurantListingCredit({ restaurant }) {
+  return (
+    <div className="fk-card-listing-credit">
+      {restaurant.source === "google" && <small>Listing provided by Google Maps</small>}
+      {(Array.isArray(restaurant.attributions) ? restaurant.attributions : []).map((a, i) => (
+        <small key={i}>
+          {a.providerUri && /^https?:\/\//i.test(a.providerUri)
+            ? <a href={a.providerUri} target="_blank" rel="noopener noreferrer" onClick={event => event.stopPropagation()}>{a.provider || "Data provider"}</a>
+            : (a.provider || "Data provider")}
+        </small>
+      ))}
+    </div>
+  );
+}
+
+function RestaurantDetailsSection({ restaurant, onClose, onChoose, onNavigate, searchedFood = "" }) {
   if (!restaurant) return null;
   const rawMenu = Array.isArray(restaurant.menu_items) ? restaurant.menu_items : Array.isArray(restaurant.menu) ? restaurant.menu : [];
   const menuItems = rawMenu.map((item) => typeof item === "string"
     ? { name: item, price: "", description: "" }
     : { name: item?.name || item?.title || item?.item_name || "", price: item?.price || item?.price_label || "", description: item?.description || "" }
   ).filter((item) => item.name);
-  const phone = googleField(restaurant, "phone", "nationalPhoneNumber", "internationalPhoneNumber");
+  const phone = googleField(restaurant, "phone", "phone_number", "nationalPhoneNumber", "internationalPhoneNumber", "national_phone_number", "international_phone_number");
   const phoneHref = phone ? `tel:${String(phone).replace(/[^+\d]/g, "")}` : null;
   const website = safeWebsiteUrl(googleField(restaurant, "website", "websiteUri", "website_uri", "website_url"));
-  const address = googleField(restaurant, "address", "formattedAddress", "location_label");
+  const address = googleField(restaurant, "address", "formattedAddress", "formatted_address", "location_label");
+  const mapsUrl = googleField(restaurant, "google_maps_uri", "googleMapsUri", "google_maps_url");
+  const validMapsUrl = typeof mapsUrl === "string" && /^https?:\/\//i.test(mapsUrl) ? mapsUrl : null;
   const cuisine = googleField(restaurant, "cuisine", "primaryTypeDisplayName", "primaryType");
   const rating = googleField(restaurant, "rating");
-  const reviews = googleField(restaurant, "userRatingCount", "review_count");
-  const hours = googleField(restaurant, "currentOpeningHours", "regularOpeningHours", "opening_hours");
-  const hoursText = typeof hours === "string" ? hours : (hours?.weekdayDescriptions || []).join(" · ");
+  const reviews = googleField(restaurant, "userRatingCount", "review_count", "user_ratings_total");
+  const readableHours = [
+    restaurant.currentOpeningHours,
+    restaurant.current_opening_hours,
+    restaurant.regularOpeningHours,
+    restaurant.regular_opening_hours,
+    restaurant.opening_hours,
+  ].map(hours => {
+    const lines = Array.isArray(hours) ? hours
+      : Array.isArray(hours?.weekdayDescriptions) ? hours.weekdayDescriptions
+      : Array.isArray(hours?.weekday_descriptions) ? hours.weekday_descriptions
+      : Array.isArray(hours?.weekday_text) ? hours.weekday_text
+      : typeof hours === "string"
+        ? hours.split(/\s*·\s*|\n+|;\s*(?=(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s*:)/i)
+        : [];
+    return lines.filter(item => typeof item === "string" && item.trim());
+  }).find(lines => lines.length) || [];
   return (
     <section id="fk-restaurant-details" className="fk-restaurant-detail" aria-labelledby="fk-restaurant-detail-title" tabIndex="-1">
         <button className="fk-restaurant-detail-close" type="button" onClick={onClose} aria-label="Close restaurant details"><X size={20} /></button>
@@ -631,32 +598,28 @@ function RestaurantDetailsSection({ restaurant, onClose, onChoose, onNavigate, s
           </div>
         </div>
         <div className="fk-restaurant-detail-facts">
-          {address && <div><strong>Address</strong><span>{address}</span></div>}
-          {phone && <div><strong>Phone</strong><a href={phoneHref}>{phone}</a></div>}
-          {website && <div><strong>Website</strong><a href={website} target="_blank" rel="noopener noreferrer">Visit website</a></div>}
-          {hoursText && <div><strong>Opening hours</strong><span>{hoursText}</span></div>}
+          <div><strong>Address</strong><span>{address || "Address not provided by the listing."}</span></div>
+          <div><strong>Phone</strong>{phoneHref ? <a href={phoneHref}>{phone}</a> : <span>Phone number not listed.</span>}</div>
+          <div><strong>Website</strong>{website ? <a href={website} target="_blank" rel="noopener noreferrer">Visit website</a> : <span>Website not listed.</span>}</div>
+          {validMapsUrl && <div><strong>Google Maps</strong><a href={validMapsUrl} target="_blank" rel="noopener noreferrer">View listing</a></div>}
+          <div className="fk-detail-hours-row">
+            <strong>Opening hours</strong>
+            {readableHours.length ? (
+              <ul className="fk-detail-hours-list">
+                {readableHours.map((line, index) => <li key={index}>{line}</li>)}
+              </ul>
+            ) : <span>Opening hours not provided by the listing.</span>}
+          </div>
         </div>
         <section className="fk-restaurant-menu-panel" aria-labelledby="fk-restaurant-menu-title">
           <h3 id="fk-restaurant-menu-title">Menu</h3>
-          {searchedFood && <div className="fk-food-description">
-            <strong>About {searchedFood}</strong>
-            <div className="fk-food-reference-row">
-              {foodDescriptionImage && <figure className="fk-food-reference-figure">
-                <img className="fk-food-reference-image" src={foodDescriptionImage} alt={`${searchedFood} food reference from Wikipedia`} loading="lazy" />
-                <figcaption>Wikipedia food reference · not this restaurant’s dish photo</figcaption>
-              </figure>}
-              <div className="fk-food-reference-copy">
-                <p>{foodDescriptionLoading ? "Loading a short Wikipedia description…" : foodDescription || "No matching Wikipedia summary was found for this food."}</p>
-                {foodDescriptionSource && <a className="fk-wiki-source" href={foodDescriptionSource} target="_blank" rel="noopener noreferrer">Source: Wikipedia</a>}
-              </div>
-            </div>
-          </div>}
           {menuItems.length > 0 ? (
             <ul className="fk-menu-items">{menuItems.map((item, index) => <li key={`${item.name}-${index}`}><span><strong>{item.name}</strong>{item.description && <small>{item.description}</small>}</span>{item.price && <strong className="fk-menu-price">{item.price}</strong>}</li>)}</ul>
           ) : <p className="fk-menu-unavailable">This restaurant hasn’t shared menu items with FoodKindl yet.</p>}
           {searchedFood && phoneHref && <a className="fk-confirm-food-button" href={phoneHref}><Phone size={16} /> Call to confirm {searchedFood}</a>}
           {searchedFood && !phoneHref && <p className="fk-menu-unavailable">No phone number is listed, so availability can’t be confirmed from this page.</p>}
         </section>
+        <RestaurantListingCredit restaurant={restaurant} />
         <div className="fk-restaurant-detail-actions">
           <button type="button" className="primary-button" onClick={() => onChoose(restaurant)}><CalendarDays size={16} /> Plan a Dine Out</button>
           <button type="button" className="secondary-button" onClick={() => onNavigate(restaurant)}><Map size={16} /> View on map</button>
@@ -740,13 +703,18 @@ export default function DineOut() {
 
   const [detailsRestaurant, setDetailsRestaurant] = useState(null);
 
+  const restaurantDialogRef = useRef(null);
+  const restaurantDetailTriggerRef = useRef(null);
+
   useEffect(() => {
-    if (!detailsRestaurant) return undefined;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById("fk-restaurant-details")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [detailsRestaurant]);
+    const dialog = restaurantDialogRef.current;
+    if (!detailsRestaurant || !dialog || isPlanPage) return;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, [detailsRestaurant, isPlanPage]);
 
   const [navigationRestaurant, setNavigationRestaurant] = useState(null);
 
@@ -1007,6 +975,8 @@ export default function DineOut() {
       if (!response.ok) return null;
       const data = await response.json();
       if (data.type === "disambiguation" || !wikiTitleMatchesFood(data.title, expectedTitle)) return null;
+      const foodText = `${data.description || ""} ${String(data.extract || "").slice(0, 900)}`;
+      if (!/\b(dish|dishes|cuisine|food|recipe|meal|snack|dessert|beverage|bread|soup|stew|salad|curry|noodles?|dumplings?|pastry|fried|cooked|culinary|sauce|confectionery|sandwich|cake|pudding|cheese|sweets|savory|savoury|drink|ingredients?)\b/i.test(foodText)) return null;
       return data;
     };
 
@@ -1710,7 +1680,18 @@ export default function DineOut() {
   }
 
   function openRestaurantDetails(restaurant) {
+    restaurantDetailTriggerRef.current = document.activeElement;
     setDetailsRestaurant(restaurant);
+  }
+
+  function closeRestaurantDetails() {
+    const dialog = restaurantDialogRef.current;
+    if (dialog?.open) dialog.close();
+    setDetailsRestaurant(null);
+    const trigger = restaurantDetailTriggerRef.current;
+    if (trigger?.isConnected) {
+      window.requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+    }
   }
 
   function viewRestaurantOnMap(restaurant) {
@@ -2181,7 +2162,8 @@ export default function DineOut() {
 
   return (
 
-    <main className={`dineout-page fk-dashboard-shell${isPlanPage ? " dineout-plan-page" : ""}`}>
+    <main id={isPlanPage ? "fk-compact-dineout-plan" : undefined}
+      className={`dineout-page fk-dashboard-shell${isPlanPage ? " dineout-plan-page" : ""}`}>
       {!isPlanPage && (
         <aside className="fk-dine-sidebar fk-filter-sidebar" aria-label="Restaurant filters">
           <div className="fk-filter-side-header">
@@ -2312,7 +2294,7 @@ export default function DineOut() {
             <label className="fk-side-group fk-side-field">
               <span className="fk-side-label">Search radius: <strong>{radiusKm} km</strong></span>
               <div className="fk-radius-presets" aria-label="Choose search radius">
-                {[5, 20].map((km) => (
+                {[5, 10].map((km) => (
                   <button
                     type="button"
                     key={km}
@@ -2324,7 +2306,7 @@ export default function DineOut() {
                   </button>
                 ))}
               </div>
-              <input type="range" min="1" max="20" step="1" value={radiusKm} onChange={e => setRadiusKm(Number(e.target.value))} />
+              <input type="range" min="1" max="10" step="1" value={radiusKm} onChange={e => setRadiusKm(Number(e.target.value))} />
             </label>
             <button type="button" className="fk-side-reset" onClick={() => {
               setRestaurantSource("other"); setPlaceType("all"); setOpenNowOnly(false);
@@ -2432,6 +2414,14 @@ export default function DineOut() {
         </section>
       </div>
 
+      <WikiDishPreview
+        query={searchedFoodQuery}
+        description={foodDescription}
+        image={foodDescriptionImage}
+        source={foodDescriptionSource}
+        loading={foodDescriptionLoading}
+      />
+
       {pageError && (
 
         <div className="error-message" role="alert">
@@ -2444,7 +2434,7 @@ export default function DineOut() {
 
       <section className="results-layout">
 
-        <div className="restaurant-list">
+        <div id="fk-dineout-results" className="restaurant-list">
 
           <div className="results-heading">
 
@@ -2468,13 +2458,7 @@ export default function DineOut() {
           </div>
 
           {searchCoverage && <p className="search-status" role="status">{searchCoverage}</p>}
-          {searchCoverage && cuisineDescription.trim() && (
-            <aside className="fk-dish-explainer" aria-live="polite">
-              <strong>About {cuisineDescription.trim()}</strong>
-              <p>{foodDescriptionLoading ? "Loading a short Wikipedia description…" : foodDescription || "A Wikipedia description will appear here when a matching article is found."}</p>
-              {foodDescriptionSource && <a className="fk-wiki-source" href={foodDescriptionSource} target="_blank" rel="noopener noreferrer">Source: Wikipedia</a>}
-            </aside>
-          )}
+
 
           {restaurantLoading && (
 
@@ -2514,13 +2498,17 @@ export default function DineOut() {
 
               key={restaurant.id || index}
 
-              className={`restaurant-card ${
+              className={`restaurant-card fk-dine-result-card ${
 
                 highlightedRestaurant === restaurant ? "selected" : ""
 
               }`}
 
-              onClick={() => openRestaurantDetails(restaurant)}
+              onClick={event => {
+                if (!event.target.closest?.("button, a, input, select, textarea")) {
+                  openRestaurantDetails(restaurant);
+                }
+              }}
 
             >
 
@@ -2530,9 +2518,11 @@ export default function DineOut() {
 
                 <h3>{restaurant.name}</h3>
 
-                <RestaurantSummary restaurant={restaurant} />
-                {openNowStatus(restaurant) === true && <span className="fk-open-badge">● Open now</span>}
-                {openNowStatus(restaurant) === false && <span className="fk-closed-badge">Closed now</span>}
+                <div className="fk-card-meta">
+                  <RestaurantRatingBadge restaurant={restaurant} />
+                  {openNowStatus(restaurant) === true && <span className="fk-open-badge">● Open now</span>}
+                  {openNowStatus(restaurant) === false && <span className="fk-closed-badge">Closed now</span>}
+                </div>
 
                 {restaurant.is_foodkindl_partner && (
 
@@ -2554,11 +2544,7 @@ export default function DineOut() {
 
                 </div>
 
-                {(restaurant.address || restaurant.location_label) &&
-
-                  <small>{restaurant.address || restaurant.location_label}</small>}
-
-                <GoogleRestaurantFacts restaurant={restaurant} />
+                <RestaurantListingCredit restaurant={restaurant} />
 
                 <div className="restaurant-actions">
 
@@ -2663,7 +2649,7 @@ export default function DineOut() {
               <strong>{highlightedRestaurant.name}</strong>
               <span>{highlightedRestaurant.address || highlightedRestaurant.location_label || "Restaurant location"}</span>
               <div className="fk-dine-map-actions">
-                <button type="button" onClick={() => setDetailsRestaurant(highlightedRestaurant)}>View details</button>
+                <button type="button" onClick={() => openRestaurantDetails(highlightedRestaurant)}>View details</button>
                 <button type="button" className="fk-dine-map-primary" onClick={() => chooseRestaurant(highlightedRestaurant)}>Plan a Dine Out</button>
               </div>
             </div>
@@ -2676,40 +2662,27 @@ export default function DineOut() {
 
       </>}
 
-      {isPlanPage && <section id="plan-meetup" className="plan-meetup">
+      {isPlanPage && <section id="plan-meetup" className="plan-meetup fk-compact-plan">
 
-        <button type="button" className="secondary-button dineout-plan-back"
-
-          onClick={() => navigate(routeLocation.pathname)}>
-
-          ← Back to restaurants
-
-        </button>
-
-        <p className="eyebrow">NEXT STEP</p>
-
-        <h2>Plan a Dine Out</h2>
+        <header className="fk-plan-header">
+          <div>
+            <button type="button" className="secondary-button dineout-plan-back" onClick={() => navigate(routeLocation.pathname)}>
+              <ChevronLeft size={16} /> Back to restaurants
+            </button>
+            <h2>Plan a Dine Out</h2>
+          </div>
+        </header>
 
         {selectedRestaurant && (
-
-          <div className="selected-place">
-
-            <MapPin size={18} />
-
-            <span>
-
-              <small>Selected restaurant</small>
-
-              <strong>{selectedRestaurant.name}</strong>
-
+          <div className="fk-plan-venue">
+            <RestaurantImage restaurant={selectedRestaurant} />
+            <div className="fk-plan-venue-copy">
+              <span className="fk-plan-venue-label"><MapPin size={14} /> Selected restaurant</span>
+              <h3>{selectedRestaurant.name}</h3>
               {(selectedRestaurant.address || selectedRestaurant.location_label) &&
-
-                <small>{selectedRestaurant.address || selectedRestaurant.location_label}</small>}
-
-            </span>
-
+                <p>{selectedRestaurant.address || selectedRestaurant.location_label}</p>}
+            </div>
           </div>
-
         )}
 
         {createError && (
@@ -2750,86 +2723,41 @@ export default function DineOut() {
 
         )}
 
-        <label>
 
-          Meetup title
+        <div className="fk-plan-columns">
+          <section className="fk-plan-panel" aria-labelledby="fk-plan-meetup-heading">
+            <h3 id="fk-plan-meetup-heading" className="fk-plan-panel-heading"><CalendarDays size={19} /> Meetup details</h3>
+            <div className="fk-plan-field">
+              <label htmlFor="fk-plan-title">Meetup title</label>
+              <input id="fk-plan-title" type="text" value={meetupTitle}
+                onChange={event => setMeetupTitle(event.target.value)}
+                placeholder="e.g. Pizza and conversations" />
+            </div>
+            <InviteDateTimePicker date={eventDate} time={eventTime}
+              onDateChange={setEventDate} onTimeChange={setEventTime} />
+            <div className="fk-plan-field">
+              <label htmlFor="fk-plan-notes">Notes</label>
+              <textarea id="fk-plan-notes" rows={2} value={meetupNotes}
+                onChange={event => setMeetupNotes(event.target.value)}
+                placeholder="Add notes for your guests" />
+            </div>
+            <div className="fk-plan-field">
+              <label htmlFor="fk-plan-dietary">Dietary preferences</label>
+              <textarea id="fk-plan-dietary" rows={2} value={dietaryNotes}
+                onChange={event => setDietaryNotes(event.target.value)}
+                placeholder="Dietary preferences or allergies" />
+            </div>
+          </section>
 
-          <input
-
-            type="text"
-
-            value={meetupTitle}
-
-            onChange={(event) => setMeetupTitle(event.target.value)}
-
-            placeholder="Meetup title"
-
-          />
-
-        </label>
-
-        <label>
-
-          Notes
-
-          <textarea
-
-            rows={4}
-
-            value={meetupNotes}
-
-            onChange={(event) => setMeetupNotes(event.target.value)}
-
-            placeholder="Add notes for your guests"
-
-          />
-
-        </label>
-
-        <InviteDateTimePicker date={eventDate} time={eventTime} onDateChange={setEventDate} onTimeChange={setEventTime} />
-
-        <div className="plan-grid">
-
-          <label>
-
-            Maximum guests
-
-            <input
-
-              type="number"
-
-              min="2"
-
-              max="20"
-
-              value={maximumGuests}
-
-              onChange={(event) => setMaximumGuests(event.target.value)}
-
-            />
-
-          </label>
-
-        </div>
-
-        <label>
-
-          Dietary preferences
-
-          <textarea
-
-            rows={2}
-
-            value={dietaryNotes}
-
-            onChange={(event) => setDietaryNotes(event.target.value)}
-
-            placeholder="Dietary preferences or allergies"
-
-          />
-
-        </label>
-
+          <section className="fk-plan-panel fk-plan-guests" aria-labelledby="fk-plan-guests-heading">
+            <h3 id="fk-plan-guests-heading" className="fk-plan-panel-heading"><Users size={19} /> Guests &amp; visibility</h3>
+            <div className="fk-plan-capacity">
+              <div>
+                <label htmlFor="fk-plan-capacity">Maximum guests</label>
+              </div>
+              <input id="fk-plan-capacity" type="number" min="2" max="20" value={maximumGuests}
+                onChange={event => setMaximumGuests(event.target.value)} />
+            </div>
         <fieldset className="dineout-visibility-fieldset">
 
           <legend>Who can see this Dine Out?</legend>
@@ -2936,39 +2864,33 @@ export default function DineOut() {
 
               <div className="dineout-member-picker__list">
 
-                {availableMembers.map((member) => (
-
-                  <label key={member.id} className="dineout-member-option">
-
-                    <input
-
-                      type="checkbox"
-
-                      checked={selectedMemberIds.includes(member.id)}
-
-                      disabled={
-
-                        !selectedMemberIds.includes(member.id) &&
-
-                        selectedMemberIds.length >= Number(maximumGuests)
-
-                      }
-
-                      onChange={() => toggleInvitedMember(member.id)}
-
-                    />
-
-                    <span>
-
-                      <strong>{member.name}</strong>
-
-                      {member.email && <small>{member.email}</small>}
-
-                    </span>
-
-                  </label>
-
-                ))}
+                {availableMembers.map((member) => {
+                  const isSelected = selectedMemberIds.includes(member.id);
+                  return (
+                    <div key={member.id} className={`fk-plan-member-row${isSelected ? " is-selected" : ""}`}>
+                      <label className="dineout-member-option">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          disabled={!isSelected && selectedMemberIds.length >= Number(maximumGuests)}
+                          onChange={() => toggleInvitedMember(member.id)}
+                        />
+                        <span>
+                          <strong>{member.name}</strong>
+                          {member.email && <small>{member.email}</small>}
+                        </span>
+                      </label>
+                      {isSelected && (
+                        <a className="fk-plan-view-profile"
+                          href={`/connect/member/${encodeURIComponent(member.id)}`}
+                          target="_blank" rel="noopener noreferrer"
+                          aria-label={`View ${member.name}'s profile (opens in a new tab)`}>
+                          View profile <ExternalLink size={12} aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
 
               </div>
 
@@ -2978,22 +2900,15 @@ export default function DineOut() {
 
         )}
 
-        <button
 
-          type="button"
+          </section>
+        </div>
 
-          className="primary-button"
-
-          onClick={createDineOut}
-
-          disabled={creating}
-
-        >
-
-          {creating ? "Creating invitation..." : "Create Dine Out invite"}
-
-        </button>
-
+        <footer className="fk-plan-footer">
+          <button type="button" className="primary-button fk-plan-submit" onClick={createDineOut} disabled={creating}>
+            <CalendarDays size={17} /> {creating ? "Creating invitation..." : "Create Dine Out invite"}
+          </button>
+        </footer>
       </section>}
 
       {bookingSuccess && <p role="status" className="search-status" style={{padding:16}}>{bookingSuccess}</p>}
@@ -3030,21 +2945,27 @@ export default function DineOut() {
 
       )}
 
-      <RestaurantDetailsSection
-
-        restaurant={detailsRestaurant}
-
-        onClose={() => setDetailsRestaurant(null)}
-
-        onChoose={chooseRestaurant}
-
-        onNavigate={startRestaurantNavigation}
-        searchedFood={searchedFoodQuery}
-        foodDescription={foodDescription}
-        foodDescriptionImage={foodDescriptionImage}
-        foodDescriptionLoading={foodDescriptionLoading}
-        foodDescriptionSource={foodDescriptionSource}
-      />
+      {!isPlanPage && detailsRestaurant && (
+        <dialog id="fk-dineout-details-dialog"
+          ref={restaurantDialogRef}
+          aria-labelledby="fk-restaurant-detail-title"
+          onCancel={event => {
+            event.preventDefault();
+            closeRestaurantDetails();
+          }}
+          onClick={event => {
+            if (event.target === event.currentTarget) closeRestaurantDetails();
+          }}
+        >
+          <RestaurantDetailsSection
+            restaurant={detailsRestaurant}
+            onClose={closeRestaurantDetails}
+            onChoose={chooseRestaurant}
+            onNavigate={startRestaurantNavigation}
+            searchedFood={searchedFoodQuery}
+          />
+        </dialog>
+      )}
 
       </div>
     </main>

@@ -552,3 +552,39 @@
   }
 }
 
+
+/* FoodKindl editorial post view */
+.community-detail-page, .community-detail-status-page { color: #fff2e3; width: min(920px, calc(100% - 32px)); box-sizing: border-box; }
+.community-detail-page *, .community-detail-page *::before, .community-detail-page *::after { box-sizing: border-box; }
+.community-detail-page .community-detail-card { padding: clamp(16px, 3vw, 34px); border: 1px solid #70503a; border-radius: 19px; background: linear-gradient(145deg,#2d1d13,#1c120c); box-shadow: 0 16px 35px #0004; }
+.community-detail-page .community-detail-topbar { padding-bottom: 17px; border-bottom: 1px solid #654330; margin-bottom: 24px; }
+.community-detail-page .post-author-row { flex-wrap: wrap; gap: 11px; }
+.community-detail-page .clickable-author { min-width: 0; flex: 1 1 180px; }
+.community-detail-page .clickable-author strong { color: #fff1df; font-size: 16px; overflow-wrap: anywhere; }
+.community-detail-page .clickable-author small { font-size: 12px; color: #d4b59d; }
+.community-detail-page .view-profile-label { color: #ffb582; font-size: 12px; }
+.community-detail-page .post-location { color: #e2b89a; font-size: 13px; overflow-wrap: anywhere; }
+.community-detail-page .post-location svg { flex: none; }
+.community-detail-page .community-detail-card > h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 4vw, 49px); letter-spacing: -.035em; color: #fff0e2; line-height: 1.1; overflow-wrap: anywhere; }
+.community-detail-page .community-full-text { color: #f2dfcd; font-size: 16px; line-height: 1.72; }
+.community-detail-page .community-full-media { object-fit: contain; border: 1px solid #65412a; background: #100b08; max-height: 660px; border-radius: 13px; }
+.community-detail-page .community-metrics { border-bottom: 1px solid #65432e; color: #d5b79e; font-size: 13px; }
+.community-detail-page :is(.secondary-button,.interaction-button,.interaction-stat) { color: #f3d9c2; border: 1px solid #795039; background: #2b1b12; border-radius: 8px; min-height: 42px; }
+.community-detail-page :is(button,a,textarea):focus-visible { outline: 2px solid #ffbd87; outline-offset: 3px; }
+.community-detail-page .community-comments { border-top: 1px solid #65432e; margin-top: 22px; }
+.community-detail-page .community-comments > h2 { font-family: Georgia, "Times New Roman", serif; font-size: 27px; color: #fff1e2; }
+.community-detail-page .comment-form textarea { color: #fff3e6; background: #150d09; border: 1px solid #80563b; font-size: 15px; }
+.community-detail-page .comment-form textarea::placeholder { color: #c5a992; }
+.community-detail-page .comment-form .primary-button { background: linear-gradient(120deg,#ffbd76,#ff8956); color: #281305; border-radius: 9px; font-weight: 800; min-height: 44px; }
+.community-detail-page .comment-card { border-color: #63422e; background: #261810; border-radius: 12px; }
+.community-detail-page .comment-content p { color: #efdbc7; font-size: 14px; overflow-wrap: anywhere; }
+.community-detail-page .comment-content small { color: #c5a892; }
+@media (max-width: 600px) {
+  .community-detail-page { width: calc(100% - 20px); }
+  .community-detail-page .community-detail-card { padding: 14px; }
+  .community-detail-page .community-full-text { font-size: 15px; }
+  .community-detail-page .community-detail-actions { gap: 6px; }
+  .community-detail-page .community-metrics { font-size: 12px; }
+  .community-detail-page .author-message-button { font-size: 12px; min-height: 40px; }
+  .community-detail-page .comment-heading-row { flex-wrap: wrap; }
+}

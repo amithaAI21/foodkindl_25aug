@@ -1,0 +1,662 @@
+/*
+ * FoodKindl — shared landing-page layout.
+ * Import AFTER landing_page_unique.css and GuestExperiences.css,
+ * or append this entire block to the end of landing_page_unique.css.
+ *
+ * No page-level zoom, transforms, or browser-zoom overrides.
+ * All rules are scoped to the landing page.
+ */
+
+main.fk-landing {
+  --fk-content-max: 1320px;
+  --fk-content-gutter: clamp(16px, 3.5vw, 40px);
+  --fk-section-gap: clamp(34px, 4.4vw, 68px);
+  --fk-columns-gap: clamp(22px, 3.5vw, 48px);
+  --fk-common-width: min(
+    var(--fk-content-max),
+    calc(100% - var(--fk-content-gutter) - var(--fk-content-gutter))
+  );
+
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+}
+
+main.fk-landing *,
+main.fk-landing *::before,
+main.fk-landing *::after {
+  box-sizing: border-box;
+}
+
+/* One consistent horizontal edge for all visible sections.
+   Full-bleed sections use their own aligned inner wrapper instead. */
+main.fk-landing .fk-hero-inner,
+main.fk-landing .fk-learn-share-section,
+main.fk-landing .fk-food-walk-section,
+main.fk-landing .fk-safety-section,
+main.fk-landing .fk-final-cta,
+main.fk-landing .fk-footer-grid {
+  width: var(--fk-common-width) !important;
+  max-width: var(--fk-content-max) !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+}
+
+/* HERO — preserve the edge-to-edge background image.
+   The copy and experience panel now align with the sections below. */
+main.fk-landing .fk-hero {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+  padding: clamp(28px, 4vw, 58px) 0 !important;
+}
+
+main.fk-landing .fk-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) !important;
+  gap: var(--fk-columns-gap) !important;
+  align-items: center;
+  min-height: 0 !important;
+  padding-inline: 0 !important;
+}
+
+main.fk-landing .fk-hero-copy {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+main.fk-landing .fk-hero-copy h1 {
+  font-size: clamp(38px, 4.5vw, 68px) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.045em;
+  overflow-wrap: break-word;
+}
+
+main.fk-landing .fk-hero-description {
+  font-size: clamp(15px, 1.25vw, 18px) !important;
+  line-height: 1.65;
+}
+
+main.fk-landing .fk-hero .fk-experience-panel {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  justify-self: stretch;
+}
+
+main.fk-landing .fk-hero .fk-experience-grid {
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+main.fk-landing .fk-hero .fk-experience-card {
+  min-width: 0 !important;
+  max-width: 100%;
+}
+
+/* SECTION 2 — same columns, same content width, same dark branding. */
+main.fk-landing .fkg-explore {
+  width: 100% !important;
+  max-width: none !important;
+  padding: var(--fk-section-gap) var(--fk-content-gutter) !important;
+  margin-inline: auto !important;
+  background: radial-gradient(ellipse at 75% 50%, rgba(88, 38, 14, .10), transparent 62%),
+              linear-gradient(120deg, #0d0907, #080706 62%);
+}
+
+main.fk-landing .fkg-explore .fkg-container {
+  width: 100% !important;
+  max-width: var(--fk-content-max) !important;
+  min-width: 0;
+  margin-inline: auto !important;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) !important;
+  gap: var(--fk-columns-gap) !important;
+  align-items: center;
+}
+
+main.fk-landing .fkg-explore .fkg-heading h2 {
+  font-family: inherit;
+  font-size: clamp(33px, 3.7vw, 52px) !important;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+}
+
+main.fk-landing .fkg-explore .fkg-grid {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* LEARN & SHARE — expand the existing cards horizontally.
+   Keep the approved media and its original rendering logic. */
+main.fk-landing .fk-learn-share-section {
+  padding: var(--fk-section-gap) 0 !important;
+}
+
+main.fk-landing .fk-learn-share-section .fk-section-heading {
+  margin-inline: auto;
+  text-align: center;
+}
+
+main.fk-landing .fk-learn-share-section .fk-learn-share-grid {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+  margin: 26px 0 0 !important;
+}
+
+main.fk-landing .fk-learn-share-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 17px;
+}
+
+main.fk-landing .fk-learn-share-card img,
+main.fk-landing .fk-learn-share-card video,
+main.fk-landing .fk-learn-share-card .fk-learn-share-placeholder {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+  object-position: center;
+  background: #100c09;
+}
+
+main.fk-landing .fk-learn-share-card img {
+  display: block;
+  object-fit: cover;
+}
+main.fk-landing .fk-learn-share-card video {
+  display: block;
+  object-fit: contain !important;
+}
+main.fk-landing .fk-learn-share-card .fk-learn-share-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+main.fk-landing .fk-learn-share-copy {
+  padding: clamp(16px, 1.7vw, 22px);
+  overflow-wrap: anywhere;
+}
+
+/* FOOD WALK SHOWCASE — heading on left, video aligned to right.
+   No image/video stretching. */
+main.fk-landing #food-walk.fk-food-walk-section {
+  width: var(--fk-common-width) !important;
+  max-width: var(--fk-content-max) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) !important;
+  align-items: center;
+  gap: var(--fk-columns-gap) !important;
+  padding: var(--fk-section-gap) 0 !important;
+}
+
+main.fk-landing #food-walk.fk-food-walk-section > .fk-section-heading {
+  max-width: 100% !important;
+  min-width: 0;
+  margin: 0 !important;
+  text-align: left;
+}
+
+main.fk-landing #food-walk .fk-food-walk-shell-single {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+main.fk-landing #food-walk .fk-food-walk-video {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: clamp(16px, 2vw, 28px) !important;
+  border-radius: 18px;
+}
+
+main.fk-landing #food-walk .fk-foodwalk-demo-video,
+main.fk-landing #food-walk .fk-food-walk-video-player {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: 16 / 9 !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  margin: 16px auto 0 !important;
+  background: #070605;
+  border-radius: 12px;
+}
+
+/* TRUST & SAFETY AND FINAL CTA — match all other section edges. */
+main.fk-landing .fk-safety-section {
+  padding: clamp(22px, 3vw, 36px) !important;
+  margin-block: 0 var(--fk-section-gap) !important;
+}
+
+main.fk-landing .fk-safety-section .fk-safety-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: none;
+}
+
+main.fk-landing .fk-safety-section .fk-safety-grid > article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+main.fk-landing .fk-final-cta {
+  margin-top: 0 !important;
+  margin-bottom: var(--fk-section-gap) !important;
+  padding: clamp(22px, 3.2vw, 42px) !important;
+}
+
+main.fk-landing .fk-footer-grid {
+  padding-inline: 0 !important;
+}
+
+/* Responsive: the whole page remains usable at browser zoom levels
+   greater than 100% and on tablets/phones. */
+@media (max-width: 1050px) {
+  main.fk-landing .fk-hero-inner,
+  main.fk-landing .fkg-explore .fkg-container,
+  main.fk-landing #food-walk.fk-food-walk-section {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 26px !important;
+  }
+
+  main.fk-landing .fk-hero-copy {
+    max-width: 700px;
+  }
+}
+
+@media (max-width: 760px) {
+  main.fk-landing {
+    --fk-content-gutter: 16px;
+    --fk-section-gap: 40px;
+  }
+
+  main.fk-landing .fk-hero-inner {
+    text-align: left;
+  }
+
+  main.fk-landing .fk-hero-copy h1 { font-size: clamp(32px, 8vw, 48px) !important; }
+
+  main.fk-landing .fk-learn-share-section .fk-learn-share-grid,
+  main.fk-landing .fkg-explore .fkg-grid,
+  main.fk-landing .fk-safety-section .fk-safety-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px;
+  }
+
+  /* Retain the existing hero mobile card design below 760px.
+     Cards stack on phones to prevent squashed labels and CTAs. */
+  main.fk-landing .fk-hero .fk-experience-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  main.fk-landing .fk-final-cta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+}
+
+/* FILL THE ENTIRE HERO PANEL WITH TWO CARDS */
+
+main.fk-landing .fk-hero .fk-experience-panel .fk-experience-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  max-width: none !important;
+  gap: 18px !important;
+  align-items: stretch !important;
+}
+
+/* Expand both cards equally */
+
+main.fk-landing .fk-hero .fk-experience-panel .fk-experience-card {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  justify-self: stretch !important;
+  grid-column: auto !important;
+  padding: 14px !important;
+  box-sizing: border-box;
+}
+
+/* Larger images without distortion */
+
+main.fk-landing .fk-hero .fk-experience-panel .fk-experience-visual {
+  width: 100% !important;
+  height: clamp(240px, 24vw, 370px) !important;
+  max-height: none !important;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+main.fk-landing .fk-hero .fk-experience-panel .fk-experience-visual img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 35%;
+}
+
+/* Full-width buttons */
+
+main.fk-landing .fk-hero .fk-experience-panel .fk-card-action {
+  width: 100% !important;
+  min-height: 54px;
+  margin-top: auto;
+}
+
+/* Mobile layout */
+
+@media (max-width: 760px) {
+  main.fk-landing .fk-hero .fk-experience-panel .fk-experience-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Reduce the gap between section 1 and section 2 */
+
+main.fk-landing .fk-hero {
+  padding-bottom: 24px !important;
+  margin-bottom: 0 !important;
+}
+
+main.fk-landing .fk-social-image-section {
+  padding-block: 0 !important;
+  margin-block: 0 !important;
+  min-height: 0 !important;
+}
+
+main.fk-landing .fkg-explore {
+  padding-top: 28px !important;
+  margin-top: 0 !important;
+}
+
+/* =================================
+   FOODKINDL EDITORIAL SECTION
+================================= */
+
+main.fk-landing .fk-editorial-section {
+  padding: 34px 0 !important;
+  margin-inline: auto !important;
+}
+
+/* Heading */
+
+main.fk-landing .fk-editorial-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+main.fk-landing .fk-editorial-heading h2 {
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.04em;
+  color: #fff7ef;
+}
+
+main.fk-landing .fk-editorial-heading h2 span {
+  color: #ff652e;
+}
+
+main.fk-landing .fk-editorial-heading p {
+  color: #c1afa2;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+/* Four equally sized editorial cards */
+
+main.fk-landing .fk-editorial-section .fk-editorial-grid {
+  display: grid !important;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+  width: 100% !important;
+  max-width: none !important;
+  align-items: stretch;
+}
+
+/* Card styling */
+
+main.fk-landing .fk-editorial-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid rgba(216, 125, 73, 0.35);
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    #21160f,
+    #110d09
+  );
+}
+
+/* Uniform image and video size */
+
+main.fk-landing .fk-editorial-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0c0907;
+}
+
+main.fk-landing .fk-editorial-media img,
+main.fk-landing .fk-editorial-media video,
+main.fk-landing .fk-editorial-media .fk-learn-share-placeholder {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+main.fk-landing .fk-editorial-media img {
+  object-fit: cover;
+}
+
+main.fk-landing .fk-editorial-media video {
+  object-fit: contain !important;
+}
+
+/* Card content */
+
+main.fk-landing .fk-editorial-card .fk-learn-share-copy {
+  padding: 18px;
+  flex: 1;
+}
+
+main.fk-landing .fk-editorial-card h3 {
+  color: #fff7ef;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 8px;
+}
+
+main.fk-landing .fk-editorial-card p {
+  color: #bca99b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  main.fk-landing .fk-editorial-section .fk-editorial-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  main.fk-landing .fk-editorial-section .fk-editorial-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  main.fk-landing .fk-editorial-section {
+    padding: 26px 0 !important;
+  }
+}
+
+main.fk-landing .fk-editorial-section .fk-editorial-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 22px !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+@media (max-width: 760px) {
+  main.fk-landing .fk-editorial-section .fk-editorial-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Reduce spacing between guest and editorial sections */
+
+main.fk-landing .fkg-explore {
+  padding-bottom: 20px !important;
+  margin-bottom: 0 !important;
+}
+
+main.fk-landing .fk-learn-share-section.fk-editorial-section {
+  padding-top: 20px !important;
+  padding-bottom: 24px !important;
+  margin-top: 0 !important;
+}
+
+/* Slightly smaller editorial heading */
+
+main.fk-landing .fk-editorial-heading h2 {
+  font-size: clamp(26px, 3vw, 38px) !important;
+  margin-bottom: 8px !important;
+}
+
+main.fk-landing .fk-editorial-heading {
+  margin-bottom: 18px !important;
+}
+
+main.fk-landing .fk-editorial-section .fk-editorial-grid {
+  margin-top: 16px !important;
+}
+
+/* =====================================
+   COMPACT TRUST AND SAFETY SECTION
+===================================== */
+
+main.fk-landing .fk-safety-compact {
+  padding: 28px !important;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    #1b110c,
+    #100c09
+  );
+  border: 1px solid rgba(207, 115, 62, 0.25);
+}
+
+main.fk-landing .fk-safety-compact .fk-safety-intro {
+  display: block !important;
+  margin-bottom: 22px !important;
+}
+
+main.fk-landing .fk-safety-compact h2 {
+  font-family: inherit !important;
+  font-size: clamp(28px, 3vw, 42px) !important;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  margin: 0 0 10px;
+  color: #fff7ef;
+}
+
+main.fk-landing .fk-safety-compact h2 span {
+  color: #ff652e;
+}
+
+main.fk-landing .fk-safety-compact .fk-safety-intro p {
+  color: #bfaea1;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+main.fk-landing .fk-safety-compact .fk-safety-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+main.fk-landing .fk-safety-compact .fk-trust-card {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 20px !important;
+  border-radius: 12px;
+  border: 1px solid rgba(207, 115, 62, 0.20);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+main.fk-landing .fk-trust-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+main.fk-landing .fk-trust-card-heading svg {
+  color: #98ce8d;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+main.fk-landing .fk-trust-card-heading h3 {
+  color: #fff7ef;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 !important;
+}
+
+main.fk-landing .fk-trust-card p {
+  font-size: 13px;
+  color: #c1afa2;
+  line-height: 1.65;
+  margin: 0 !important;
+}
+
+/* Responsive mobile layout */
+
+@media (max-width: 760px) {
+  main.fk-landing .fk-safety-compact {
+    padding: 20px !important;
+  }
+
+  main.fk-landing .fk-safety-compact .fk-safety-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

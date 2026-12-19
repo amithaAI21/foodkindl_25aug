@@ -1,83 +1,16 @@
-import {
-
-  lazy,
-
-  Suspense,
-
-  useEffect,
-
-  useState,
-
-} from "react";
-
-
-
-import {
-
-  Navigate,
-
-  Route,
-
-  Routes,
-
-  useLocation,
-
-} from "react-router-dom";
-
-
-
+import {lazy,Suspense,useEffect, useState,} from "react";
+import {Navigate,Route,Routes,useLocation,} from "react-router-dom";
 import Navbar from "./components/Navbar";
-
+import { InvitationNotificationsProvider } from "./context/InvitationNotifications";
 import { useAuth, getAccountType } from "./context/AuthContext";
 
 
-
-
-
-// ============================================================
-
-// LAZY-LOADED COMPONENTS
-
-// ============================================================
-
-
-
-// Public pages
-
-
-
-const LandingPage = lazy(() =>
-
-  import("./pages/LandingPage")
-
-);
-
-const PublicSOSTracking = lazy(
-  () => import("./pages/PublicSOSTracking")
-);
-
-
-const Login = lazy(() =>
-
-  import("./pages/Login")
-
-);
-
-
-
-const Register = lazy(() =>
-
-  import("./pages/Register")
-
-);
-
-
-
-const RestaurantPartnerRegister = lazy(() =>
-
-  import("./pages/RestaurantPartnerRegister")
-
-);
+const LandingPage = lazy(() =>import("./pages/LandingPage"));
+const AboutFoodKindl = lazy(() => import("./pages/AboutPage.jsx"));
+const PublicSOSTracking = lazy(() => import("./pages/PublicSOSTracking"));
+const Login = lazy(() =>import("./pages/Login"));
+const Register = lazy(() =>import("./pages/Register"));
+const RestaurantPartnerRegister = lazy(() =>import("./pages/RestaurantPartnerRegister"));
 
 
 
@@ -334,8 +267,6 @@ const SuggestPlace = lazy(() =>
   import("./components/SuggestPlace")
 
 );
-
-
 
 
 
@@ -1139,9 +1070,11 @@ export default function App() {
 
 
 
+  const invitationUserId = user && !isPartnerUser(user) ? user.id : null;
+
   return (
 
-    <>
+    <InvitationNotificationsProvider key={invitationUserId ?? "guest"} userId={invitationUserId}>
 
 
 
@@ -1300,7 +1233,6 @@ export default function App() {
             }
 
           />
-
 
 
           <Route
@@ -1504,7 +1436,10 @@ export default function App() {
               COMMUNITY POST DETAIL
 
           =============================================== */}
-
+                    <Route
+            path="/about"
+            element={<AboutFoodKindl />}
+          />
 
 
           <Route
@@ -1777,39 +1712,17 @@ export default function App() {
 
 
 
-          <Route
+        {/* FOOD WALK - PUBLIC ACCESS */}
 
-            path="/food-walk"
+        <Route
+          path="/food-walk"
+          element={<FoodWalkDashboard />}
+        />
 
-            element={
-
-              <Protected>
-
-                <FoodWalkDashboard />
-
-              </Protected>
-
-            }
-
-          />
-
-
-
-          <Route
-
-            path="/food-walk/journey"
-
-            element={
-
-              <Protected>
-
-                <FoodJourneyPage />
-
-              </Protected>
-
-            }
-
-          />
+        <Route
+          path="/food-walk/journey"
+          element={<FoodJourneyPage />}
+        />
 
 
 
@@ -1939,27 +1852,10 @@ export default function App() {
 
           =============================================== */}
 
-
-
           <Route
-
-            path="/ai-kitchen"
-
-            element={
-
-              <Protected>
-
-                <AIKitchen />
-
-              </Protected>
-
-            }
-
+            path="/ai-kitchen/*"
+            element={<AIKitchen />}
           />
-
-
-
-
 
           {/* ===============================================
 
@@ -2040,107 +1936,32 @@ export default function App() {
             }
 
           />
-
-
-
-
-
-          {/* ===============================================
-
-              RESTAURANT PARTNER DASHBOARD
-
-          =============================================== */}
-
-
+<Route path="/partner/dashboard"
+element={<PartnerOnly><PartnerDashboard /></PartnerOnly>}/>
 
           <Route
-
-            path="/partner/dashboard"
-
-            element={
-
-              <PartnerOnly>
-
-                <PartnerDashboard />
-
-              </PartnerOnly>
-
-            }
-
-          />
-
-
-
-
-
-          {/* ===============================================
-
-              FALLBACK
-
-              KEEP THIS LAST
-
-          =============================================== */}
-
-
-
-          <Route
-
             path="*"
-
             element={
-
               <Navigate
-
                 to="/"
-
                 replace
-
               />
-
             }
-
           />
-
-
-
         </Routes>
-
-
-
       </Suspense>
-
-
-
-
-
       {/* =====================================================
-
           PRIVATE MESSAGING DOCK
-
       ===================================================== */}
-
-
-
       {user && !isPartnerUser(user) &&
-
         !hideMessaging && (
-
           <Suspense
-
             fallback={null}
-
           >
-
             <MessagingDock />
-
           </Suspense>
 
         )}
-
-
-
-    </>
-
+    </InvitationNotificationsProvider>
   );
-
 }

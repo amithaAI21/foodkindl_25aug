@@ -5247,42 +5247,188 @@ html[data-page-hidden="true"] *::after {
 }
 
 
+
 /* ==========================================================
-   FOOD WALK — FINAL COMPACT VIDEO SIZE
-   Single centered video, wide but shorter on desktop/mobile.
-   Keep this override last to beat the legacy layout rules.
+   LEARN & SHARE — FULL VIDEO DISPLAY FIX
 ========================================================== */
-.fk-landing #food-walk .fk-food-walk-shell.fk-food-walk-shell-single {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: stretch !important;
+
+.fk-landing #learn-create-share video {
+  display: block !important;
+
   width: 100% !important;
   max-width: 100% !important;
+
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+
+  object-fit: contain !important;
+  object-position: center !important;
+
+  background: #000000;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  border-radius: 16px 16px 0 0;
 }
 
-.fk-landing #food-walk .fk-food-walk-shell-single > .fk-food-walk-video {
-  flex: 1 1 100% !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 auto !important;
-  text-align: center;
+/* Maintain responsive video dimensions */
+
+@media (max-width: 768px) {
+
+  .fk-landing #learn-create-share video {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: contain !important;
+  }
+
 }
 
-.fk-landing #food-walk .fk-food-walk-shell-single .fk-food-walk-video-player {
+/* ==========================================================
+   LEARN & SHARE — FINAL MEDIA DISPLAY FIX
+========================================================== */
+
+.fk-landing #learn-create-share video {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
-  height: clamp(280px, 31vw, 400px) !important;
-  aspect-ratio: auto !important;
+
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+
+  object-fit: contain !important;
+  object-position: center !important;
+
+  background-color: #000;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  border-radius: 16px 16px 0 0;
+}
+
+
+/* ==========================================================
+   LEARN & SHARE — IMAGE DISPLAY
+========================================================== */
+
+.fk-landing #learn-create-share img {
+  display: block !important;
+
+  width: 100% !important;
+  height: auto !important;
+
+  aspect-ratio: 16 / 9 !important;
+
   object-fit: cover !important;
   object-position: center !important;
-  margin: 16px auto 0 !important;
-  border-radius: 18px;
+
+  border-radius: 16px 16px 0 0;
+}
+
+
+/* ==========================================================
+   MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .fk-landing #learn-create-share video,
+  .fk-landing #learn-create-share img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+
+}
+
+/* Food Walk demonstration video sizing */
+
+.fk-landing #food-walk .fk-food-walk-shell-single {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.fk-landing #food-walk .fk-food-walk-video {
+    width: 100% !important;
+    max-width: 850px !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    padding: 24px !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+}
+
+.fk-landing #food-walk video.fk-food-walk-video-player {
+    display: block !important;
+    width: 100% !important;
+    max-width: 800px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 450px !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    margin: 20px auto 0 !important;
+    background: #000 !important;
+    border-radius: 12px !important;
 }
 
 @media (max-width: 768px) {
-  .fk-landing #food-walk .fk-food-walk-shell-single .fk-food-walk-video-player {
-    height: 220px !important;
-    border-radius: 12px;
-  }
+    .fk-landing #food-walk .fk-food-walk-video {
+        padding: 12px !important;
+    }
+}
+
+
+/* FOOD WALK — FINAL VIDEO SIZE FIX */
+
+.fk-landing #food-walk .fk-food-walk-shell.fk-food-walk-shell-single {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 850px !important;
+    margin: 28px auto 0 !important;
+    box-sizing: border-box !important;
+}
+
+.fk-landing #food-walk .fk-food-walk-shell-single > .fk-food-walk-video {
+    flex: 0 1 800px !important;
+    width: 100% !important;
+    max-width: 800px !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    padding: 24px !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+}
+
+.fk-landing #food-walk .fk-food-walk-shell-single video.fk-food-walk-video-player {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 750px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    margin: 20px auto 0 !important;
+    transform: none !important;
+    background: #000 !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+}
+
+@media (max-width: 768px) {
+    .fk-landing #food-walk .fk-food-walk-shell-single > .fk-food-walk-video {
+        padding: 12px !important;
+    }
 }

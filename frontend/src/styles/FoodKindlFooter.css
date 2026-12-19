@@ -1,0 +1,187 @@
+/* =====================================
+   FOODKINDL FOOTER — SIX COLUMN LAYOUT
+===================================== */
+
+footer.fk-footer.fk-footer-custom {
+  width: 100% !important;
+  padding: 36px 24px 24px !important;
+  background: #080706 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+
+footer.fk-footer.fk-footer-custom .fk-footer-grid {
+  display: grid !important;
+
+  grid-template-columns:
+    minmax(0, 1.3fr)
+    repeat(5, minmax(0, 1fr)) !important;
+
+  width: 100% !important;
+  max-width: 1440px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+
+  gap: 24px !important;
+  align-items: start !important;
+  text-align: left !important;
+}
+
+/* Individual footer columns */
+
+footer.fk-footer.fk-footer-custom .fk-footer-grid > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  gap: 10px;
+}
+
+/* Column headings */
+
+footer.fk-footer.fk-footer-custom h4 {
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em;
+  margin: 0 0 8px !important;
+  text-align: left !important;
+}
+
+/* Footer navigation links */
+
+footer.fk-footer.fk-footer-custom a {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 8px;
+
+  color: #c1afa2 !important;
+  font-size: 13px !important;
+  line-height: 1.5;
+
+  text-align: left !important;
+  text-decoration: none;
+  margin: 0 !important;
+}
+
+footer.fk-footer.fk-footer-custom a:hover {
+  color: #ff7943 !important;
+}
+
+/* Brand logo */
+
+footer.fk-footer.fk-footer-custom .fk-footer-brand > img {
+  display: block;
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: contain;
+  margin: 0 !important;
+}
+
+footer.fk-footer.fk-footer-custom .fk-footer-brand p {
+  color: #c1afa2 !important;
+  font-size: 13px !important;
+  line-height: 1.6;
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+/* ASK KINDLI BUTTON */
+
+footer.fk-footer.fk-footer-custom .fk-footer-kindli {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: auto !important;
+  padding: 7px 12px !important;
+
+  background: #21140d !important;
+  border: 1px solid #ff7943 !important;
+  border-radius: 10px;
+
+  color: #fff7ef !important;
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+footer.fk-footer.fk-footer-custom .fk-footer-kindli img {
+  width: 34px !important;
+  height: 34px !important;
+  object-fit: contain;
+  margin: 0 !important;
+}
+
+footer.fk-footer.fk-footer-custom .fk-footer-kindli:hover {
+  background: #352015 !important;
+}
+
+footer.fk-footer.fk-footer-custom .fk-footer-kindli-description {
+  display: block !important;
+  color: #b9a99d !important;
+  font-size: 11px !important;
+  margin: 0 !important;
+}
+
+/* COPYRIGHT AREA */
+
+footer.fk-footer.fk-footer-custom .fk-footer-bottom {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+
+  width: 100%;
+  max-width: 1440px;
+
+  margin: 28px auto 0 !important;
+  padding: 18px 0 0 !important;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+footer.fk-footer.fk-footer-custom .fk-footer-bottom p {
+  font-size: 12px !important;
+  line-height: 1.6;
+  color: #a99d94 !important;
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+  footer.fk-footer.fk-footer-custom .fk-footer-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+    gap: 26px !important;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+  footer.fk-footer.fk-footer-custom {
+    padding: 24px 18px !important;
+  }
+
+  footer.fk-footer.fk-footer-custom .fk-footer-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+
+  footer.fk-footer.fk-footer-custom .fk-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  footer.fk-footer.fk-footer-custom .fk-footer-bottom {
+    flex-direction: column;
+  }
+}
