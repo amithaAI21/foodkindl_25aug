@@ -153,11 +153,14 @@ def upload_to_netlify(
                 allow_redirects=False,
             )
 
-    except requests.exceptions.SSLError:
+    except requests.exceptions.SSLError as exc:
+
+        print("NETLIFY SSL ERROR:", repr(exc), flush=True)
 
         raise forms.ValidationError(
-            "SSL connection to Netlify failed."
-        )
+            "SSL connection to Netlify failed. "
+            "Check the Render logs for details."
+        ) from exc
 
     except requests.exceptions.ConnectTimeout:
 
