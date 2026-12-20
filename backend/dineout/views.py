@@ -1,3 +1,4 @@
+from testimonials.services import record_feature_experience
 from .google_places import is_food_place
 import math
 import logging
@@ -481,7 +482,9 @@ class DineOutViewSet(
 
     def perform_create(self, serializer):
 
-        serializer.save(host=self.request.user)
+        dine_out = serializer.save(host=self.request.user)
+        if dine_out.status == DineOut.Status.PUBLISHED:
+            record_feature_experience(self.request.user, "dine_out")
 
 
 
@@ -617,6 +620,7 @@ class DineOutViewSet(
 
         ):
 
+            record_feature_experience(request.user, "dine_out")
             return Response(
 
                 DineOutResponseSerializer(
@@ -685,6 +689,7 @@ class DineOutViewSet(
 
 
 
+        record_feature_experience(request.user, "dine_out")
         return Response(
 
             DineOutResponseSerializer(
@@ -1122,6 +1127,7 @@ class DineOutViewSet(
 
         ):
 
+            record_feature_experience(request.user, "dine_out")
             return Response(
 
                 DineOutResponseSerializer(
@@ -1224,6 +1230,7 @@ class DineOutViewSet(
 
 
 
+        record_feature_experience(request.user, "dine_out")
         return Response(
 
             DineOutResponseSerializer(

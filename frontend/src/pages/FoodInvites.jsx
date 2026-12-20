@@ -9,6 +9,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import api from "../api";
+import { confirmed, addCalendar } from "../context/InvitationNotifications";
 import "../styles/FoodInvites.css";
 
 
@@ -33,11 +34,11 @@ const INVITE_TYPES = [
   {
     value: "dine_out",
     number: "02",
-    label: "Dine Out",
+    label: "Dine & Connect",
     icon: "🍽️",
     description:
       "Choose a restaurant or café, invite people and turn dining out into a shared experience.",
-    buttonText: "Plan a Dine Out",
+    buttonText: "Plan a Dine & Connect",
     route: "/dine-out",
   },
   {
@@ -116,6 +117,18 @@ function formatDateTime(invite) {
 }
 
 
+function formatCreatedDateTime(invite) {
+  if (!invite?.created_at) return "Not available";
+  const date = new Date(invite.created_at);
+  if (Number.isNaN(date.getTime())) return "Not available";
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    hour12: true,
+  }).format(date);
+}
+
+
 function inviteDateValue(invite) {
   if (invite?.starts_at) {
     const value =
@@ -185,9 +198,9 @@ function normalizeCookTogether(
 
 function normalizeDineOut(invite) {
   const isHost =
-    Boolean(
-      invite.is_host
-    );
+    invite.is_host === true ||
+    invite.is_host === 1 ||
+    invite.is_host === "true";
 
   const isPublic =
     invite.visibility ===
@@ -209,7 +222,7 @@ function normalizeDineOut(invite) {
       `/dine-out/${invite.id}`,
 
     type_label:
-      "Dine Out",
+      "Dine & Connect",
 
     type_icon:
       "🍽️",
@@ -323,6 +336,7 @@ export default function FoodInvites() {
 
         dineUrls = [
           `${DINE_OUT_ENDPOINT}mine/`,
+          DINE_OUT_ENDPOINT,
         ];
       } else if (tab === "past") {
         cookUrls = [
@@ -416,6 +430,10 @@ export default function FoodInvites() {
         throw failedRequests[0].error;
       }
 
+      if (failedRequests.length > 0) {
+        setError("Some invitations could not be loaded. Please refresh and try again.");
+      }
+
       const cookInvites =
         cookResponses
           .flatMap(
@@ -445,6 +463,9 @@ export default function FoodInvites() {
       }
 
       if (tab === "created") {
+        if (dineInvites.length && !dineInvites.some(invite => invite.is_host)) {
+          console.warn("No Dine Out events with is_host=true returned. Verify the mine endpoint and serializer.");
+        }
         dineInvites =
           dineInvites.filter(
             invite =>
@@ -517,33 +538,16 @@ export default function FoodInvites() {
   );
 
 
-  useEffect(
-    () => {
-      function refreshUpcoming() {
-        if (
-          activeTab ===
-          "upcoming"
-        ) {
-          loadInvites(
-            "upcoming"
-          );
-        }
-      }
+  useEffect(() => {
+    function refreshInvites() {
+      loadInvites(activeTab);
+    }
 
-      window.addEventListener(
-        "focus",
-        refreshUpcoming
-      );
-
-      return () => {
-        window.removeEventListener(
-          "focus",
-          refreshUpcoming
-        );
-      };
-    },
-    [activeTab, loadInvites]
-  );
+    window.addEventListener("focus", refreshInvites);
+    return () => {
+      window.removeEventListener("focus", refreshInvites);
+    };
+  }, [activeTab, loadInvites]);
 
 
   const filteredInvites =
@@ -646,7 +650,7 @@ export default function FoodInvites() {
 
       if (action === "join") {
         setMessage(
-          "You joined the Dine Out."
+          "You joined the Dine & Connect."
         );
       } else if (
         action === "accept"
@@ -659,7 +663,7 @@ export default function FoodInvites() {
         "public"
       ) {
         setMessage(
-          "You left the Dine Out."
+          "You left the Dine & Connect."
         );
       } else {
         setMessage(
@@ -1068,12 +1072,11 @@ export default function FoodInvites() {
 
                     <div className="fi-meta-list">
                       <span>
-                        🗓️{" "}
-                        {
-                          formatDateTime(
-                            invite
-                          )
-                        }
+                        🗓️ Scheduled: {formatDateTime(invite)}
+                      </span>
+
+                      <span>
+                        🕒 Created: {formatCreatedDateTime(invite)}
                       </span>
 
                       <span>
@@ -1127,7 +1130,7 @@ export default function FoodInvites() {
                         isFull &&
                         (
                           <span>
-                            ⛔ Dine Out is full
+                            ⛔ Dine & Connect is full
                           </span>
                         )
                       }
@@ -1182,7 +1185,8 @@ export default function FoodInvites() {
                       </button>
 
 
-                      {/* PRIVATE INVITATION */}
+                      {confirmed(invite) && inviteDateValue(invite) > Date.now() && <button type="button" className="fi-secondary" onClick={()=>addCalendar(invite)}>🗓 Add to Calendar</button>}
+                       {/* PRIVATE INVITATION */}
 
                       {isPending && (
                         <>
@@ -1255,7 +1259,7 @@ export default function FoodInvites() {
                               invite.unique_key
                                 ? "Joining..."
                                 : isFull
-                                  ? "Dine Out is full"
+                                  ? "Dine & Connect is full"
                                   : (
                                       `Join (` +
                                       `${acceptedGuests}/` +
@@ -1290,7 +1294,7 @@ export default function FoodInvites() {
                               actionId ===
                               invite.unique_key
                                 ? "Please wait..."
-                                : "Leave Dine Out"
+                                : "Leave Dine & Connect"
                             }
                           </button>
                         )

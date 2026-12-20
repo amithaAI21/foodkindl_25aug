@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
-from .models import AdminNotification, Profile
+from .models import (Profile,FoodKindlMember,RestaurantPartner)
 
 
 @admin.register(Profile)
@@ -415,130 +415,126 @@ class ProfileAdmin(admin.ModelAdmin):
         )
 
 
-# =============================================
-# ADMIN NOTIFICATIONS
-# =============================================
+# =====================================================
+# REGISTERED ACCOUNT ADMIN
+# =====================================================
 
-@admin.register(AdminNotification)
-class AdminNotificationAdmin(admin.ModelAdmin):
+class RegisteredAccountAdmin(admin.ModelAdmin):
 
     list_display = (
-        "notification_indicator",
-        "title",
-        "user",
-        "profile_link",
-        "notification_type",
-        "is_read",
+        "full_name",
+        "email_address",
+        "phone_number",
+        "city",
+        "email_verified",
+        "account_active",
         "created_at",
     )
 
     list_filter = (
-        "is_read",
-        "notification_type",
+        ("email_verified_at", admin.EmptyFieldListFilter),
+        "user__is_active",
+        "city",
         "created_at",
     )
 
     search_fields = (
-        "title",
-        "message",
-        "user__email",
+        "user__username",
         "user__first_name",
         "user__last_name",
+        "user__email",
+        "phone_number",
+        "city",
     )
 
-    readonly_fields = (
-        "notification_type",
-        "title",
-        "message",
-        "user",
-        "profile",
-        "created_at",
-        "read_at",
-    )
+    list_select_related = ("user",)
 
     ordering = ("-created_at",)
 
-    list_select_related = (
-        "user",
-        "profile",
+    list_per_page = 25
+
+    readonly_fields = (
+        "full_name",
+        "email_address",
+        "phone_number",
+        "city",
+        "email_verified",
+        "account_active",
+        "account_type",
+        "preferred_portal",
+        "created_at",
+        "updated_at",
     )
 
-    actions = (
-        "mark_as_read",
-        "mark_as_unread",
+    fields = readonly_fields
+
+    actions = None
+
+    @admin.display(description="Full Name")
+    def full_name(self, obj):
+        return (
+            obj.user.get_full_name()
+            or obj.user.username
+        )
+
+    @admin.display(
+        description="Email Address",
+        ordering="user__email",
     )
+    def email_address(self, obj):
+        return obj.user.email or "-"
 
-    # -----------------------------------------
-    # NOTIFICATION INDICATOR
-    # -----------------------------------------
-
-    @admin.display(description="Status")
-    def notification_indicator(self, obj):
-
-        return format_html(
-            '<span style="color:{};font-size:18px;">'
-            "{}</span>",
-            "#9ca3af" if obj.is_read else "#d97706",
-            "✓" if obj.is_read else "🔔",
-        )
-
-    # -----------------------------------------
-    # PROFILE LINK
-    # -----------------------------------------
-
-    @admin.display(description="View Profile")
-    def profile_link(self, obj):
-
-        if not obj.profile_id:
-            return "-"
-
-        url = reverse(
-            "admin:accounts_profile_change",
-            args=[obj.profile_id],
-            current_app=self.admin_site.name,
-        )
-
-        return format_html(
-            '<a href="{}" style="font-weight:600;'
-            'text-decoration:none;">'
-            "View profile →</a>",
-            url,
-        )
-
-    # -----------------------------------------
-    # MARK NOTIFICATIONS AS READ
-    # -----------------------------------------
-
-    @admin.action(
-        description="Mark selected notifications as read"
+    @admin.display(
+        description="Email Verified",
+        boolean=True,
     )
-    def mark_as_read(self, request, queryset):
+    def email_verified(self, obj):
+        return obj.is_email_verified
 
-        count = queryset.update(
-            is_read=True,
-            read_at=timezone.now(),
-        )
-
-        self.message_user(
-            request,
-            f"{count} notification(s) marked as read.",
-        )
-
-    # -----------------------------------------
-    # MARK NOTIFICATIONS AS UNREAD
-    # -----------------------------------------
-
-    @admin.action(
-        description="Mark selected notifications as unread"
+    @admin.display(
+        description="Active Account",
+        boolean=True,
     )
-    def mark_as_unread(self, request, queryset):
+    def account_active(self, obj):
+        return obj.user.is_active
 
-        count = queryset.update(
-            is_read=False,
-            read_at=None,
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+# =====================================================
+# FOODKINDL MEMBERS ADMIN
+# =====================================================
+
+@admin.register(FoodKindlMember)
+class FoodKindlMemberAdmin(RegisteredAccountAdmin):
+
+    def get_queryset(self, request):
+
+        return super().get_queryset(request).filter(
+            account_type="member",
+            user__is_staff=False,
+            user__is_superuser=False,
         )
 
-        self.message_user(
-            request,
-            f"{count} notification(s) marked as unread.",
+
+# =====================================================
+# RESTAURANT PARTNERS ADMIN
+# =====================================================
+
+@admin.register(RestaurantPartner)
+class RestaurantPartnerAdmin(RegisteredAccountAdmin):
+
+    def get_queryset(self, request):
+
+        return super().get_queryset(request).filter(
+            account_type="partner",
+            user__is_staff=False,
+            user__is_superuser=False,
         )

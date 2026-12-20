@@ -1,8 +1,12 @@
 import React, {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+
+import api from "../../api";
+import ShareExperience from "../ShareExperience";
 
 import heroImage from "../../assets/cook-together-hero.png";
 
@@ -100,6 +104,16 @@ function formatPreviewDate(
 }
 
 
+function formatCreatedTime(value) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not available";
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
 export default function CookTogetherCreate({
   currentUser,
   onClose,
@@ -136,6 +150,30 @@ export default function CookTogetherCreate({
     setPublishedInvite,
   ] = useState(null);
 
+
+  const [createdAt, setCreatedAt] = useState(null);
+
+  const accessToken =
+    localStorage.getItem("foodkindl_access") ||
+    localStorage.getItem("access") ||
+    localStorage.getItem("access_token") || "";
+  const [reviewEligible, setReviewEligible] = useState(false);
+
+  useEffect(() => {
+    setReviewEligible(false);
+    if (!publishedInvite || !accessToken) return;
+    const controller = new AbortController();
+    api.get("/testimonials/eligibility/", { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) {
+          setReviewEligible(data?.completed_features?.includes("cook_together") === true);
+        }
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) console.error("Cook Together review eligibility:", error);
+      });
+    return () => controller.abort();
+  }, [publishedInvite, accessToken]);
 
   const title = useMemo(
     () =>
@@ -310,6 +348,7 @@ export default function CookTogetherCreate({
       setInviteId(
         saved.id
       );
+      if (saved.created_at) setCreatedAt(saved.created_at);
 
       if (publish) {
         const published =
@@ -317,6 +356,7 @@ export default function CookTogetherCreate({
             saved.id
           );
 
+        if (published.created_at) setCreatedAt(published.created_at);
         setPublishedInvite(
           published
         );
@@ -386,6 +426,18 @@ export default function CookTogetherCreate({
             The people you selected will see this
             invitation under their Pending invites.
           </p>
+
+          <p>Created: {formatCreatedTime(publishedInvite.created_at || createdAt)}</p>
+
+          {reviewEligible && (
+            <div style={{ width: "100%", margin: "20px 0", textAlign: "left" }}>
+              <ShareExperience
+                feature="cook_together"
+                eligible={reviewEligible}
+                accessToken={accessToken}
+              />
+            </div>
+          )}
 
           <button
             type="button"
@@ -560,6 +612,7 @@ export default function CookTogetherCreate({
 
 
         <LivePreview
+          createdAt={createdAt}
           form={form}
           currentUser={
             currentUser
@@ -779,6 +832,48 @@ function PlaceSection({
   toggle,
   openNext,
 }) {
+  const [locating, setLocating] = useState(false);
+  const [locationNotice, setLocationNotice] = useState("");
+  const locationRequest = useRef(0);
+
+  useEffect(() => () => { locationRequest.current += 1; }, [isOpen]);
+
+  function detectLocation() {
+    if (!navigator.geolocation) {
+      setLocationNotice("Location is unavailable. Enter your area manually.");
+      return;
+    }
+    const requestId = ++locationRequest.current;
+    setLocating(true);
+    setLocationNotice("");
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      if (requestId !== locationRequest.current) return;
+      try {
+        const { data } = await api.get("/reverse-geocode/", {
+          params: { lat: coords.latitude, lon: coords.longitude },
+          timeout: 15000,
+        });
+        if (requestId !== locationRequest.current) return;
+        const area = typeof data?.location_name === "string" ? data.location_name.trim() : "";
+        if (!area) throw new Error("No locality found");
+        update("location_name", area);
+        setLocationNotice("Location detected. Please confirm the area or edit it.");
+      } catch {
+        if (requestId === locationRequest.current) setLocationNotice("Could not detect your area. Please enter it manually.");
+      } finally {
+        if (requestId === locationRequest.current) setLocating(false);
+      }
+    }, error => {
+      if (requestId !== locationRequest.current) return;
+      setLocating(false);
+      setLocationNotice(error.code === 1 ? "Location permission denied. Enter your area manually." : "Could not get your location. Enter your area manually.");
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  }
+
+  useEffect(() => {
+    if (!isOpen) setLocating(false);
+  }, [isOpen]);
+
   const minimumDate =
     new Date()
       .toISOString()
@@ -876,16 +971,20 @@ function PlaceSection({
               value={
                 form.location_name
               }
-              placeholder="Indiranagar, Bengaluru"
-              onChange={event =>
-                update(
-                  "location_name",
-                  event.target.value
-                )
-              }
+              placeholder="e.g. Nagasandra, Bengaluru"
+              onChange={event => {
+                locationRequest.current += 1;
+                setLocating(false);
+                setLocationNotice("");
+                update("location_name", event.target.value);
+              }}
             />
-
           </label>
+          <button type="button" className="ct-secondary-button"
+            disabled={locating} onClick={detectLocation}>
+            {locating ? "Detecting location…" : "⌖ Use my current location"}
+          </button>
+          {locationNotice && <p className="ct-location-note" role="status">{locationNotice}</p>}
 
 
           <label className="ct-field">
@@ -1215,6 +1314,7 @@ function Switch({
 
 
 function LivePreview({
+  createdAt,
   form,
   currentUser,
   busy,
@@ -1317,13 +1417,17 @@ function LivePreview({
 
         <p>
           <span>🗓️</span>
-
-          {
+          Scheduled: {
             formatPreviewDate(
               form.event_date,
               form.start_time
             )
           }
+        </p>
+
+        <p>
+          <span>🕒</span>
+          Created: {createdAt ? formatCreatedTime(createdAt) : "Recorded when first saved"}
         </p>
 
         <p>

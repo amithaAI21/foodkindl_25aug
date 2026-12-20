@@ -1050,7 +1050,7 @@ export default function DineOut() {
 
     if (visibility === "invited_only" && selectedMemberIds.length === 0) {
       showCreateError(
-        "Please select at least one guest for a private Dine Out.",
+        "Please select at least one guest for a private Dine & connect.",
       );
 
       return;
@@ -1128,7 +1128,7 @@ export default function DineOut() {
 
       console.log("CREATE DINE OUT SUCCESS:", response.data);
 
-      setCreateSuccess("Dine Out invitation created successfully.");
+      setCreateSuccess("Dine & Connect invitation created successfully.");
 
       setCreatedInviteId(response.data?.id || null);
 
@@ -1175,7 +1175,7 @@ export default function DineOut() {
 
       if (responseStatus === 404) {
         showCreateError(
-          "The Dine Out API was not found. Check your Django URLs.",
+          "The Dine & Connect API was not found. Check your Django URLs.",
         );
 
         return;
@@ -1197,7 +1197,7 @@ export default function DineOut() {
         return;
       }
 
-      showCreateError("Unable to create the Dine Out invitation.");
+      showCreateError("Unable to create the Dine & Connect invitation.");
     } finally {
       setCreating(false);
     }
@@ -1698,7 +1698,7 @@ export default function DineOut() {
         </label>
 
         <fieldset className="dineout-visibility-fieldset">
-          <legend>Who can see this Dine Out?</legend>
+          <legend>Who can see this Dine & Connect?</legend>
 
           <label className="dineout-visibility-option">
             <input
@@ -1781,7 +1781,7 @@ export default function DineOut() {
           onClick={createDineOut}
           disabled={creating}
         >
-          {creating ? "Creating invitation..." : "Create Dine Out invite"}
+          {creating ? "Creating invitation..." : "Create Dine & Connect invite"}
         </button>
       </section>
 

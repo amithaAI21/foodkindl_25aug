@@ -1,0 +1,548 @@
+/* ==================================================
+   FOODKINDL — SHARE YOUR EXPERIENCE
+   Premium compact rating component
+================================================== */
+
+.fk-se-wrapper {
+  width: 100%;
+  margin: 24px 0 0;
+  box-sizing: border-box;
+}
+
+.fk-se-wrapper *,
+.fk-se-success * {
+  box-sizing: border-box;
+}
+
+/* ==================================================
+   MAIN PANEL
+================================================== */
+
+.fk-se-panel {
+  width: 100%;
+  max-width: none;
+
+  margin: 0;
+  padding: 22px 26px;
+
+  background: linear-gradient(
+    125deg,
+    #24170f 0%,
+    #1b130d 55%,
+    #21160e 100%
+  );
+
+  border: 1px solid rgba(255, 145, 77, 0.25);
+  border-radius: 16px;
+
+  color: #fff1e6;
+
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+/* ==================================================
+   HEADER
+================================================== */
+
+.fk-se-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fk-se-header-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #ff9855;
+
+  background: rgba(255, 145, 77, 0.1);
+  border: 1px solid rgba(255, 145, 77, 0.15);
+  border-radius: 12px;
+}
+
+.fk-se-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.fk-se-eyebrow {
+  display: block;
+
+  color: #ff9855;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+
+  margin-bottom: 5px;
+}
+
+.fk-se-heading h3 {
+  color: #fff1e6;
+
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.4;
+
+  margin: 0;
+}
+
+.fk-se-heading p {
+  color: #bca99b;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  margin: 5px 0 0;
+}
+
+/* ==================================================
+   RATING AREA
+================================================== */
+
+.fk-se-rating-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 20px 0 4px;
+}
+
+.fk-se-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  margin: 0;
+}
+
+.fk-se-star-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+
+  color: #a47757;
+
+  padding: 4px;
+  cursor: pointer;
+
+  transition:
+    color 0.18s ease,
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+
+.fk-se-star-button.is-active {
+  color: #ff984d;
+}
+
+.fk-se-star-button:hover {
+  color: #ffb270;
+  transform: translateY(-3px) scale(1.08);
+}
+
+.fk-se-star-button:active {
+  transform: scale(0.92);
+}
+
+.fk-se-star-button:focus-visible {
+  outline: 2px solid #ff984d;
+  outline-offset: 3px;
+}
+
+.fk-se-star-button:disabled {
+  cursor: default;
+}
+
+.fk-se-rating-label {
+  min-height: 20px;
+  margin-top: 8px;
+
+  color: #ff9855;
+
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* ==================================================
+   FEEDBACK FIELD
+================================================== */
+
+.fk-se-feedback {
+  margin-top: 14px;
+
+  animation: fkSeReveal 0.25s ease-out;
+}
+
+.fk-se-panel .fk-se-textarea {
+  display: block;
+
+  width: 100%;
+  min-height: 86px;
+
+  padding: 13px 15px;
+  margin: 0;
+
+  background: #100b08;
+
+  border: 1px solid rgba(255, 145, 77, 0.2);
+  border-radius: 10px;
+
+  color: #fff1e6;
+
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+
+  resize: vertical;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.fk-se-textarea::placeholder {
+  color: #917e70;
+}
+
+.fk-se-panel .fk-se-textarea:focus {
+  border-color: #f18a46;
+
+  box-shadow:
+    0 0 0 3px rgba(255, 145, 77, 0.08);
+}
+
+/* ==================================================
+   PUBLICATION NOTICE
+================================================== */
+
+.fk-se-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+  margin: 9px 0 15px;
+
+  color: #a99484;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.fk-se-public-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fk-se-public-note svg {
+  flex-shrink: 0;
+  color: #c48c66;
+}
+
+.fk-se-character-count {
+  flex-shrink: 0;
+}
+
+/* ==================================================
+   ACTION BUTTONS
+================================================== */
+
+.fk-se-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.fk-se-cancel {
+  background: transparent;
+  border: none;
+
+  color: #bca99b;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  padding: 10px 4px;
+
+  cursor: pointer;
+}
+
+.fk-se-cancel:hover {
+  color: #fff1e6;
+}
+
+.fk-se-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height: 40px;
+  padding: 11px 20px;
+
+  background: linear-gradient(
+    110deg,
+    #ff984d,
+    #ed7d34
+  );
+
+  border: none;
+  border-radius: 9px;
+
+  color: #241209;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.fk-se-submit:not(:disabled):hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 5px 18px rgba(255, 145, 77, 0.2);
+}
+
+.fk-se-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==================================================
+   ERROR
+================================================== */
+
+.fk-se-error {
+  padding: 10px 12px;
+  margin: 8px 0;
+
+  color: #ffaaaa;
+
+  background: rgba(200, 65, 65, 0.08);
+  border: 1px solid rgba(200, 65, 65, 0.2);
+  border-radius: 7px;
+
+  font-size: 12px;
+}
+
+/* ==================================================
+   SUCCESS MESSAGE
+================================================== */
+
+.fk-se-success {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  width: 100%;
+  padding: 18px 20px;
+  margin-top: 24px;
+
+  background: linear-gradient(
+    120deg,
+    #17241a,
+    #19201a
+  );
+
+  border: 1px solid rgba(124, 183, 128, 0.3);
+  border-radius: 12px;
+
+  animation: fkSeReveal 0.25s ease;
+}
+
+.fk-se-success-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(124, 183, 128, 0.1);
+  color: #9bd39c;
+
+  border-radius: 50%;
+}
+
+.fk-se-success-content {
+  flex: 1;
+}
+
+.fk-se-success-content h3 {
+  color: #d6f0d6;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  margin: 0 0 5px;
+}
+
+.fk-se-success-content p {
+  color: #a5bda7;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  margin: 0;
+}
+
+.fk-se-success-edit {
+  background: transparent;
+  border: 1px solid rgba(155, 211, 156, 0.3);
+  border-radius: 7px;
+
+  color: #9bd39c;
+
+  padding: 8px 12px;
+
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* ==================================================
+   ANIMATIONS
+================================================== */
+
+@keyframes fkSeReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fk-se-spinner {
+  animation: fkSeSpin 0.8s linear infinite;
+}
+
+@keyframes fkSeSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==================================================
+   MOBILE RESPONSIVE
+================================================== */
+
+@media (max-width: 600px) {
+
+  .fk-se-wrapper {
+    margin-top: 18px;
+  }
+
+  .fk-se-panel {
+    padding: 17px;
+    border-radius: 12px;
+  }
+
+  .fk-se-header {
+    gap: 11px;
+  }
+
+  .fk-se-header-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .fk-se-heading h3 {
+    font-size: 16px;
+  }
+
+  .fk-se-heading p {
+    font-size: 11px;
+  }
+
+  .fk-se-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .fk-se-stars {
+    gap: 7px;
+  }
+
+  .fk-se-star-button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .fk-se-star-button svg {
+    width: 29px;
+    height: 29px;
+  }
+
+  .fk-se-note {
+    align-items: flex-start;
+    font-size: 10px;
+  }
+
+  .fk-se-actions {
+    gap: 12px;
+  }
+
+  .fk-se-submit {
+    padding: 10px 15px;
+  }
+
+  .fk-se-success {
+    flex-wrap: wrap;
+    padding: 15px;
+  }
+
+  .fk-se-success-edit {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .fk-se-feedback,
+  .fk-se-success {
+    animation: none;
+  }
+
+  .fk-se-star-button,
+  .fk-se-submit {
+    transition: none;
+  }
+
+  .fk-se-star-button:hover,
+  .fk-se-submit:hover {
+    transform: none;
+  }
+}

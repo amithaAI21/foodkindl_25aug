@@ -23,7 +23,7 @@ const navigation = [
 ];
 const experiences = [
   { to: "/cook-together", name: "Cook Together", caption: "Cook with others", Icon: ChefHat, tone: "terracotta" },
-  { to: "/dine-out", name: "Dine Out", caption: "Find your next table", Icon: Utensils, tone: "gold" },
+  { to: "/dine-out", name: "Dine & Connect", caption: "Find your next table", Icon: Utensils, tone: "gold" },
   { to: "/food-walk", name: "Food Walk", caption: "Discover local flavours", Icon: MapPin, tone: "green" },
   { to: "/ai-kitchen", name: "AI Kitchen", caption: "Cook with what you have", Icon: Sparkles, tone: "violet" },
 ];
@@ -166,7 +166,7 @@ export default function ConnectDashboard() {
               <h2 id="fkd-feature-title">Make room at the table.</h2>
               <p>Good meals bring people together. Find someone to cook with or meet over a meal.</p>
               <div className="fkd-feature-actions">
-                <Link to="/dine-out" className="fkd-primary">Explore Dine Out <ArrowUpRight size={16}/></Link>
+                <Link to="/dine-out" className="fkd-primary">Explore Dine & Connect <ArrowUpRight size={16}/></Link>
                 <Link to="/cook-together" className="fkd-text-link">Cook Together <ChevronRight size={16}/></Link>
               </div>
             </div>

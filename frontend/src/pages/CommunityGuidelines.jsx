@@ -1,413 +1,71 @@
-import {
-  ArrowLeft,
-  BadgeCheck,
-  Ban,
-  Camera,
-  HeartHandshake,
-  MessageSquareWarning,
-  ShieldCheck,
-  UserCheck,
-  Users,
-  Utensils,
-} from "lucide-react";
+import { ArrowLeft, ShieldCheck, Users, HeartHandshake, Utensils, UserCheck, Camera, Ban } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-import {
-  Link,
-} from "react-router-dom";
-
+const sections = [
+  { icon: HeartHandshake, title: 'Be kind & inclusive', text: 'Respect everyone. No bullying, threats, harassment or discrimination.' },
+  { icon: UserCheck, title: 'Be genuine', text: 'Use accurate profile details. No fake identities.' },
+  { icon: Users, title: 'Respect boundaries', text: 'Respect personal space, culture and gathering rules. Meet in public first and tell someone you trust.' },
+  { icon: Camera, title: 'Share responsibly', text: 'No harmful or illegal content. Ask permission before sharing private details or photos of others.' },
+  { icon: Ban, title: 'No spam or scams', text: 'Avoid fraud, misleading offers and unwanted promotions.' },
+  { icon: Utensils, title: 'Keep food safe', text: 'Follow hygiene practices, disclose ingredients and respect allergies and dietary restrictions.' },
+];
 
 export default function CommunityGuidelines() {
-  const guidelines = [
-    {
-      icon: <HeartHandshake size={26} />,
-      title: "Be Respectful and Inclusive",
-      text:
-        "Treat every member with dignity. Harassment, threats, bullying, hate speech, discrimination and abusive behaviour are not allowed.",
-    },
-
-    {
-      icon: <UserCheck size={26} />,
-      title: "Use a Genuine Identity",
-      text:
-        "Use accurate profile information and do not impersonate another person. Do not intentionally misrepresent who you are.",
-    },
-
-    {
-      icon: <Users size={26} />,
-      title: "Respect Personal Boundaries",
-      text:
-        "Respect dietary choices, culture, personal space and comfort levels. Never pressure someone to meet, share private information or attend a gathering.",
-    },
-
-    {
-      icon: <Camera size={26} />,
-      title: "Share Content Responsibly",
-      text:
-        "Do not post offensive, illegal, deceptive or harmful content. Do not publish another person's photo, video or private information without appropriate permission.",
-    },
-
-    {
-      icon: <Ban size={26} />,
-      title: "No Spam or Impersonation",
-      text:
-        "Do not send unwanted promotions, repetitive messages, misleading offers or spam. Do not create accounts pretending to be another person or organisation.",
-    },
-
-    {
-      icon: <Utensils size={26} />,
-      title: "Follow Food Safety Practices",
-      text:
-        "Hosts should follow reasonable hygiene practices, disclose relevant food information and take allergies and dietary restrictions seriously.",
-    },
-  ];
-
-
   return (
-    <main className="guidelines-page">
-
-      {/* =====================================================
-          TOP
-      ===================================================== */}
-
-      <div className="guidelines-topbar">
-
-        <Link
-          to="/"
-          className="guidelines-back-link"
-        >
-          <ArrowLeft size={18} />
-          Back to FoodKindl
-        </Link>
-
-      </div>
-
-
-      {/* =====================================================
-          HERO
-      ===================================================== */}
-
-      <section className="guidelines-hero">
-
-        <div className="guidelines-pill">
-          <ShieldCheck size={16} />
-          COMMUNITY STANDARDS
+    <main className="fk-guides">
+      <header className="fk-guides-header">
+        <Link to="/" className="fk-guides-back"><ArrowLeft size={18} aria-hidden="true" /> Back to Homepage</Link>
+        <div className="fk-guides-title">
+          <HeartHandshake size={30} aria-hidden="true" />
+          <h1>Community <span>Guidelines</span></h1>
+          <p>Be kind. Be respectful. Connect through food.</p>
         </div>
-
-        <h1>
-          Community <span>Guidelines</span>
-        </h1>
-
-        <p>
-          FoodKindl is built around meaningful human
-          connection through food. These guidelines help
-          keep the community respectful, welcoming and safer
-          for everyone.
-        </p>
-
-      </section>
-
-
-      {/* =====================================================
-          CORE PRINCIPLES
-      ===================================================== */}
-
-      <section className="guidelines-section">
-
-        <div className="guidelines-section-header">
-
-          <span>
-            01 · COMMUNITY EXPECTATIONS
-          </span>
-
-          <h2>
-            How we expect members to behave
-          </h2>
-
-        </div>
-
-
-        <div className="guidelines-grid">
-
-          {guidelines.map(
-            (
-              guideline,
-              index
-            ) => (
-
-              <article
-                className="guideline-card"
-                key={guideline.title}
-              >
-
-                <span className="guideline-number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-
-                <div className="guideline-icon">
-                  {guideline.icon}
-                </div>
-
-                <h3>
-                  {guideline.title}
-                </h3>
-
-                <p>
-                  {guideline.text}
-                </p>
-
-              </article>
-
-            )
-          )}
-
-        </div>
-
-      </section>
-
-
-      {/* =====================================================
-          IN PERSON GATHERINGS
-      ===================================================== */}
-
-      <section className="guidelines-meetups">
-
-        <div className="guidelines-section-header">
-
-          <span>
-            02 · IN-PERSON GATHERINGS
-          </span>
-
-          <h2>
-            Meet thoughtfully and safely
-          </h2>
-
-          <p>
-            FoodKindl helps people connect, but every member
-            should use their own judgement when meeting
-            someone in person.
-          </p>
-
-        </div>
-
-
-        <div className="guidelines-meetup-list">
-
-          <div>
-            <BadgeCheck size={20} />
-            <p>
-              For your first gathering, meet in a public,
-              shared or familiar place where you feel comfortable.
-            </p>
-          </div>
-
-
-          <div>
-            <BadgeCheck size={20} />
-            <p>
-              Inform a trusted friend or family member about
-              where you are going and who you are meeting.
-            </p>
-          </div>
-
-
-          <div>
-            <BadgeCheck size={20} />
-            <p>
-              Do not pressure another member to reveal their
-              home address, phone number or other private details.
-            </p>
-          </div>
-
-
-          <div>
-            <BadgeCheck size={20} />
-            <p>
-              If something feels unsafe or uncomfortable,
-              leave the situation and report it to FoodKindl.
-            </p>
-          </div>
-
-
-          <div>
-            <BadgeCheck size={20} />
-            <p>
-              Respect the host's rules, food preferences,
-              allergies, boundaries and gathering conditions.
-            </p>
-          </div>
-
-        </div>
-
-      </section>
-
-
-      {/* =====================================================
-          CONTENT
-      ===================================================== */}
-
-      <section className="guidelines-content-rules">
-
-        <div className="guidelines-content-copy">
-
-          <span>
-            03 · CONTENT & COMMUNICATION
-          </span>
-
-          <h2>
-            Keep conversations constructive
-          </h2>
-
-          <p>
-            Posts, comments, messages, photos and videos should
-            support a respectful food community. Content that
-            harms, intimidates, deceives or targets another
-            person may be removed.
-          </p>
-
-        </div>
-
-
-        <div className="guidelines-content-card">
-
-          <MessageSquareWarning size={30} />
-
-          <h3>
-            Report inappropriate behaviour
-          </h3>
-
-          <p>
-            Report users, posts, messages or gatherings that
-            appear abusive, unsafe, misleading, illegal or
-            inconsistent with these guidelines.
-          </p>
-
-          <Link
-            to="/contact"
-            className="guidelines-action-link"
-          >
-            Contact FoodKindl
-          </Link>
-
-        </div>
-
-      </section>
-
-
-      {/* =====================================================
-          ENFORCEMENT
-      ===================================================== */}
-
-      <section className="guidelines-enforcement">
-
-        <div className="guidelines-section-header">
-
-          <span>
-            04 · ENFORCEMENT
-          </span>
-
-          <h2>
-            What happens when guidelines are violated?
-          </h2>
-
-        </div>
-
-
-        <div className="guidelines-enforcement-grid">
-
-          <article>
-            <strong>
-              Warning
-            </strong>
-
-            <p>
-              Minor or first-time violations may result in
-              a warning and removal of the affected content.
-            </p>
+      </header>
+      <section className="fk-guides-grid" aria-label="Community guidelines">
+        {sections.map(({ icon: Icon, title, text }) => (
+          <article key={title}>
+            <div className="fk-guides-icon"><Icon size={21} aria-hidden="true" /></div>
+            <div><h2>{title}</h2><p>{text}</p></div>
           </article>
-
-
-          <article>
-            <strong>
-              Temporary Restriction
-            </strong>
-
-            <p>
-              FoodKindl may temporarily restrict posting,
-              messaging, Connect features or gathering access.
-            </p>
-          </article>
-
-
-          <article>
-            <strong>
-              Suspension
-            </strong>
-
-            <p>
-              Serious or repeated violations may result in
-              temporary suspension of the account.
-            </p>
-          </article>
-
-
-          <article>
-            <strong>
-              Account Termination
-            </strong>
-
-            <p>
-              Severe abuse, fraud, threats, illegal activity
-              or repeated violations may result in permanent
-              account termination.
-            </p>
-          </article>
-
-        </div>
-
+        ))}
       </section>
-
-
-      {/* =====================================================
-          IMPORTANT NOTE
-      ===================================================== */}
-
-      <section className="guidelines-note">
-
-        <ShieldCheck size={26} />
-
-        <div>
-          <strong>
-            Community safety is shared responsibility
-          </strong>
-
-          <p>
-            Verification, reporting tools and community rules
-            can reduce risk, but they cannot guarantee another
-            person's behaviour or the complete safety of any
-            online or in-person interaction.
-          </p>
-        </div>
-
+      <section className="fk-guides-emergency">
+        <ShieldCheck size={23} aria-hidden="true" />
+        <div><h2>Community safety</h2><p>Leave and report unsafe situations. Violations may lead to warnings, content removal, restrictions, suspension or account termination. Safety cannot be guaranteed.</p></div>
       </section>
-
-
-      {/* =====================================================
-          FOOTNOTE
-      ===================================================== */}
-
-      <div className="guidelines-footer-note">
-
-        <p>
-          These guidelines may be updated as FoodKindl grows
-          and new community features are introduced.
-        </p>
-
-        <span>
-          © 2026 KnightnKindle Pvt Ltd.
-        </span>
-
-      </div>
-
+      <footer className="fk-guides-footer">
+        <Link className="fk-guides-contact" to="/contact">Report a Concern</Link>
+        <p>These guidelines may change as FoodKindl grows.</p>
+        <nav aria-label="Related policies"><Link to="/privacy">Privacy Policy</Link><Link to="/safety">Safety Centre</Link><Link to="/terms">Terms of Use</Link></nav>
+        <small>© 2026 KnightnKindle Pvt Ltd</small>
+      </footer>
+      <style>{`
+        .fk-guides{width:100%;max-width:1200px;margin:0 auto;padding:10px 24px 16px;color:#fff5eb;box-sizing:border-box}
+        .fk-guides *{box-sizing:border-box}
+        .fk-guides-header{position:relative;padding:0 0 16px;margin:0;min-height:0}
+        .fk-guides-back{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #80502e;border-radius:8px;background:#25180f;color:#ff873e;text-decoration:none;font-size:13px;font-weight:600}
+        .fk-guides-title{text-align:center;margin:0 auto;max-width:60%}
+        .fk-guides-title>svg{color:#ff873e;display:block;margin:0 auto 3px}
+        .fk-guides-title h1{font-size:clamp(26px,3vw,36px);line-height:1.2;margin:3px 0;color:#fff5eb}
+        .fk-guides-title h1 span{color:#ff873e}
+        .fk-guides-title p{font-size:14px;color:#d4c5b8;margin:4px 0}
+        .fk-guides-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;background:linear-gradient(135deg,#21170f,#14100c);border:1px solid #62402b;border-radius:14px;padding:4px 18px;margin:0}
+        .fk-guides-grid article{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid #493427;min-width:0}
+        .fk-guides-grid article:nth-last-child(-n+2){border-bottom:0}
+        .fk-guides-icon{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;background:#392317;color:#ff873e;border-radius:9px}
+        .fk-guides h2{font-size:15px;line-height:1.4;margin:0 0 4px;color:#fff5eb}
+        .fk-guides-grid p,.fk-guides-emergency p{font-size:14px;line-height:1.5;margin:0;color:#d4c5b8;overflow-wrap:anywhere}
+        .fk-guides-emergency{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 16px;border:1px solid #62402b;border-radius:10px;background:#25180f}
+        .fk-guides-emergency>svg{color:#ff873e;flex-shrink:0}
+        .fk-guides-footer{text-align:center;padding:14px 0 0;margin:0}
+        .fk-guides-contact{display:inline-block;background:#ff873e;color:#160c06;padding:9px 18px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:700}
+        .fk-guides-footer p,.fk-guides-footer small{font-size:12px;color:#b9a99b;margin:8px 0}
+        .fk-guides-footer nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin:9px 0}
+        .fk-guides-footer nav a{color:#ff873e;font-size:12px;text-decoration:none}
+        .fk-guides a:hover{text-decoration:underline}
+        .fk-guides a:focus-visible{outline:2px solid #ff873e;outline-offset:4px}
+        @media(max-width:900px){.fk-guides{padding:10px 16px}.fk-guides-back{position:static;margin-bottom:12px}.fk-guides-title{max-width:100%}.fk-guides-grid{grid-template-columns:1fr;padding:4px 14px}.fk-guides-grid article:nth-last-child(2){border-bottom:1px solid #493427}.fk-guides-grid p,.fk-guides-emergency p{font-size:15px}}
+      `}</style>
     </main>
   );
 }

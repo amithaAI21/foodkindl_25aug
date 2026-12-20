@@ -10,7 +10,7 @@ const AboutFoodKindl = lazy(() => import("./pages/AboutPage.jsx"));
 const PublicSOSTracking = lazy(() => import("./pages/PublicSOSTracking"));
 const Login = lazy(() =>import("./pages/Login"));
 const Register = lazy(() =>import("./pages/Register"));
-const RestaurantPartnerRegister = lazy(() =>import("./pages/RestaurantPartnerRegister"));
+const PartnerPortal = lazy(() => import("./pages/PartnerPortal"));
 
 
 
@@ -20,7 +20,9 @@ const ForgotPassword = lazy(() =>
 
 );
 
-
+const InvestorDashboard = lazy(() =>
+  import("./pages/InvestorDashboard")
+);
 
 const ResetPassword = lazy(() =>
 
@@ -294,7 +296,9 @@ const FoodWalkDashboard = lazy(() =>
 
 );
 
-
+const CommunityReviews = lazy(
+  () => import("./pages/CommunityReviews")
+);
 
 const FoodJourney = lazy(() =>
 
@@ -315,6 +319,7 @@ const FoodJourney = lazy(() =>
 
 
 const PUBLIC_DARK_PAGES = [
+  "/partners",
 
   "/",
 
@@ -884,7 +889,7 @@ function PartnerOnly({
 
       <Navigate
 
-        to="/login"
+        to="/partners"
 
         replace
 
@@ -1030,10 +1035,6 @@ export default function App() {
 
     );
 
-
-
-
-
   const hideMessaging =
   isPartnerRoute ||
   [
@@ -1048,6 +1049,7 @@ export default function App() {
     "/safety",
     "/privacy",
     "/terms",
+    "/investors",
   ].includes(location.pathname) ||
 
   // Food Invites, including details and edit pages
@@ -1076,20 +1078,7 @@ export default function App() {
 
     <InvitationNotificationsProvider key={invitationUserId ?? "guest"} userId={invitationUserId}>
 
-
-
-      {/* =====================================================
-
-          GLOBAL HELPERS
-
-      ===================================================== */}
-
-
-
       <ScrollToTop />
-
-
-
       <ThemeController />
 
 
@@ -1105,20 +1094,10 @@ export default function App() {
 
 
       {!isPartnerRoute &&
-
-        !location.pathname.startsWith(
-
-          "/food-walk"
-
-        ) && (
-
-          <Navbar />
-
-        )}
-
-
-
-
+    !location.pathname.startsWith("/food-walk") &&
+    location.pathname !== "/investors" && (
+      <Navbar />
+    )}
 
       {/* =====================================================
 
@@ -1194,17 +1173,8 @@ export default function App() {
 
 
 
-          <Route
-
-            path="/register/restaurant"
-
-            element={
-
-              <RestaurantPartnerRegister />
-
-            }
-
-          />
+          <Route path="/partners" element={<PartnerPortal />} />
+          <Route path="/register/restaurant" element={<Navigate to="/partners" replace />} />
 
 
 
@@ -1399,9 +1369,10 @@ export default function App() {
   }
 />
 
-
-
-
+<Route
+  path="/community-experiences"
+  element={<CommunityReviews />}
+/>
 
           {/* ===============================================
 
@@ -1936,6 +1907,12 @@ export default function App() {
             }
 
           />
+
+          <Route
+  path="/investors"
+  element={<InvestorDashboard />}
+/>
+
 <Route path="/partner/dashboard"
 element={<PartnerOnly><PartnerDashboard /></PartnerOnly>}/>
 

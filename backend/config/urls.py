@@ -79,6 +79,11 @@ urlpatterns = [
     reverse_geocode,
     name="reverse-geocode",
 ),
+    path("api/investor/", include("investors.urls")),
+    path(
+    "api/testimonials/",
+    include("testimonials.urls"),
+),
 
 ]
 

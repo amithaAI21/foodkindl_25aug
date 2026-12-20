@@ -16,6 +16,7 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  Store,
   UserCheck,
   Users,
   Utensils,
@@ -31,11 +32,227 @@ import "../styles/LandingPageAlignment.css";
 import "../styles/CommunityValues.css";
 import "../styles/FoodKindlFooter.css";
 import KindliAssistant from "../components/KindliAssistant";
+import CommunityExperiences from "../components/CommunityExperiences";
 
 /*
   Social Dining styles are included below.
   You do not need to import social_dining_image.css.
 */
+const PURPOSE_STYLES = `
+.fk-landing .fk-purpose-combined {
+  width: min(1440px, calc(100% - 48px));
+  margin: 32px auto;
+  padding: clamp(16px, 3vw, 36px);
+  box-sizing: border-box;
+  border-radius: 24px;
+  color: #fff5eb;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(16,10,5,.86),
+      rgba(16,10,5,.74) 50%,
+      rgba(16,10,5,.88)
+    ),
+    url('/images/foodkindl-purpose-bg.webp')
+    center / cover no-repeat;
+
+  background-color: #17110d;
+}
+
+/* TWO COLUMN LAYOUT */
+
+.fk-landing .fk-purpose-panel {
+  display: grid !important;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 32px;
+  align-items: center;
+  width: 100%;
+  padding: clamp(20px, 3vw, 40px);
+  box-sizing: border-box;
+  border: 1px solid rgba(255,135,62,.55);
+  border-radius: 20px;
+  background: rgba(28,19,12,.16);
+}
+
+/* LEFT COLUMN */
+
+.fk-purpose-panel > div:first-child {
+  min-width: 0;
+  width: 100%;
+}
+
+.fk-purpose-panel h2 {
+  font-size: clamp(25px, 2.6vw, 40px);
+  line-height: 1.2;
+  margin: 12px 0 16px;
+  color: #fff5eb;
+  letter-spacing: -.5px;
+}
+
+.fk-purpose-panel h2 span,
+.fk-purpose-kicker {
+  color: #ff873e;
+}
+
+.fk-purpose-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.fk-purpose-panel p {
+  color: #f0e3d7;
+  line-height: 1.7;
+  margin: 0;
+  font-size: 15px;
+}
+
+.fk-purpose-panel p + p {
+  margin-top: 14px;
+}
+
+/* PURPOSE ICONS */
+
+.fk-purpose-icons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 28px;
+  text-align: center;
+}
+
+.fk-purpose-icons div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fk-purpose-icons div:not(:last-child) {
+  border-right: 1px solid #a56a43;
+}
+
+.fk-purpose-icons svg,
+.fk-unique-grid svg {
+  color: #ff9b50;
+  flex-shrink: 0;
+}
+
+/* RIGHT COLUMN */
+
+.fk-landing .fk-unique-side {
+  min-width: 0;
+  width: 100%;
+  padding-left: 32px;
+  box-sizing: border-box;
+  border-left: 1px solid rgba(255,135,62,.4);
+}
+
+.fk-unique-side h2 {
+  font-size: clamp(24px, 2.3vw, 34px);
+}
+
+.fk-unique-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.fk-unique-grid article {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.fk-unique-grid article > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.fk-unique-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255,135,62,.5);
+  border-radius: 13px;
+  background: rgba(255,135,62,.07);
+}
+
+.fk-unique-grid h3 {
+  font-size: 17px;
+  margin: 0 0 4px;
+  color: #fff5eb;
+}
+
+.fk-unique-grid p {
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+  .fk-landing .fk-purpose-panel {
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .fk-landing .fk-unique-side {
+    padding-left: 20px;
+  }
+}
+
+/* MOBILE ONLY — STACK COLUMNS */
+
+@media (max-width: 768px) {
+  .fk-landing .fk-purpose-panel {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px;
+  }
+
+  .fk-landing .fk-unique-side {
+    padding-left: 0;
+    padding-top: 24px;
+    border-left: none;
+    border-top: 1px solid rgba(255,135,62,.4);
+  }
+}
+
+@media (max-width: 600px) {
+  .fk-landing .fk-purpose-combined {
+    width: calc(100% - 24px);
+    padding: 12px;
+  }
+
+  .fk-landing .fk-purpose-panel {
+    padding: 20px 14px;
+  }
+
+  .fk-purpose-icons div {
+    font-size: 11px;
+    padding: 6px;
+  }
+
+  .fk-unique-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .fk-unique-grid h3 {
+    font-size: 15px;
+  }
+}
+`;
+
 const SOCIAL_DINING_STYLES = `
   .fk-landing .fk-social-image-section {
     width: 100%;
@@ -139,55 +356,46 @@ const FOOD_WALK_VIDEO_STYLES = `
 `;
 
 const HOW_STEPS = [
-  {
-    number: "01",
-    icon: Users,
-    title: "Discover People Nearby",
-    text:
-      "Create your profile, add food interests and discover people in your local community.",
-    visual: {
-      name: "Asha",
-      detail: "People nearby",
-      tag: "South Indian",
-    },
-  },
-  {
-    number: "02",
-    icon: Send,
-    title: "Connect & Send a Food Invite",
-    text:
-      "Message a person or group and invite them to Cook Together, Dine Out or join a Food Walk.",
-    visual: {
-      name: "Kerala Dinner",
-      detail: "Saturday · 7:30 PM",
-      tag: "Example invite",
-    },
-  },
-  {
-    number: "03",
-    icon: Utensils,
-    title: "Cook, Meet & Eat Together",
-    text:
-      "Meet at the planned venue, prepare a meal together or explore a restaurant.",
-    visual: {
-      name: "Dinner Together",
-      detail: "Rajajinagar",
-      tag: "Table for 4",
-    },
-  },
-  {
-    number: "04",
-    icon: Heart,
-    title: "Share the Experience",
-    text:
-      "Post photos, videos, recipes and food stories to inspire the FoodKindl community.",
-    visual: {
-      name: "Sunday Lunch",
-      detail: "Photos and food stories",
-      tag: "Share a memory",
-    },
-  },
+  { number: "01", image: "/images/how-discover.webp", icon: MapPin, title: "Discover", text: "Explore food experiences, local flavours and people who share your interests." },
+  { number: "02", image: "/images/how-connect.webp", icon: Users, title: "Connect", text: "Join or host a cooking or dining experience with like-minded people." },
+  { number: "03", image: "/images/how-experience-belong.webp", icon: Utensils, title: "Experience & Belong", text: "Share meals, exchange stories and build meaningful connections across generations." },
 ];
+
+const HOW_WORKS_STYLES = `
+.fk-landing .fk-new-how { width:min(1440px,calc(100% - 48px)); margin:48px auto; padding:clamp(24px,4vw,56px); box-sizing:border-box; border:1px solid #68452d; border-radius:24px; background:linear-gradient(135deg,#21160e,#110e0b); color:#fff5eb; scroll-margin-top:100px; }
+.fk-new-how header {text-align:center;max-width:780px;margin:0 auto 32px;}
+.fk-new-how h2,.fk-audience h2,.fk-closing h2 {font-size:clamp(28px,3vw,42px);line-height:1.2;margin:12px 0;color:#fff5eb;}
+.fk-new-how h2 span,.fk-audience h2 span {color:#ff873e;}
+.fk-new-how p,.fk-audience p,.fk-closing p {font-size:16px;line-height:1.7;color:#e0d1c4;margin:8px 0;}
+.fk-new-how-grid,.fk-audience-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.fk-new-how-card,.fk-audience-card {position:relative;padding:26px;border:1px solid #68452d;border-radius:18px;background:#21170f;min-width:0;}
+.fk-new-how-card h3,.fk-audience-card h3 {font-size:21px;color:#fff5eb;margin:16px 0 8px;}
+.fk-new-how-icon {display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#392316;color:#ff9b50;border:1px solid #92532c;}
+.fk-new-how-number {position:absolute;right:24px;top:24px;color:#ff9b50;font-size:25px;font-weight:700;}
+.fk-new-how-note {text-align:center;margin-top:28px;}
+.fk-new-how-note a {color:#ffab70;text-decoration:underline;text-underline-offset:4px;}
+.fk-audience {width:min(1440px,calc(100% - 48px));margin:48px auto;text-align:center;}
+.fk-audience-grid {grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px;text-align:left;}
+.fk-audience-card svg {color:#ff9b50;}
+.fk-closing {width:min(1440px,calc(100% - 48px));margin:48px auto;padding:clamp(28px,5vw,64px);box-sizing:border-box;border-radius:24px;border:1px solid #68452d;text-align:center;background:linear-gradient(90deg,rgba(16,10,5,.88),rgba(16,10,5,.79)),url('/images/foodkindl-purpose-bg.webp') center/cover no-repeat;background-color:#21170f;}
+.fk-closing .fk-primary-button {display:inline-flex;margin-top:20px;}
+.fk-new-how:focus-visible {outline:2px solid #ff9b50;outline-offset:4px;}
+@media(max-width:900px){.fk-audience-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:650px){.fk-landing .fk-new-how,.fk-audience,.fk-closing{width:calc(100% - 24px);margin:28px auto;}.fk-new-how-grid,.fk-audience-grid{grid-template-columns:1fr;}.fk-new-how-card,.fk-audience-card{padding:20px;}}
+
+/* Image-led How It Works cards */
+.fk-landing .fk-new-how-card {padding:0;overflow:hidden;display:flex;flex-direction:column;}
+.fk-landing .fk-new-how-media {width:100%;aspect-ratio:16/9;overflow:hidden;background:#21170f;}
+.fk-landing .fk-new-how-media img {display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s ease;}
+.fk-landing .fk-new-how-card:hover .fk-new-how-media img {transform:scale(1.035);}
+.fk-landing .fk-new-how-copy {padding:20px;flex:1;}
+.fk-landing .fk-new-how-meta {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.fk-landing .fk-new-how-number {position:static;}
+.fk-landing .fk-new-how-icon {width:44px;height:44px;border-radius:12px;}
+@media(max-width:900px){.fk-landing .fk-new-how-grid{grid-template-columns:1fr;max-width:600px;margin-inline:auto;}}
+@media(prefers-reduced-motion:reduce){.fk-landing .fk-new-how-media img{transition:none;}.fk-landing .fk-new-how-card:hover .fk-new-how-media img{transform:none;}}
+`;
+
 const KINDLI_SUGGESTIONS = [
   "What is FoodKindl?",
   "How does Food Walk work?",
@@ -203,7 +411,7 @@ function getKindliFallbackReply(question) {
   }
   if (q.includes("invite")) {
     return (
-      "Food Invites help you plan Cook Together, Dine Out " +
+      "Food Invites help you plan Cook Together, Dine & Connect " +
       "or Food Walk experiences with other members."
     );
   }
@@ -267,7 +475,7 @@ function getKindliFallbackReply(question) {
   }
   return (
     "I can help explain FoodKindl features, navigation and community. " +
-    "Try asking about Cook Together, Dine Out, Food Walk or sharing."
+    "Try asking about Cook Together, Dine & Connect, Food Walk or sharing."
   );
 }
 function getKindliApiUrl() {
@@ -302,7 +510,7 @@ export default function LandingPage() {
       role: "assistant",
       text:
         "Hi! I'm Kindli 👋 Ask me about FoodKindl, Cook Together, " +
-        "Dine Out, Food Walk, AI Kitchen or sharing food experiences.",
+        "Dine & Connect, Food Walk, AI Kitchen or sharing food experiences.",
     },
   ]);
   const kindliChatRef = useRef(null);
@@ -489,7 +697,7 @@ export default function LandingPage() {
   }
   return (
     <main className="fk-landing">
-      <style>{SOCIAL_DINING_STYLES + INTERACTIVE_CARD_STYLES + LEARN_SHARE_STYLES + FOOD_WALK_VIDEO_STYLES}</style>
+      <style>{PURPOSE_STYLES + SOCIAL_DINING_STYLES + INTERACTIVE_CARD_STYLES + LEARN_SHARE_STYLES + FOOD_WALK_VIDEO_STYLES + HOW_WORKS_STYLES}</style>
       {/* 1. MEET PEOPLE THROUGH FOOD */}
       <section className="fk-hero" id="connect">
         <div
@@ -519,7 +727,15 @@ export default function LandingPage() {
               </Link>
               <a
                 className="fk-secondary-button"
-                href="#social-dining"
+                href="#how-it-works"
+                onClick={(event) => {
+                  const section = document.getElementById("how-it-works");
+                  if (!section) return;
+                  event.preventDefault();
+                  window.history.replaceState(window.history.state, "", "#how-it-works");
+                  section.focus({ preventScroll: true });
+                  section.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+                }}
               >
                 <Play size={17} />
                 See How It Works
@@ -562,14 +778,14 @@ export default function LandingPage() {
             guestAction: "Log in to cook together",
           },
           {
-            title: "Dine Out",
+            title: "Dine & Connect",
             subtitle: "Meet over a shared meal",
             icon: Utensils,
             image: "/images/dineout1.webp",
             kind: "dine",
             visual: "dine",
             path: "/dine-out",
-            action: "Plan a Dine Out",
+            action: "Plan a Dine & Connect",
             guestAction: "Log in to dine out",
           },
         ].map(
@@ -589,8 +805,8 @@ export default function LandingPage() {
             return (
               <Link
                 key={kind}
-                to={loginUrl}
-                state={{ from: path }}
+                to={user ? path : loginUrl}
+                state={user ? undefined : { from: path }}
                 className={`fk-experience-card fk-experience-${kind} fk-interactive-card`}
               >
                 <div className="fk-experience-title">
@@ -642,75 +858,84 @@ export default function LandingPage() {
     </div>
         </div>
       </section>
-      {/* 2. SOCIAL DINING, SIMPLIFIED */}
-      <section
-        className="fk-social-image-section"
-        id="social-dining"
-        aria-label="Social Dining, Simplified"
-      >
-        <div className="fk-social-image-inner">
-          {/* <img
-            className="fk-social-image"
-            src="public/images/social-dining-simplified.png"
-            loading="lazy"
-            decoding="async"
-          /> */}
-          {/* <Link className="fk-social-image-cta" to={joinUrl}>
-            {user ? "Explore FoodKindl" : "Join FoodKindl"}
-            <ArrowRight size={19} aria-hidden="true" />
-          </Link> */}
+      {/* FOOD WALK & AI KITCHEN — GUEST ACCESS */}
+      <GuestExperiences foodWalkTo="/food-walk" aiKitchenTo="/ai-kitchen" />
+
+      <section className="fk-purpose-combined" id="our-purpose" aria-labelledby="fk-purpose-title">
+        <div className="fk-purpose-panel">
+          <div className="fk-purpose-side">
+            <span className="fk-purpose-kicker">OUR PURPOSE</span>
+            <h2 id="fk-purpose-title">Building a more connected world <span>through food.</span></h2>
+            <p>FoodKindl is a purpose-driven technology platform that transforms everyday food experiences into opportunities for meaningful human connection.</p>
+            <p>Through shared cooking, dining experiences, intelligent food discovery and AI-powered tools, we aim to reduce social isolation, connect generations and strengthen local food economies.</p>
+            <div className="fk-purpose-icons">
+              <div><Heart size={32} aria-hidden="true" />Meaningful connections</div>
+              <div><Users size={32} aria-hidden="true" />Connect generations</div>
+              <div><Store size={32} aria-hidden="true" />Empower local businesses</div>
+            </div>
+          </div>
+          <div className="fk-unique-side" id="trust-safety">
+            <span className="fk-purpose-kicker">WHY FOODKINDL IS UNIQUE</span>
+            <h2>Where food, technology and <span>human connection meet.</span></h2>
+            <div className="fk-unique-grid">
+              {[
+                { icon: Utensils, title: "Beyond digital connections", text: "Turn online interactions into meaningful real-world experiences through shared cooking and dining." },
+                { icon: Heart, title: "Built for every generation", text: "An inclusive food ecosystem where people of all ages can connect, discover, learn and share." },
+                { icon: Sparkles, title: "Intelligent food experiences", text: "AI-powered recipe discovery, personalised food exploration and intelligent content filtering." },
+                { icon: Store, title: "Empowering local food economies", text: "Connecting communities with independent cafés, restaurants and local food businesses." },
+              ].map(({ icon: Icon, title, text }) => (
+                <article key={title}>
+                  <div className="fk-unique-icon"><Icon size={26} aria-hidden="true" /></div>
+                  <div><h3>{title}</h3><p>{text}</p></div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
-      {/* 3. AI KITCHEN */}
-      {/* 3. FOOD WALK & AI KITCHEN — GUEST ACCESS */}
 
-<GuestExperiences
-  foodWalkTo="/food-walk"
-  aiKitchenTo="/ai-kitchen"
-/>
-<section
-  className="fk-section fk-community-values"
-  id="trust-safety"
->
-  <div className="fk-values-heading">
-    <h2>
-      Good company, <span>thoughtful experiences.</span>
-    </h2>
-  </div>
+      {/* HOW FOODKINDL WORKS */}
+      <section id="how-it-works" className="fk-new-how" tabIndex={-1} aria-labelledby="fk-how-title">
+        <header>
+          <span className="fk-purpose-kicker">HOW FOODKINDL WORKS</span>
+          <h2 id="fk-how-title">Good food. New connections. <span>Three simple steps.</span></h2>
+          <p>Your next meaningful connection starts here.</p>
+        </header>
+        <div className="fk-new-how-grid">
+          {HOW_STEPS.map(({ number, icon: Icon, title, text, image }) => (
+            <article className="fk-new-how-card" key={number}>
+              <div className="fk-new-how-media">
+                <img src={image} alt="" loading="lazy" decoding="async" width={960} height={540} />
+              </div>
+              <div className="fk-new-how-copy">
+                <div className="fk-new-how-meta">
+                  <div className="fk-new-how-icon"><Icon size={24} aria-hidden="true" /></div>
+                  <span className="fk-new-how-number">{number}</span>
+                </div>
+                <h3>{title}</h3><p>{text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="fk-new-how-note">
+          <p>Just exploring? Try <Link to="/food-walk">Food Walk</Link> and <Link to="/ai-kitchen">AI Kitchen</Link> without signing up.</p>
+        </div>
+      </section>
 
-  <div className="fk-values-item">
-    <Users size={20} aria-hidden="true" />
-
-    <h3>Host-led gatherings</h3>
-
-    <p>
-      Participate through host approval and clear
-      gathering details.
-    </p>
-  </div>
-
-  <div className="fk-values-item">
-    <ShieldCheck size={20} aria-hidden="true" />
-
-    <h3>Safety-conscious design</h3>
-
-    <p>
-      Account-based participation and women-only
-      options for applicable gatherings.
-    </p>
-  </div>
-
-  <div className="fk-values-item">
-    <MessageCircle size={20} aria-hidden="true" />
-
-    <h3>Food-first community</h3>
-
-    <p>
-      Food-related content standards and community
-      reporting.
-    </p>
-  </div>
-</section>
+      <section className="fk-audience" aria-labelledby="fk-audience-title">
+        <span className="fk-purpose-kicker">A PLACE FOR EVERYONE</span>
+        <h2 id="fk-audience-title">Whatever your age, <span>there's a place at our table.</span></h2>
+        <div className="fk-audience-grid">
+          {[
+            { icon: Heart, title: "Older adults", text: "Find opportunities for companionship and share stories across generations." },
+            { icon: MapPin, title: "New to a city?", text: "Explore your neighbourhood and meet new people over food." },
+            { icon: Users, title: "Students & professionals", text: "Take a break from routine and connect with like-minded people." },
+            { icon: ChefHat, title: "Food enthusiasts", text: "Discover cuisines, exchange recipes and celebrate food culture." },
+          ].map(({ icon: Icon, title, text }) => (
+            <article className="fk-audience-card" key={title}><Icon size={32} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></article>
+          ))}
+        </div>
+      </section>
 
 {/* FOODKINDL EDITORIAL */}
 
@@ -842,79 +1067,16 @@ export default function LandingPage() {
   </div>
 </section>
 
-      {/* LEGACY VISUAL TRACK — RETAINED BUT HIDDEN */}
-      <section
-        className="fk-section fk-how-legacy"
-        hidden
-      >
-        <div className="fk-section-heading">
-          <span className="fk-section-kicker">
-            FROM DISCOVERY TO THE TABLE
-          </span>
-          <h2>
-            How FoodKindl <span>Connect Works</span>
-          </h2>
-        </div>
-        <div className="fk-how-track">
-          {HOW_STEPS.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <article
-                className="fk-how-card"
-                key={step.number}
-              >
-                <div className="fk-how-number">
-                  {step.number}
-                </div>
-                <div className="fk-how-icon">
-                  <Icon size={20} />
-                </div>
-                <div className="fk-how-mini-visual">
-                  <div className="fk-mini-avatar">
-                    {step.visual.name.slice(0, 1)}
-                  </div>
-                  <div>
-                    <strong>{step.visual.name}</strong>
-                    <small>{step.visual.detail}</small>
-                  </div>
-                  <span>{step.visual.tag}</span>
-                </div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-                {index < HOW_STEPS.length - 1 && (
-                  <div className="fk-how-connector">
-                    <ArrowRight size={16} />
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      </section>
-      
+<CommunityExperiences />
 
-      {/* COMMUNITY VALUES */}
-
-
-
-      {/* FINAL CTA */}
-      {/* <section className="fk-final-cta">
-        <div>
-          <span>YOUR NEXT FOOD STORY CAN START NEARBY</span>
-          <h2>
-            Find people. Share food. Build real connections.
-          </h2>
-          <p>
-            Discover a new way to meet people through food.
-          </p>
-        </div>
+      <section className="fk-closing" aria-labelledby="fk-closing-title">
+        <span className="fk-purpose-kicker">DISCOVER. CONNECT. BELONG.</span>
+        <h2 id="fk-closing-title">Because no one should have to eat alone.</h2>
+        <p>Be part of a community that brings people closer through the simple joy of food.</p>
         <Link className="fk-primary-button" to={joinUrl}>
-          {user ? "Explore FoodKindl" : "Join FoodKindl"}
-          <ArrowRight size={18} />
+          {user ? "Explore FoodKindl" : "Join FoodKindl"} <ArrowRight size={18} />
         </Link>
-      </section> */}
-
-
+      </section>
 
       {/* FOODKINDL FOOTER */}
 
@@ -962,17 +1124,17 @@ export default function LandingPage() {
       <Link to="/ai-kitchen">AI Kitchen</Link>
 
       <Link
-        to={loginUrl}
-        state={{ from: "/cook-together" }}
+        to={user ? "/cook-together" : loginUrl}
+        state={user ? undefined : { from: "/cook-together" }}
       >
         Cook Together
       </Link>
 
       <Link
-        to={loginUrl}
-        state={{ from: "/dine-out" }}
+        to={user ? "/dine-out" : loginUrl}
+        state={user ? undefined : { from: "/dine-out" }}
       >
-        Dine Out
+        Dine & Connect
       </Link>
     </div>
 
@@ -985,13 +1147,11 @@ export default function LandingPage() {
 
       <Link to="/contact">Contact Us</Link>
 
-      <Link to="/contact">
-        Partnership Enquiries
-      </Link>
-
-      <Link to="/contact">
-        Investor Enquiries
-      </Link>
+      <a href="#our-purpose">Our Purpose</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#learn-create-share">Editorial</a>
+      <Link to="/partners">For Partners</Link>
+      <Link to="/investors">For Investors</Link>
     </div>
 
     {/* COMMUNITY AND SAFETY */}

@@ -1,5 +1,6 @@
 
 import React, {
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -20,6 +21,7 @@ import L from "leaflet";
 
 import api from "../api";
 import PeopleSelector from "./PeopleSelector";
+import ShareExperience from "../components/ShareExperience";
 
 import "leaflet/dist/leaflet.css";
 import "../styles/FoodInvite_cook.css";
@@ -245,6 +247,28 @@ function LocationPicker({
 export default function CookTogether() {
   const navigate =
     useNavigate();
+
+  const accessToken = localStorage.getItem("foodkindl_access") ||
+    localStorage.getItem("access") || localStorage.getItem("access_token") || "";
+  const [reviewEligible, setReviewEligible] = useState(false);
+
+  useEffect(() => {
+    setReviewEligible(false);
+    if (!accessToken) return;
+    const controller = new AbortController();
+    api.get("/testimonials/eligibility/", { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) {
+          setReviewEligible(Array.isArray(data?.completed_features) &&
+            data.completed_features.includes("cook_together"));
+        }
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) console.error("Cook Together review eligibility:", error);
+      });
+    return () => controller.abort();
+  }, [accessToken]);
+
 
   const [
     form,
@@ -1639,6 +1663,16 @@ export default function CookTogether() {
         </div>
 
       </form>
+
+      {reviewEligible && accessToken && (
+        <div style={{ marginTop: 24, width: "100%" }}>
+          <ShareExperience
+            feature="cook_together"
+            eligible={reviewEligible}
+            accessToken={accessToken}
+          />
+        </div>
+      )}
 
     </main>
   );

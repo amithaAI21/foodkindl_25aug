@@ -57,6 +57,7 @@ import "../styles/DineOutDishDetails.css";
 import "../styles/DineOutCompactPlan.css";
 
 import api from "../api";
+import ShareExperience from "../components/ShareExperience";
 
 function backendMediaUrl(url) {
   if (!url) return null;
@@ -621,7 +622,7 @@ function RestaurantDetailsSection({ restaurant, onClose, onChoose, onNavigate, s
         </section>
         <RestaurantListingCredit restaurant={restaurant} />
         <div className="fk-restaurant-detail-actions">
-          <button type="button" className="primary-button" onClick={() => onChoose(restaurant)}><CalendarDays size={16} /> Plan a Dine Out</button>
+          <button type="button" className="primary-button" onClick={() => onChoose(restaurant)}><CalendarDays size={16} /> Plan a Dine & Connect</button>
           <button type="button" className="secondary-button" onClick={() => onNavigate(restaurant)}><Map size={16} /> View on map</button>
           <button type="button" className="secondary-button" onClick={onClose}>Close</button>
         </div>
@@ -799,6 +800,28 @@ export default function DineOut() {
 
   const [createdInviteId, setCreatedInviteId] = useState(null);
 
+  const [reviewEligible, setReviewEligible] = useState(false);
+  const accessToken = localStorage.getItem("foodkindl_access") ||
+    localStorage.getItem("access") || localStorage.getItem("access_token") || "";
+
+  useEffect(() => {
+    setReviewEligible(false);
+    if (!createSuccess || !accessToken) return;
+    const controller = new AbortController();
+    api.get("/testimonials/eligibility/", { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) {
+          setReviewEligible(Array.isArray(data?.completed_features) &&
+            data.completed_features.includes("dine_out"));
+        }
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) console.error("Dine & Connect review eligibility:", error);
+      });
+    return () => controller.abort();
+  }, [createSuccess, createdInviteId, accessToken]);
+
+
   /* ----------------------------------------------------------
 
      DINE OUT FORM
@@ -921,7 +944,7 @@ export default function DineOut() {
 
       } catch (error) {
 
-        console.error("Dine Out member directory error:", error);
+        console.error("Dine & Connect member directory error:", error);
 
         if (!cancelled) {
 
@@ -1629,7 +1652,7 @@ export default function DineOut() {
           : error?.code === 3
             ? "Location request timed out."
             : "Your current location is unavailable.";
-        setPageError(`${reason} Type a city or area above, choose a suggestion, and press Search. GPS is not required for Dine Out.`);
+        setPageError(`${reason} Type a city or area above, choose a suggestion, and press Search. GPS is not required for Dine & Connect.`);
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
     );
@@ -1930,7 +1953,7 @@ export default function DineOut() {
 
       showCreateError(
 
-        "Please select at least one guest for a private Dine Out.",
+        "Please select at least one guest for a private Dine & Connect.",
 
       );
 
@@ -2042,7 +2065,7 @@ export default function DineOut() {
 
       const response = await api.post("/dineout/dine-outs/", payload);
 
-      setCreateSuccess("Dine Out invitation created successfully.");
+      setCreateSuccess("Dine & Connect invitation created successfully.");
 
       setCreatedInviteId(response.data?.id || null);
 
@@ -2112,7 +2135,7 @@ export default function DineOut() {
 
         showCreateError(
 
-          "The Dine Out API was not found. Check your Django URLs.",
+          "The Dine & Connect API was not found. Check your Django URLs.",
 
         );
 
@@ -2144,7 +2167,7 @@ export default function DineOut() {
 
       }
 
-      showCreateError("Unable to create the Dine Out invitation.");
+      showCreateError("Unable to create the Dine & Connect invitation.");
 
     } finally {
 
@@ -2319,6 +2342,17 @@ export default function DineOut() {
         </aside>
       )}
       <div className="fk-dine-main-content">
+        <button
+          type="button"
+          className="secondary-button fk-dine-back-dashboard"
+          onClick={() => navigate("/connect-dashboard")}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6,
+            alignSelf: "flex-start", width: "fit-content", margin: "0 0 16px" }}
+        >
+          <ChevronLeft size={18} aria-hidden="true" />
+          Back to Dashboard
+        </button>
+
 
       {!isPlanPage && <>
 
@@ -2574,7 +2608,7 @@ export default function DineOut() {
 
                     <CalendarDays size={16} />
 
-                    Plan a Dine Out
+                    Plan a Dine & Connect
 
                   </button>
 
@@ -2650,7 +2684,7 @@ export default function DineOut() {
               <span>{highlightedRestaurant.address || highlightedRestaurant.location_label || "Restaurant location"}</span>
               <div className="fk-dine-map-actions">
                 <button type="button" onClick={() => openRestaurantDetails(highlightedRestaurant)}>View details</button>
-                <button type="button" className="fk-dine-map-primary" onClick={() => chooseRestaurant(highlightedRestaurant)}>Plan a Dine Out</button>
+                <button type="button" className="fk-dine-map-primary" onClick={() => chooseRestaurant(highlightedRestaurant)}>Plan a Dine & Connect</button>
               </div>
             </div>
           ) : (
@@ -2669,7 +2703,7 @@ export default function DineOut() {
             <button type="button" className="secondary-button dineout-plan-back" onClick={() => navigate(routeLocation.pathname)}>
               <ChevronLeft size={16} /> Back to restaurants
             </button>
-            <h2>Plan a Dine Out</h2>
+            <h2>Plan a Dine & Connect</h2>
           </div>
         </header>
 
@@ -2724,6 +2758,12 @@ export default function DineOut() {
         )}
 
 
+        {createSuccess && reviewEligible && accessToken && (
+          <div style={{ width: "100%", margin: "20px 0" }}>
+            <ShareExperience feature="dine_out" eligible={reviewEligible} accessToken={accessToken} />
+          </div>
+        )}
+
         <div className="fk-plan-columns">
           <section className="fk-plan-panel" aria-labelledby="fk-plan-meetup-heading">
             <h3 id="fk-plan-meetup-heading" className="fk-plan-panel-heading"><CalendarDays size={19} /> Meetup details</h3>
@@ -2760,7 +2800,7 @@ export default function DineOut() {
             </div>
         <fieldset className="dineout-visibility-fieldset">
 
-          <legend>Who can see this Dine Out?</legend>
+          <legend>Who can see this Dine & Connect?</legend>
 
           <label className="dineout-visibility-option">
 
@@ -2906,7 +2946,7 @@ export default function DineOut() {
 
         <footer className="fk-plan-footer">
           <button type="button" className="primary-button fk-plan-submit" onClick={createDineOut} disabled={creating}>
-            <CalendarDays size={17} /> {creating ? "Creating invitation..." : "Create Dine Out invite"}
+            <CalendarDays size={17} /> {creating ? "Creating invitation..." : "Create Dine & Connect invite"}
           </button>
         </footer>
       </section>}

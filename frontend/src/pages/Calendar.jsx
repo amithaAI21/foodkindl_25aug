@@ -141,10 +141,10 @@ function normalizeDineOut(invite) {
     ...invite,
     calendar_type: "dine_out",
     unique_key: `dine-${invite.id}`,
-    type_label: "Dine Out",
+    type_label: "Dine & Connect",
     type_icon: "🍽️",
     details_route: `/dine-out/${invite.id}`,
-    title: invite.title || invite.restaurant_name || "Dine Out",
+    title: invite.title || invite.restaurant_name || "Dine & Connect",
     location:
       invite.restaurant_address ||
       invite.restaurant_name ||

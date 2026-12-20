@@ -1,3 +1,4 @@
+from testimonials.services import record_feature_experience
 from django.db.models import Q
 from django.utils import timezone
 
@@ -189,6 +190,8 @@ class CookTogetherViewSet(
                 },
             )
 
+        record_feature_experience(request.user, "cook_together")
+
         return Response(
             self.get_serializer(
                 invite
@@ -205,66 +208,34 @@ class CookTogetherViewSet(
         url_path="my-invitations",
     )
     def my_invitations(self, request):
+        invitation_status = request.query_params.get("status")
         queryset = (
-            CookTogether.objects
-            .select_related("host")
-            .prefetch_related(
-                "invited_members",
-                "join_requests",
-                "join_requests__guest",
-            )
-            .filter(
-                status=(
-                    CookTogether
-                    .Status
-                    .PUBLISHED
-                ),
-                join_requests__guest=request.user,
-                join_requests__invitation_type=(
-                    CookTogetherRequest
-                    .InvitationType
-                    .HOST_INVITE
-                ),
-            )
-            .distinct()
-            .order_by(
-                "event_date",
-                "start_time",
-            )
+            CookTogether.objects.select_related("host")
+            .prefetch_related("invited_members", "join_requests", "join_requests__guest")
+            .filter(status=CookTogether.Status.PUBLISHED)
         )
 
-        invitation_status = (
-            request.query_params.get(
-                "status"
-            )
-        )
-
-        valid_statuses = {
-            CookTogetherRequest
-            .Status
-            .PENDING,
-            CookTogetherRequest
-            .Status
-            .APPROVED,
-            CookTogetherRequest
-            .Status
-            .DECLINED,
-        }
-
-        if invitation_status in valid_statuses:
+        if invitation_status == CookTogetherRequest.Status.APPROVED:
+            # Include hosted events and all approved participation.
             queryset = queryset.filter(
-                join_requests__guest=(
-                    request.user
-                ),
-                join_requests__status=(
-                    invitation_status
-                ),
-                join_requests__invitation_type=(
-                    CookTogetherRequest
-                    .InvitationType
-                    .HOST_INVITE
-                ),
-            ).distinct()
+                Q(host=request.user) | Q(
+                    join_requests__guest=request.user,
+                    join_requests__status=CookTogetherRequest.Status.APPROVED,
+                )
+            )
+        else:
+            filters = {
+                "join_requests__guest": request.user,
+                "join_requests__invitation_type": CookTogetherRequest.InvitationType.HOST_INVITE,
+            }
+            if invitation_status in {
+                CookTogetherRequest.Status.PENDING,
+                CookTogetherRequest.Status.DECLINED,
+            }:
+                filters["join_requests__status"] = invitation_status
+            queryset = queryset.filter(**filters)
+
+        queryset = queryset.distinct().order_by("event_date", "start_time")
 
         page = self.paginate_queryset(
             queryset
@@ -509,6 +480,8 @@ class CookTogetherViewSet(
             ]
         )
 
+        record_feature_experience(request.user, "cook_together")
+
         return Response(
             JoinRequestSerializer(
                 invitation,
@@ -681,6 +654,8 @@ class JoinRequestViewSet(
                 "updated_at",
             ]
         )
+
+        record_feature_experience(item.guest, "cook_together")
 
         return Response(
             self.get_serializer(item).data

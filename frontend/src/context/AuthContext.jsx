@@ -386,6 +386,71 @@ export function AuthProvider({ children }) {
   const accountType = getAccountType(user);
   const dashboardPath = getDashboardPath(user);
 
+  /* =======================================================
+     INVESTOR ANALYTICS — MEMBER ACTIVITY
+  ======================================================= */
+
+  const activityUserId = user?.id ?? user?.user_id ?? user?.user?.id;
+
+  useEffect(() => {
+    if (loading || !isAuthenticated || accountType !== "member" ||
+        activityUserId == null) return;
+
+    const intervalMs = 5 * 60 * 1000;
+    let lastSent = 0;
+    let lastInteraction = Date.now();
+    let inFlight = false;
+    let stopped = false;
+    const controller = new AbortController();
+
+    const trackActivity = async () => {
+      const now = Date.now();
+      if (stopped || inFlight || document.visibilityState !== "visible" ||
+          !localStorage.getItem(ACCESS_KEY) ||
+          now - lastInteraction > intervalMs ||
+          now - lastSent < intervalMs) return;
+
+      inFlight = true;
+      lastSent = now;
+      try {
+        await api.post("/investor/activity/", {}, {
+          signal: controller.signal,
+        });
+      } catch (error) {
+        if (!stopped) {
+          console.debug("Member activity tracking unavailable:",
+            error?.response?.status || error?.message);
+        }
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    const onInteraction = () => {
+      lastInteraction = Date.now();
+      void trackActivity();
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") onInteraction();
+    };
+
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"];
+    events.forEach(event => window.addEventListener(event, onInteraction, { passive: true }));
+    document.addEventListener("visibilitychange", onVisibility);
+    const timer = window.setInterval(trackActivity, intervalMs);
+    void trackActivity();
+
+    return () => {
+      stopped = true;
+      controller.abort();
+      window.clearInterval(timer);
+      events.forEach(event => window.removeEventListener(event, onInteraction));
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [loading, isAuthenticated, accountType, activityUserId]);
+
+
   const value = useMemo(
     () => ({
       user,

@@ -182,6 +182,10 @@ const TRENDING_TOPICS = [
    EMPTY FORM
 ============================================================ */
 
+const VIDEO_MAX_BYTES = 5 * 1024 * 1024;
+const VIDEO_MAX_SECONDS = 50;
+const VIDEO_LIMIT_MESSAGE = "Please upload a video shorter than 50 seconds and smaller than 5 MB.";
+
 const emptyForm = {
   post_type: "post",
   title: "",
@@ -298,6 +302,91 @@ export default function Community({
 
   const videoInputRef =
     useRef(null);
+
+  const [mediaPreview, setMediaPreview] = useState(null);
+  const selectedMedia = image || video;
+  const [videoCheck, setVideoCheck] = useState(null);
+  const [mediaError, setMediaError] = useState("");
+  const videoReady = Boolean(video && videoCheck?.file === video && videoCheck.valid);
+  const checkingVideo = Boolean(video && videoCheck?.file !== video);
+
+  useEffect(() => {
+    if (!video || !composerOpen) return;
+    const probe = document.createElement("video");
+    const url = URL.createObjectURL(video);
+    let active = true;
+    let timer;
+    const finish = (duration, message) => {
+      if (!active) return;
+      active = false;
+      window.clearTimeout(timer);
+      setVideoCheck({ file: video, duration, valid: !message });
+      setMediaError(message);
+    };
+    probe.preload = "metadata";
+    probe.onloadedmetadata = () => {
+      const duration = probe.duration;
+      finish(duration, !Number.isFinite(duration) || duration <= 0
+        ? "Video duration could not be verified. Try another video."
+        : duration >= VIDEO_MAX_SECONDS ? VIDEO_LIMIT_MESSAGE : "");
+    };
+    probe.onerror = () => finish(null, "Video could not be read. Try an MP4 or WebM file.");
+    timer = window.setTimeout(() => finish(null, "Video duration could not be verified. Try another video."), 15000);
+    probe.src = url;
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      probe.onloadedmetadata = null;
+      probe.onerror = null;
+      probe.removeAttribute("src");
+      probe.load();
+      URL.revokeObjectURL(url);
+    };
+  }, [video, composerOpen]);
+
+  useEffect(() => {
+    if (!composerOpen || !selectedMedia) {
+      setMediaPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(selectedMedia);
+    setMediaPreview({ file: selectedMedia, url });
+    return () => URL.revokeObjectURL(url);
+  }, [selectedMedia, composerOpen]);
+
+  function selectMedia(event, kind) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const allowed = kind === "image"
+      ? ["image/jpeg", "image/png", "image/webp"]
+      : ["video/mp4", "video/webm", "video/quicktime"];
+    setVideoCheck(null);
+    setMediaError("");
+    setError("");
+    const invalidSize = kind === "video"
+      ? file.size >= VIDEO_MAX_BYTES || file.size === 0
+      : file.size > 5 * 1024 * 1024;
+    if (!allowed.includes(file.type) || invalidSize) {
+      setMediaError(kind === "video"
+        ? (!allowed.includes(file.type) ? "Choose an MP4, WebM or MOV video." : VIDEO_LIMIT_MESSAGE)
+        : "Select a supported image file no larger than 5 MB.");
+      setImage(null);
+      setVideo(null);
+      clearFileInputs();
+      return;
+    }
+    setImage(kind === "image" ? file : null);
+    setVideo(kind === "video" ? file : null);
+  }
+
+  function removeMedia() {
+    setVideoCheck(null);
+    setMediaError("");
+    setImage(null);
+    setVideo(null);
+    clearFileInputs();
+  }
+
 
 
   /* ==========================================================
@@ -637,6 +726,8 @@ export default function Community({
 
 
   function resetPublisher() {
+    setVideoCheck(null);
+    setMediaError("");
     setForm(emptyForm);
 
     setImage(null);
@@ -670,6 +761,8 @@ export default function Community({
     );
 
     setComposerOpen(true);
+    setVideoCheck(null);
+    setMediaError("");
 
     setImage(null);
     setVideo(null);
@@ -681,12 +774,20 @@ export default function Community({
   }
 
 
+  const articleTitleLength = Array.from(form.title).length;
+  const articleLength = Array.from(form.text).length;
+  const articleWords = form.text.trim() ? form.text.trim().split(/\s+/).length : 0;
+  const articleTooLong = form.post_type === "article" && (articleTitleLength > 150 || articleLength > 10000);
+
   function validateBeforeSubmit() {
+    if (form.post_type === "article" && articleTitleLength > 150) return "Article title must not exceed 150 characters.";
+    if (form.post_type === "article" && articleLength > 10000) return "Article must not exceed 10,000 characters.";
     if (image && image.size > 5 * 1024 * 1024) {
       return "Image must be smaller than 5 MB.";
     }
-    if (video && video.size > 15 * 1024 * 1024) {
-      return "Video must be smaller than 15 MB.";
+    if (video && video.size >= VIDEO_MAX_BYTES) return VIDEO_LIMIT_MESSAGE;
+    if (form.post_type === "video" && !videoReady) {
+      return mediaError || (checkingVideo ? "Checking video duration. Please wait." : "Please select a valid video.");
     }
 
     const title =
@@ -2442,10 +2543,8 @@ export default function Community({
                   type="button"
                   className="fk-composer-close"
                   onClick={() => {
-                    setComposerOpen(
-                      false
-                    );
-
+                    setComposerOpen(false);
+                    removeMedia();
                     setError("");
                     setSuccess("");
                   }}
@@ -2460,15 +2559,16 @@ export default function Community({
               {form.post_type ===
                 "article" && (
 
+                <>
                 <input
                   type="text"
+                  aria-label="Article title"
+                  aria-describedby="fk-article-title-count"
+                  aria-invalid={articleTitleLength > 150}
                   className="fk-composer-input"
                   placeholder="Give your story a title..."
                   value={
                     form.title
-                  }
-                  maxLength={
-                    200
                   }
                   onChange={
                     (event) =>
@@ -2487,6 +2587,10 @@ export default function Community({
                   }
                   required
                 />
+                <div id="fk-article-title-count" className={`fk-article-count ${articleTitleLength > 150 ? "is-over" : ""}`}>
+                  {articleTitleLength.toLocaleString()} / 150 characters
+                </div>
+                </>
 
               )}
 
@@ -2511,9 +2615,9 @@ export default function Community({
                 value={
                   form.text
                 }
-                maxLength={
-                  5000
-                }
+                maxLength={form.post_type === "article" ? undefined : 5000}
+                aria-describedby={form.post_type === "article" ? "fk-article-content-count" : undefined}
+                aria-invalid={form.post_type === "article" && articleLength > 10000}
                 onChange={
                   (event) =>
                     setForm(
@@ -2537,6 +2641,17 @@ export default function Community({
                 }
               />
 
+
+              {form.post_type === "article" && (
+                <div className="fk-article-meter">
+                  <div id="fk-article-content-count" className={`fk-article-count ${articleLength > 10000 ? "is-over" : articleLength >= 9000 ? "is-near" : ""}`}>
+                    <span>{articleWords.toLocaleString()} words</span>
+                    <span>{articleLength.toLocaleString()} / 10,000 characters</span>
+                  </div>
+                  <progress max={10000} value={Math.min(articleLength, 10000)} aria-label="Article character usage" />
+                  {articleTooLong && <p className="fk-article-error" role="alert">{articleTitleLength > 150 ? "Shorten the title to 150 characters or fewer." : "Shorten the article to 10,000 characters or fewer."}</p>}
+                </div>
+              )}
 
               <label className="fk-field">
 
@@ -2620,15 +2735,7 @@ export default function Community({
                     }
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={
-                      (event) =>
-                        setImage(
-                          event
-                            .target
-                            .files?.[0] ||
-                            null
-                        )
-                    }
+                    onChange={(event) => selectMedia(event, "image")}
                     required
                   />
 
@@ -2645,6 +2752,12 @@ export default function Community({
                   <span>
                     Upload Video
                   </span>
+                  <div className="fk-video-requirements" id="fk-video-requirements">
+                    <strong>Video upload requirements</strong>
+                    <span>Duration: Less than 50 seconds</span>
+                    <span>File size: Less than 5 MB</span>
+                    <small>MP4, WebM or MOV</small>
+                  </div>
 
                   <input
                     ref={
@@ -2652,15 +2765,9 @@ export default function Community({
                     }
                     type="file"
                     accept="video/mp4,video/webm,video/quicktime"
-                    onChange={
-                      (event) =>
-                        setVideo(
-                          event
-                            .target
-                            .files?.[0] ||
-                            null
-                        )
-                    }
+                    onChange={(event) => selectMedia(event, "video")}
+                    aria-describedby="fk-video-requirements"
+                    disabled={publishing}
                     required
                   />
 
@@ -2669,25 +2776,27 @@ export default function Community({
               )}
 
 
-              {image && (
-
-                <p className="fk-selected-file">
-                  Selected image:{" "}
-                  {image.name}
-                </p>
-
+              {mediaError && <p className="fk-video-error" role="alert">{mediaError}</p>}
+              {checkingVideo && <p className="fk-video-check" role="status">Checking video duration…</p>}
+              {selectedMedia && mediaPreview?.file === selectedMedia && (
+                <div style={{ margin: "12px 0", border: "1px solid rgba(180,130,90,.4)", borderRadius: 12, overflow: "hidden", minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 12px" }}>
+                    <strong>Media preview</strong>
+                    <button type="button" onClick={removeMedia} disabled={publishing} aria-label="Remove selected media" style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", borderRadius: 6, padding: "5px 9px", cursor: "pointer" }}>Remove ×</button>
+                  </div>
+                  {image ? (
+                    <img src={mediaPreview.url} alt="Selected photo preview" style={{ display: "block", width: "100%", maxHeight: 320, objectFit: "contain", background: "#160e09" }} />
+                  ) : (
+                    <video key={mediaPreview.url} src={mediaPreview.url} controls playsInline preload="metadata" style={{ display: "block", width: "100%", maxHeight: 320, background: "#160e09" }} onError={() => { setVideoCheck({ file: video, valid: false }); setMediaError("This video cannot be previewed in your browser. Try an MP4 or WebM file."); }} />
+                  )}
+                  <div style={{ padding: "10px 12px", overflowWrap: "anywhere", fontSize: 12 }}>
+                    {selectedMedia.name} · {(selectedMedia.size / (1024 * 1024)).toFixed(2)} MB
+                    {video && videoCheck?.file === video && Number.isFinite(videoCheck.duration) && ` · ${videoCheck.duration.toFixed(1)} seconds`}
+                    <button type="button" disabled={publishing} onClick={() => (image ? imageInputRef : videoInputRef).current?.click()} style={{ display: "block", marginTop: 8, background: "transparent", color: "inherit", border: "1px solid currentColor", borderRadius: 6, padding: "5px 9px", cursor: "pointer" }}>Replace {image ? "photo" : "video"}</button>
+                  </div>
+                </div>
               )}
 
-
-              {video && (
-
-                <p className="fk-selected-file">
-                  Selected video:{" "}
-                  {video.name}
-                </p>
-
-              )}
-              
               {/* FOODKINDL POSTING GUIDELINE */}
               <div className="fk-post-guideline" role="note">
                 <ShieldCheck size={18} aria-hidden="true" />
@@ -2704,7 +2813,7 @@ export default function Community({
                 type="submit"
                 className="fk-publish-button"
                 disabled={
-                  publishing
+                  publishing || articleTooLong || (form.post_type === "video" && !videoReady)
                 }
               >
 

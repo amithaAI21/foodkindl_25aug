@@ -139,7 +139,7 @@ const CONNECTION_OPTIONS = [
 
   "Cook Together",
 
-  "Dine Out",
+  "Dine & Connect",
 
   "Food Gatherings",
 

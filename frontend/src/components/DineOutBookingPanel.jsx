@@ -99,7 +99,7 @@ function WalkInMessage() {
 
       <p>
         This restaurant welcomes walk-in guests. You may visit with your
-        FoodKindl Dine Out group.
+        FoodKindl Dine & connect group.
       </p>
 
       <p>

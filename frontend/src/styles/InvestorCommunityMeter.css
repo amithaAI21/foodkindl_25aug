@@ -1,0 +1,202 @@
+/* COMMUNITY SATISFACTION — INVESTOR DASHBOARD */
+
+.fki-grid > .fki-community-meter {
+  grid-column: 1 / -1 !important;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #d8dfd2;
+  border-radius: 12px;
+  color: #194831;
+  align-self: start;
+}
+
+/* HEADER */
+
+.fki-community-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e4eadc;
+}
+
+.fki-community-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  color: #194831;
+}
+
+.fki-community-heading h2 svg {
+  width: 19px;
+  height: 19px;
+  color: #32734c;
+}
+
+.fki-community-live {
+  font-size: 11px;
+  color: #52765c;
+}
+
+/* HORIZONTAL LAYOUT */
+
+.fki-community-body {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 15px 0;
+}
+
+/* RATING GAUGE */
+
+.fki-community-gauge {
+  text-align: center;
+}
+
+.fki-community-gauge svg {
+  display: block;
+  width: 100%;
+  max-width: 145px;
+  margin: auto;
+}
+
+.fki-community-gauge svg path:first-of-type {
+  stroke: #e4eadc;
+}
+
+.fki-gauge-progress {
+  stroke: #32734c;
+  transition: stroke-dasharray 0.6s ease;
+}
+
+.fki-gauge-value {
+  fill: #194831;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.fki-gauge-label {
+  fill: #69806c;
+  font-size: 12px;
+}
+
+.fki-community-gauge small {
+  color: #69806c;
+  font-size: 11px;
+}
+
+/* STATISTICS */
+
+.fki-community-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fki-community-numbers > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px;
+  background: #eef2e5;
+  border-radius: 8px;
+}
+
+.fki-community-numbers span {
+  font-size: 12px;
+  color: #52705a;
+}
+
+.fki-community-numbers strong {
+  font-size: 28px;
+  font-weight: 700;
+  color: #194831;
+}
+
+.fki-community-numbers .fki-positive {
+  color: #32734c;
+}
+
+.fki-community-numbers > small {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: #69806c;
+}
+
+/* KEEP THE INVESTOR CARD COMPACT */
+
+.fki-community-distribution {
+  display: none;
+}
+
+/* FOOTER */
+
+.fki-community-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid #e4eadc;
+  padding-top: 12px;
+}
+
+.fki-community-footer small {
+  font-size: 11px;
+  color: #69806c;
+}
+
+.fki-community-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #24583d;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fki-community-footer a:hover {
+  text-decoration: underline;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .fki-community-body {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .fki-community-numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fki-community-numbers > div {
+    padding: 10px;
+  }
+
+  .fki-community-numbers strong {
+    font-size: 22px;
+  }
+
+  .fki-community-numbers span {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fki-gauge-progress {
+    transition: none;
+  }
+}

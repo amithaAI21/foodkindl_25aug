@@ -6,7 +6,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import api from "../api";
-import { useInvitationNotifications } from "../context/InvitationNotifications";
+import { useInvitationNotifications, addCalendar } from "../context/InvitationNotifications";
 import "../styles/NotificationsCenter.css";
 
 const COOK_TOGETHER_URL = "/cook-togethers/";
@@ -25,7 +25,7 @@ function getHostName(event) {
 }
 
 function getEventName(event, type) {
-  if (type === "dine_out") return event.title || event.restaurant_name || "Dine Out";
+  if (type === "dine_out") return event.title || event.restaurant_name || "Dine & Connect";
   return event.title || event.dish || "Cook Together";
 }
 
@@ -54,12 +54,12 @@ function errorText(error, fallback) {
 const filters = [
   { value: "all", label: "All invitations" },
   { value: "cook_together", label: "Cook Together" },
-  { value: "dine_out", label: "Dine Out" },
+  { value: "dine_out", label: "Dine & Connect" },
 ];
 
 export default function Notifications() {
   const navigate = useNavigate();
-  const { invitations, unreadCount, unreadKeys, markRead, markAllRead, removeInvitation, refresh, failedSources, loading: invitationsLoading } = useInvitationNotifications();
+  const { reminders, reminderFailed, invitations, unreadCount, unreadKeys, markRead, markAllRead, removeInvitation, refresh, failedSources, loading: invitationsLoading } = useInvitationNotifications();
   const [visitPrompts, setVisitPrompts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState("");
@@ -138,7 +138,7 @@ export default function Notifications() {
   const countFor = value => value === "all" ? invitations.length :
     invitations.filter(invitation => invitation.notificationType === value).length;
   const visibleSourceFailed = filter === "all" ? failedSources.length > 0 :
-    failedSources.includes(filter === "cook_together" ? "Cook Together" : "Dine Out");
+    failedSources.includes(filter === "cook_together" ? "Cook Together" : "Dine & Connect");
   const blocked = loading || invitationsLoading || Boolean(busyKey);
   const total = invitations.length + visitPrompts.length;
   const hasUnavailable = failedSources.length > 0 || visitUnavailable;
@@ -177,6 +177,7 @@ export default function Notifications() {
         {error && <div className="fkn-feedback fkn-error" role="alert"><AlertCircle size={19} /><span>{error}</span></div>}
         {message && <div className="fkn-feedback fkn-success" role="status"><CheckCircle2 size={19} /><span>{message}</span><button type="button" aria-label="Dismiss message" onClick={() => setMessage("")}><X size={17} /></button></div>}
 
+        <section className="fkn-panel" style={{marginBottom:20}}><div className="fkn-panel-heading"><div><h2>Upcoming event reminders</h2><p>Confirmed gatherings within the next 24 hours.</p></div></div>{reminderFailed && <p>Some events could not be checked.</p>}{!reminders.length && <p>No reminders due right now.</p>}{reminders.map(event=><article className="fkn-card" key={event.key}><h3>{getEventName(event,event.notificationType)}</h3><p>{getEventDate(event)} · Within {event.minutes===1440?'24 hours':event.minutes+' minutes'}</p><div className="fkn-actions"><button className="fkn-detail" onClick={()=>{markRead([event.key]);navigate(getDetailsPath(event));}}>View event</button><button className="fkn-detail" onClick={()=>addCalendar(event)}>Add to calendar</button><button className="fkn-detail" onClick={()=>markRead([event.key])}>Mark read</button></div></article>)}</section>
         <div className="fkn-layout">
           <section className="fkn-panel fkn-invitations" aria-labelledby="fkn-invites-heading" aria-busy={loading}>
             <div className="fkn-panel-heading">
@@ -217,7 +218,7 @@ export default function Notifications() {
                     <div className="fkn-card-header">
                       <span className="fkn-event-icon"><TypeIcon size={24} aria-hidden="true" /></span>
                       <div className="fkn-event-main">
-                        <p className="fkn-type">{dine ? "Dine Out" : "Cook Together"}</p>
+                        <p className="fkn-type">{dine ? "Dine & Connect" : "Cook Together"}</p>
                         <h3>{getEventName(invitation, invitation.notificationType)}</h3>
                         <p className="fkn-host">Invited by <strong>{getHostName(invitation)}</strong></p>
                       </div>
@@ -244,17 +245,17 @@ export default function Notifications() {
           <aside className="fkn-panel fkn-visits" aria-labelledby="fkn-visits-heading" aria-busy={loading}>
             <div className="fkn-panel-heading">
               <span className="fkn-visits-icon"><CheckCircle2 size={22} aria-hidden="true" /></span>
-              <div><h2 id="fkn-visits-heading">Visit confirmations</h2><p>Did your Dine Out take place?</p></div>
+              <div><h2 id="fkn-visits-heading">Visit confirmations</h2><p>Did your Dine & Connect take place?</p></div>
               <span className="fkn-count fkn-visit-count">{loading ? "…" : visitUnavailable ? "—" : visitPrompts.length}</span>
             </div>
             <div className="fkn-visit-list">
               {loading && !visitPrompts.length ? <p className="fkn-visit-empty">Checking your visits…</p> :
                 visitUnavailable ? <div className="fkn-visit-empty"><AlertCircle size={24} aria-hidden="true" /><h3>Not available right now</h3><p>Visit confirmations could not be loaded. Try refreshing.</p></div> :
-                !visitPrompts.length ? <div className="fkn-visit-empty"><CheckCircle2 size={28} aria-hidden="true" /><h3>No visits to confirm</h3><p>After a Dine Out, you can confirm whether you visited here.</p></div> :
+                !visitPrompts.length ? <div className="fkn-visit-empty"><CheckCircle2 size={28} aria-hidden="true" /><h3>No visits to confirm</h3><p>After a Dine & Connect, you can confirm whether you visited here.</p></div> :
                 visitPrompts.map(event => (
                   <article className="fkn-visit-card" key={event.key}>
-                    <p className="fkn-type">Dine Out follow-up</p>
-                    <h3>{event.restaurant_name || event.title || "Dine Out"}</h3>
+                    <p className="fkn-type">Dine & Connect follow-up</p>
+                    <h3>{event.restaurant_name || event.title || "Dine & Connect"}</h3>
                     <p className="fkn-visit-date"><CalendarDays size={15} aria-hidden="true" /> {getEventDate(event)}</p>
                     <div className="fkn-visit-actions">
                       <button type="button" className="fkn-decline" disabled={blocked} onClick={() => answerVisitPrompt(event, false)}>No</button>

@@ -20,6 +20,7 @@ from rest_framework import (
 
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from testimonials.services import record_feature_experience
 from rest_framework.parsers import MultiPartParser, FormParser
 
 
@@ -945,6 +946,8 @@ class AIRecipeGenerateView(
                 query
             )
 
+            record_feature_experience(request.user, "ai_kitchen")
+
 
             print(
                 "\nRECIPE GENERATED SUCCESSFULLY:"
@@ -1295,6 +1298,8 @@ class AIIngredientRecipeBookView(APIView):
                 raise RuntimeError(
                     "FoodKindl AI did not return usable meal suggestions."
                 )
+
+            record_feature_experience(request.user, "ai_kitchen")
 
             return Response(
                 {

@@ -8,6 +8,43 @@ const sources = [
   { name: "Cook Together", type: "cook_together", prefix: "cook", url: "/cook-togethers/my-invitations/?status=pending" },
   { name: "Dine Out", type: "dine_out", prefix: "dine", url: "/dineout/dine-outs/invitations/" },
 ];
+export function eventStart(event) {
+  return new Date(event.starts_at || (event.event_date && event.start_time ? `${event.event_date}T${event.start_time}` : NaN)).getTime();
+}
+export function confirmed(event) {
+  const status = String(event.status || '').toLowerCase();
+  if (status && !['published','approved','accepted','hosting','joined'].includes(status)) return false;
+  return [true,1,'true'].includes(event.is_host) || ['approved','accepted','joined'].includes(String(event.my_invitation_status || event.my_response_status || event.display_status || '').toLowerCase());
+}
+export function addCalendar(event) {
+  const start = eventStart(event);
+  if (!Number.isFinite(start)) return;
+  const stamp = ms => new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const escape = value => String(value || '').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g, m => '\\'+m);
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FoodKindl//Events//EN','BEGIN:VEVENT',`UID:${event.notificationType || event.invite_type}-${event.id}@foodkindl.com`,`DTSTAMP:${stamp(Date.now())}`,`DTSTART:${stamp(start)}`,`SUMMARY:${escape(event.title || event.dish || event.restaurant_name || 'FoodKindl gathering')}`,`LOCATION:${escape(event.location_name || event.restaurant_name)}`];
+  for (const minutes of [1440,60,15]) lines.push('BEGIN:VALARM',`TRIGGER:-PT${minutes}M`,'ACTION:DISPLAY','DESCRIPTION:FoodKindl event reminder','END:VALARM');
+  lines.push('END:VEVENT','END:VCALENDAR','');
+  const url = URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+  const a = document.createElement('a'); a.href=url; a.download='foodkindl-event.ics'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function fetchEvents(signal) {
+  const endpoints = [['cook_together','/cook-togethers/my-invitations/?status=approved'],['cook_together','/cook-togethers/created-by-me/'],['dine_out','/dineout/dine-outs/']];
+  const results = await Promise.allSettled(endpoints.map(async ([type,initial]) => {
+    let path=initial; const rows=[]; const visited=new Set();
+    while(path) {
+      if(visited.has(path)||visited.size>=100) throw Error('Incomplete events'); visited.add(path);
+      const {data}=await api.get(path,{signal,timeout:12000});
+      const list=Array.isArray(data)?data:data.results; if(!Array.isArray(list)) throw Error('Invalid events');
+      for(const e of list) if(confirmed(e)) rows.push({...e,notificationType:type});
+      if(!data.next) break;
+      const next=new URL(data.next,window.location.origin); const base=initial.split('?')[0];
+      if(!next.pathname.endsWith(base)) throw Error('Invalid pagination');
+      const params=new URLSearchParams(next.search); if(initial.includes('status=approved')) params.set('status','approved'); path=base+'?'+params;
+    } return rows;
+  }));
+  return {events:[...new Map(results.flatMap(r=>r.status==='fulfilled'?r.value:[]).map(e=>[`${e.notificationType}-${e.id}`,e])).values()],failed:results.some(r=>r.status==='rejected')};
+}
+
 const Context = createContext(null);
 const emptySources = () => ({ cook: [], dine: [] });
 
@@ -68,6 +105,34 @@ export function InvitationNotificationsProvider({ userId, children }) {
   const [failedSources, setFailedSources] = useState([]);
   const [loading, setLoading] = useState(userId != null);
   const [toast, setToast] = useState(null);
+  const [reminders,setReminders]=useState([]);
+  const [reminderFailed,setReminderFailed]=useState(false);
+  const [reminderToast,setReminderToast]=useState(null);
+  useEffect(()=>{
+    setReminders([]); setReminderToast(null); setReminderFailed(false);
+    if(userId==null) return;
+    let alive=true, busy=false; const controller=new AbortController();
+    const key=`foodkindl:reminder-alerts:v1:${userId}`;
+    const alerted=new Set(readSaved(key));
+    async function check(){
+      if(busy||document.visibilityState!=='visible') return; busy=true;
+      try {
+        const {events,failed}=await fetchEvents(controller.signal); if(!alive)return;
+        setReminderFailed(failed);
+        const now=Date.now(); const due=events.flatMap(e=>{
+          const start=eventStart(e), left=(start-now)/60000;
+          if(!(left>0&&left<=1440))return [];
+          const minutes=left<=15?15:left<=60?60:1440;
+          return [{...e,key:`reminder-${e.notificationType}-${e.id}-${start}-${minutes}`,minutes}];
+        }).sort((a,b)=>eventStart(a)-eventStart(b));
+        setReminders(due);
+        const fresh=due.filter(e=>!alerted.has(e.key));
+        if(fresh.length){fresh.forEach(e=>alerted.add(e.key));try{localStorage.setItem(key,JSON.stringify([...alerted]));}catch{} setReminderToast(fresh[0]);}
+      }catch{if(alive)setReminderFailed(true);}finally{busy=false;}
+    }
+    check(); const timer=window.setInterval(check,60000); window.addEventListener('focus',check); document.addEventListener('visibilitychange',check);
+    return()=>{alive=false;controller.abort();clearInterval(timer);window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',check);};
+  },[userId,location.pathname]);
   const snapshot = useRef(emptySources());
   const seen = useRef(new Set());
   const requestRef = useRef(null);
@@ -162,12 +227,13 @@ export function InvitationNotificationsProvider({ userId, children }) {
 
   const invitations = useMemo(() => [...bySource.cook, ...bySource.dine], [bySource]);
   const unread = useMemo(() => invitations.filter(item => !readKeys.includes(item.key)), [invitations, readKeys]);
-  const markAllRead = useCallback(() => markRead(invitations.map(item => item.key)), [invitations, markRead]);
+  const markAllRead = useCallback(() => markRead([...invitations,...reminders].map(item => item.key)), [invitations, reminders, markRead]);
   const dismiss = useCallback(() => setToast(null), []);
-  const value = { invitations, unreadCount: unread.length, unreadKeys: new Set(unread.map(item => item.key)),
+  const value = { invitations, unreadCount: unread.length + reminders.filter(e=>!readKeys.includes(e.key)).length, reminders, reminderFailed, unreadKeys: new Set(unread.map(item => item.key)),
     loading, failedSources, refresh, markRead, markAllRead, removeInvitation };
   return <Context.Provider value={value}>
     {children}
+    {userId != null && reminderToast && !toast?.length && location.pathname !== '/notifications' && !location.pathname.startsWith('/partner') && <div className="fk-invite-toast" role="status"><span className="fk-invite-toast-icon"><Bell size={23}/></span><div className="fk-invite-toast-body"><strong>Upcoming food gathering</strong><span>{reminderToast.title || reminderToast.dish || 'Your event'} starts within {reminderToast.minutes===1440?'24 hours':reminderToast.minutes+' minutes'}.</span><Link to={invitationPath(reminderToast)} onClick={()=>{markRead([reminderToast.key]);setReminderToast(null);}}>View event</Link></div><button type="button" className="fk-invite-toast-close" aria-label="Dismiss reminder" onClick={()=>{markRead([reminderToast.key]);setReminderToast(null);}}><X size={18}/></button></div>}
     {userId != null && <InvitationToast items={toast} dismiss={dismiss} markRead={markRead}/>}
   </Context.Provider>;
 }
@@ -192,7 +258,7 @@ function InvitationToast({ items, dismiss, markRead }) {
   const item = items[0];
   const multiple = items.length > 1;
   const Icon = multiple ? Bell : item.notificationType === "dine_out" ? Utensils : ChefHat;
-  const label = item.notificationType === "dine_out" ? "Dine Out" : "Cook Together";
+  const label = item.notificationType === "dine_out" ? "Dine & Connect" : "Cook Together";
   return <div className="fk-invite-toast" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
     onFocus={() => setPaused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
     <span className="fk-invite-toast-icon"><Icon size={23} aria-hidden="true"/></span>

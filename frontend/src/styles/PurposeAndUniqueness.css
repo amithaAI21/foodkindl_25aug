@@ -1,0 +1,316 @@
+/* =========================================
+   FOODKINDL — PURPOSE & UNIQUENESS
+========================================= */
+
+.fk-purpose-unique-section {
+  --pu-orange: #ff873e;
+  --pu-white: #fff5eb;
+  --pu-muted: #dfd2c5;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  width: calc(100% - 64px);
+  max-width: 1440px;
+  margin: 36px auto;
+  padding: 32px;
+
+  background: #100d0a;
+  border-radius: 26px;
+  box-sizing: border-box;
+  color: var(--pu-white);
+}
+
+/* BACKGROUND PHOTOGRAPH */
+
+.fk-pu-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(16, 10, 5, 0.92) 0%,
+      rgba(16, 10, 5, 0.74) 50%,
+      rgba(16, 10, 5, 0.88) 100%
+    ),
+    url("/images/foodkindl-purpose-bg.webp");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* MAIN TRANSPARENT PANEL */
+
+.fk-pu-container {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 40px;
+
+  padding: clamp(24px, 3vw, 48px);
+
+  background: rgba(28, 19, 12, 0.35);
+  border: 1px solid rgba(255, 135, 62, 0.55);
+  border-radius: 22px;
+  box-sizing: border-box;
+}
+
+/* SECTION LABEL */
+
+.fk-pu-kicker {
+  display: block;
+  margin-bottom: 16px;
+
+  color: var(--pu-orange);
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: 1.6px;
+  line-height: 1.5;
+}
+
+/* HEADINGS */
+
+.fk-pu-container h2 {
+  margin: 0 0 18px;
+
+  color: var(--pu-white);
+  font-size: clamp(25px, 2.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+}
+
+.fk-pu-container h2 span {
+  color: var(--pu-orange);
+}
+
+/* PURPOSE DESCRIPTION */
+
+.fk-pu-description {
+  margin: 0;
+  color: var(--pu-muted);
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 680px;
+}
+
+/* PURPOSE ICONS */
+
+.fk-pu-purpose-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 32px;
+}
+
+.fk-pu-purpose-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.fk-pu-purpose-item:not(:last-child) {
+  border-right: 1px solid rgba(255, 135, 62, 0.3);
+}
+
+.fk-pu-purpose-item svg {
+  color: var(--pu-orange);
+  flex-shrink: 0;
+}
+
+.fk-pu-purpose-item h3 {
+  margin: 0;
+  color: var(--pu-white);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* RIGHT SIDE — UNIQUENESS */
+
+.fk-pu-unique {
+  min-width: 0;
+  padding-left: 36px;
+  border-left: 1px solid rgba(255, 135, 62, 0.35);
+}
+
+.fk-pu-unique h2 {
+  font-size: clamp(24px, 2.3vw, 34px);
+}
+
+.fk-pu-unique-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.fk-pu-unique-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fk-pu-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+
+  color: var(--pu-orange);
+  background: rgba(255, 135, 62, 0.07);
+  border: 1px solid rgba(255, 135, 62, 0.35);
+  border-radius: 14px;
+
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.fk-pu-unique-item:hover .fk-pu-icon {
+  background: rgba(255, 135, 62, 0.17);
+  transform: translateY(-2px);
+}
+
+.fk-pu-item-copy {
+  min-width: 0;
+}
+
+.fk-pu-item-copy h3 {
+  margin: 0 0 5px;
+  color: var(--pu-white);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.fk-pu-item-copy p {
+  margin: 0;
+  color: var(--pu-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+  .fk-purpose-unique-section {
+    width: calc(100% - 32px);
+    padding: 20px;
+  }
+
+  .fk-pu-container {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .fk-pu-unique {
+    padding-left: 0;
+    padding-top: 28px;
+    border-left: none;
+    border-top: 1px solid rgba(255, 135, 62, 0.35);
+  }
+
+  .fk-pu-background {
+    background-position: 60% center;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .fk-purpose-unique-section {
+    width: calc(100% - 24px);
+    margin: 24px auto;
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .fk-pu-container {
+    padding: 22px 16px;
+    border-radius: 14px;
+  }
+
+  .fk-pu-kicker {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+  }
+
+  .fk-pu-container h2 {
+    font-size: 26px;
+    letter-spacing: -0.4px;
+  }
+
+  .fk-pu-description {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .fk-pu-purpose-grid {
+    margin-top: 24px;
+  }
+
+  .fk-pu-purpose-item {
+    gap: 10px;
+    padding: 8px 5px;
+  }
+
+  .fk-pu-purpose-item svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .fk-pu-purpose-item h3 {
+    font-size: 12px;
+  }
+
+  .fk-pu-unique-item {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .fk-pu-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+  }
+
+  .fk-pu-item-copy h3 {
+    font-size: 15px;
+  }
+
+  .fk-pu-item-copy p {
+    font-size: 13px;
+  }
+
+  .fk-pu-background {
+    background-image:
+      linear-gradient(
+        rgba(16, 10, 5, 0.86),
+        rgba(16, 10, 5, 0.93)
+      ),
+      url("/images/foodkindl-purpose-bg.webp");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fk-pu-icon {
+    transition: none;
+  }
+
+  .fk-pu-unique-item:hover .fk-pu-icon {
+    transform: none;
+  }
+}

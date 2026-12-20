@@ -1,0 +1,183 @@
+
+.fki.fki{--green:#163b28;--line:#d6dfd1;display:block;width:100%;max-width:none;min-height:100vh;margin:0;padding:0;background:#f5f7ef;color:#173725;font:15px/1.45 Arial,system-ui,sans-serif;text-align:left;box-sizing:border-box;color-scheme:light}
+.fki *{box-sizing:border-box}.fki a{color:inherit;text-decoration:none}.fki h1,.fki h2,.fki h3,.fki p{margin:0;color:inherit}.fki small{display:block;font-size:12px;line-height:1.45;color:#496451}.fki svg{flex-shrink:0}.fki section{scroll-margin-top:20px}
+.fki .fki-nav,.fki .fki-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:14px 24px;background:#163b28;color:#fff}.fki-nav strong{font-size:22px}.fki-nav strong span{font-size:14px;font-weight:400}.fki .fki-nav nav,.fki-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.fki-nav nav a{padding:8px;font-size:13px;border-radius:6px}.fki-nav nav a:hover{background:#456b4c}.fki-back,.fki-btn,.fki-outline{display:inline-flex;align-items:center;gap:8px;font-size:13px}.fki .fki-btn{background:#d6efa5;color:#153b29;padding:11px 15px;border-radius:8px;font-weight:700}.fki .fki-outline{border:1px solid #c8e2bc;color:#fff;padding:10px 15px;border-radius:8px}
+.fki .fki-hero{display:flex;align-items:center;min-height:240px;padding:28px clamp(20px,4vw,60px);background:linear-gradient(115deg,#153b29,#386b48);color:#fff}.fki-hero>div{max-width:850px}.fki .fki-hero h1{font-size:clamp(30px,3.5vw,48px);line-height:1.1;letter-spacing:-1px}.fki-hero h1 br{display:none}.fki-hero h1 br:after{content:' '}.fki-hero em{color:#d6efa5}.fki .fki-hero p{font-size:16px;margin:12px 0 18px;max-width:650px}
+.fki .fki-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:18px 24px;background:#e9efdf}.fki-values>div,.fki-item{display:flex;align-items:flex-start;gap:10px}.fki-values>div{border-right:1px solid #c6d3bf;padding-right:10px}.fki-values>div:last-child{border:0}.fki-values svg,.fki-item>svg{width:36px;height:36px;padding:7px;background:#e0ecd5;border-radius:10px;color:#27613c}.fki-values b{font-size:14px}
+.fki .fki-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;padding:18px;max-width:1800px;margin:auto}.fki .fki-card{display:block;min-width:0;margin:0;padding:16px;background:#fffefa;border:1px solid #d6dfd1;border-radius:12px;color:#173725;box-shadow:0 2px 6px #163b2809}.fki .fki-card h2{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1.3;padding-bottom:10px;margin:0 0 12px;border-bottom:1px solid #d6dfd1}.fki-card h2 svg{width:22px;height:22px;color:#27613c}.fki .fki-card h3{font-size:19px;margin-bottom:6px}.fki .fki-card p{font-size:14px;margin:10px 0}.fki .fki-snapshot{grid-column:span 4;background:linear-gradient(135deg,#345e43,#163b28);color:#fff}.fki-snapshot h2 svg{color:#d6efa5}.fki .fki-traction{grid-column:span 5}.fki .fki-future{grid-column:span 3}.fki .fki-market,.fki .fki-product,.fki .fki-business,.fki .fki-impact{grid-column:span 4}.fki .fki-road{grid-column:span 5}.fki .fki-founder{grid-column:span 3}
+.fki .fki-mini,.fki .fki-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fki .fki-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}.fki-mini>div,.fki-metrics>div{display:flex;flex-direction:column;gap:5px;padding:12px;background:#eaf0df;border-radius:9px;color:#173725;min-width:0}.fki-mini>div{min-height:76px}.fki-metrics>div{min-height:120px}.fki-mini svg,.fki-metrics svg{width:24px;height:24px;color:#27613c}.fki-metrics strong{font-size:clamp(25px,2.5vw,38px);line-height:1.1;overflow-wrap:anywhere}.fki-metrics span{font-size:13px}.fki .fki-item{padding:9px 0;border-bottom:1px solid #d6dfd1}.fki-item:last-child{border:0}.fki-item b{font-size:14px}.fki-item>div{min-width:0}.fki .fki-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;position:relative}.fki-steps:before{content:'';position:absolute;top:15px;left:12%;right:12%;border-top:2px dashed #8aab80}.fki-steps>div{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}.fki-steps span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#27613c;color:#fff;font-weight:700;z-index:1}.fki-steps>div:nth-child(n+3) span{background:#d6e9bc;color:#153b29}.fki-steps b{font-size:13px}.fki-steps em{font-size:12px;color:#27613c}.fki-footer span{font:italic 22px Georgia,serif}.fki a:focus-visible{outline:3px solid #83b85c;outline-offset:3px}
+@media(max-width:1050px){.fki .fki-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fki .fki-grid>.fki-card{grid-column:span 1}.fki .fki-grid>.fki-road{grid-column:span 2}.fki .fki-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.fki .fki-grid{grid-template-columns:1fr;padding:10px}.fki .fki-grid>.fki-card{grid-column:span 1}.fki .fki-nav,.fki .fki-footer{padding:12px}.fki .fki-hero{padding:24px 16px}.fki .fki-values{padding:12px;gap:10px}.fki-values>div{border:0}.fki .fki-metrics{grid-template-columns:1fr}.fki-metrics>div{min-height:0}.fki .fki-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.fki-steps:before{display:none}}
+
+/* Professional investor layout — scoped to this page */
+.fki.fki{font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f6f0}
+.fki .fki-nav,.fki .fki-footer{padding:18px max(24px,calc((100% - 1440px)/2));gap:20px}
+.fki .fki-hero{min-height:300px;padding:48px max(24px,calc((100% - 1440px)/2));}
+.fki .fki-hero h1{font-size:clamp(34px,4vw,60px);max-width:850px;letter-spacing:-1.8px}
+.fki .fki-values{padding:22px max(24px,calc((100% - 1440px)/2));}
+.fki .fki-grid{width:100%;max-width:1488px;padding:32px 24px 48px;gap:20px;align-items:stretch}
+.fki .fki-section-intro{grid-column:1/-1;padding:0 0 4px}.fki-section-intro span{font-size:11px;letter-spacing:2px;font-weight:700;color:#52765c}.fki .fki-section-intro h2{font-size:30px;letter-spacing:-.7px}.fki-section-intro p{color:#526951}
+.fki .fki-card{padding:24px;border-radius:16px;box-shadow:0 4px 18px #17372508;overflow-wrap:anywhere}
+.fki .fki-card h2{font-size:20px;padding-bottom:14px;margin-bottom:16px}
+.fki .fki-snapshot{grid-column:span 5}.fki .fki-traction{grid-column:span 7}
+.fki .fki-grid>.fki-community-meter{grid-column:1/-1!important;width:100%;min-width:0}
+.fki .fki-future,.fki .fki-market,.fki .fki-product{grid-column:span 4}
+.fki .fki-business,.fki .fki-impact{grid-column:span 6}
+.fki .fki-road{grid-column:span 8}.fki .fki-founder{grid-column:span 4}
+.fki .fki-mini,.fki .fki-metrics{gap:12px}.fki .fki-mini>div,.fki .fki-metrics>div{padding:16px}.fki .fki-metrics strong{font-size:38px}.fki .fki-item{padding:14px 0}.fki .fki-item b{font-size:15px}.fki small{font-size:13px}
+.fki .fki-community-heading h2{border:0;margin:0;padding:0}.fki .fki-community-body{grid-template-columns:180px minmax(0,1fr);gap:24px}.fki .fki-community-distribution{display:none}
+@media(max-width:1050px){.fki .fki-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fki .fki-grid>.fki-card{grid-column:span 1}.fki .fki-grid>.fki-road,.fki .fki-grid>.fki-community-meter{grid-column:1/-1}}
+@media(max-width:700px){.fki .fki-grid{grid-template-columns:minmax(0,1fr);padding:20px 14px;gap:14px}.fki .fki-grid>.fki-card{grid-column:1/-1;padding:18px}.fki .fki-community-body{grid-template-columns:1fr}.fki .fki-nav,.fki .fki-footer,.fki .fki-hero,.fki .fki-values{padding:18px}.fki .fki-metrics{grid-template-columns:1fr}.fki .fki-values{grid-template-columns:1fr}.fki .fki-hero{min-height:0}}
+
+/* Compact layout: overrides previous dashboard sizing and grid spans. */
+.fki.fki{font-size:14px;line-height:1.4}
+.fki .fki-nav,.fki .fki-footer{padding:10px 24px;gap:12px}
+.fki .fki-hero{min-height:0;padding:24px clamp(16px,4vw,48px)}
+.fki .fki-hero h1{font-size:clamp(26px,3vw,40px);letter-spacing:-.8px}
+.fki .fki-hero p{font-size:14px;margin:8px 0 12px}
+.fki .fki-values{padding:12px 24px;gap:12px}
+.fki .fki-grid{max-width:1600px;grid-template-columns:repeat(12,minmax(0,1fr));padding:16px 20px 24px;gap:12px}
+.fki .fki-section-intro h2{font-size:22px}
+.fki .fki-grid>.fki-card{grid-column:span 4;padding:14px;border-radius:12px;min-width:0}
+.fki .fki-grid>.fki-community-meter{grid-column:span 4!important;align-self:stretch;width:100%;padding:14px}
+.fki .fki-grid>.fki-road{grid-column:span 4}
+.fki .fki-grid>.fki-founder{grid-column:1/-1}
+.fki .fki-card h2{font-size:16px;margin:0 0 9px;padding-bottom:8px;gap:6px}
+.fki .fki-card h2 svg{width:18px;height:18px}
+.fki .fki-card h3{font-size:16px}
+.fki .fki-card p{font-size:13px;margin:6px 0}
+.fki small{font-size:11px;line-height:1.4}
+.fki .fki-mini,.fki .fki-metrics{gap:7px}
+.fki .fki-mini>div,.fki .fki-metrics>div{padding:9px;min-height:0;gap:4px}
+.fki .fki-mini svg,.fki .fki-metrics svg{width:19px;height:19px}
+.fki .fki-metrics strong{font-size:27px}
+.fki .fki-metrics span{font-size:11px;overflow-wrap:anywhere}
+.fki .fki-item{padding:7px 0;gap:8px}
+.fki .fki-item b{font-size:13px}
+.fki .fki-item>svg,.fki-values svg{width:29px;height:29px;padding:5px}
+.fki .fki-steps{gap:5px}
+.fki .fki-steps b,.fki .fki-steps em{font-size:11px}
+.fki .fki-community-heading{gap:5px;padding-bottom:8px;margin:0}
+.fki .fki-community-heading h2{margin:0;padding:0;border:0;font-size:16px}
+.fki .fki-community-body{grid-template-columns:minmax(80px,1fr) minmax(0,1.25fr);gap:10px;padding:8px 0}
+.fki .fki-community-gauge svg{max-width:115px}
+.fki .fki-community-numbers{display:grid;grid-template-columns:1fr;gap:4px}
+.fki .fki-community-numbers>div{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;padding:5px 8px;background:#eef2e5;border-radius:6px}
+.fki .fki-community-numbers strong{font-size:17px;color:#194831}
+.fki .fki-community-numbers span{font-size:11px}
+.fki .fki-community-numbers>small{font-size:10px}
+.fki .fki-community-footer{padding-top:7px;margin-top:4px;gap:5px}
+.fki .fki-community-footer small{font-size:10px}
+.fki .fki-community-distribution{display:none}
+@media(max-width:1100px){.fki .fki-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fki .fki-grid>.fki-card{grid-column:span 1}.fki .fki-grid>.fki-community-meter{grid-column:1/-1!important}.fki .fki-grid>.fki-founder{grid-column:1/-1}}
+@media(max-width:650px){.fki .fki-grid{grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}.fki .fki-grid>.fki-card{grid-column:1/-1;padding:12px}.fki .fki-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.fki .fki-values{grid-template-columns:1fr;padding:12px}.fki .fki-community-body{grid-template-columns:minmax(80px,1fr) minmax(0,1.25fr)}.fki .fki-nav,.fki .fki-footer{padding:10px 12px}}
+
+
+/* FOUNDER PROFILE */
+
+.fki .fki-founder {
+  grid-column: 1 / -1;
+}
+
+.fki-founder-profile {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 10px 0;
+}
+
+.fki-founder-photo-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fki-founder-photo {
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 12px;
+  border: 1px solid #d8dfd2;
+  background: #e8efdf;
+}
+
+.fki-founder-linkedin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: #e8efdf;
+  color: #194831;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.fki-founder-linkedin:hover {
+  background: #194831;
+  color: #ffffff;
+}
+
+.fki-founder-eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  font-weight: 700;
+  color: #69806c;
+}
+
+.fki-founder-about h3 {
+  font-size: 26px;
+  margin: 6px 0;
+  color: #194831;
+}
+
+.fki-founder-role {
+  display: block;
+  font-size: 14px;
+  color: #52765c;
+  margin-bottom: 12px;
+}
+
+.fki-founder-about p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #465c4c;
+  margin: 0 0 10px;
+  max-width: 850px;
+}
+
+.fki-founder-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.fki-founder-tags span {
+  background: #e8efdf;
+  color: #24583d;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .fki-founder-profile {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .fki-founder-photo-area {
+    width: 140px;
+  }
+
+  .fki-founder-about h3 {
+    font-size: 22px;
+  }
+}

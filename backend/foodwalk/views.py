@@ -8,7 +8,7 @@ import math
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-
+from testimonials.services import record_feature_experience
 import requests
 from django.conf import settings
 from rest_framework.decorators import (
@@ -594,7 +594,6 @@ def location_suggestions(request):
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
-@authentication_classes([])
 def build_food_walk(request):
     if not api_key():
         return Response(
@@ -1010,6 +1009,10 @@ def build_food_walk(request):
         else:
             route_warning = ""
 
+        # Record successful Food Walk usage for signed-in members.
+        if coordinates and request.user.is_authenticated:
+            record_feature_experience(request.user, "food_walk")
+
         return Response(
             {
                 "route": {
@@ -1061,7 +1064,7 @@ def build_food_walk(request):
             {"error": f"Google Maps route or places failed: {exc}"},
             status=502,
         )
-        
+
 
 # ==================================================
 # GOOGLE RESTAURANT DETAILS API

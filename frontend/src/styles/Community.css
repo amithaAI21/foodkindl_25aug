@@ -3386,3 +3386,20 @@
 @media (prefers-reduced-motion: reduce) {
   .fkc-editorial *, .fkc-editorial *::before, .fkc-editorial *::after { animation: none !important; transition: none !important; }
 }
+
+/* Video upload requirements */
+.community-page .fk-video-requirements { display: grid; gap: 5px; padding: 12px 14px; margin: 6px 0; border: 1px solid rgba(255,148,101,.25); border-radius: 10px; background: rgba(244,109,58,.07); color: #fffaf7; font-size: 13px; line-height: 1.5; }
+.community-page .fk-video-requirements strong { color: #ff9465; }
+.community-page .fk-video-requirements small { color: rgba(255,250,247,.72); }
+.community-page .fk-video-error { padding: 10px 12px; border: 1px solid rgba(255,80,80,.35); border-radius: 9px; background: rgba(153,34,34,.16); color: #ffb8b8; font-size: 13px; }
+.community-page .fk-video-check { color: #ffb58f; font-size: 13px; }
+.community-page .fk-publish-button:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Article character counter */
+.community-page .fk-article-count { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; color:var(--fk-text-soft); font-size:12px; margin:6px 0; }
+.community-page #fk-article-title-count { justify-content:flex-end; }
+.community-page .fk-article-count.is-near { color:#ff9465; }
+.community-page .fk-article-count.is-over, .community-page .fk-article-error { color:#ffb8b8; }
+.community-page .fk-article-error { font-size:13px; margin:6px 0; }
+.community-page .fk-article-meter progress { width:100%; height:6px; display:block; accent-color:#f46d3a; }
+.community-page .fk-article-meter { margin-bottom:12px; }

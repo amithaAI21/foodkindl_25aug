@@ -1,6 +1,6 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
-
+from .views import reverse_geocode
 from .views import (
     ConnectionViewSet,
     ConversationViewSet,
@@ -92,6 +92,12 @@ urlpatterns = [
         AIRecipeVideoGenerateView.as_view(),
         name="ai-recipe-video",
     ),
+    
+    path(
+    "reverse-geocode/",
+    reverse_geocode,
+    name="reverse-geocode",
+),
 ]
 
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import ShareExperience from '../components/ShareExperience';
 import GoogleFoodWalkMap from '../components/GoogleFoodWalkMap';
 import './FoodWalkDashboard.css';
 import './FoodWalkDiscover.css';
@@ -152,6 +153,26 @@ export default function FoodWalk() {
   const formRef = useRef(null);
 
   const data = routeOptions[mode] || null;
+  const accessToken = localStorage.getItem('foodkindl_access') ||
+    localStorage.getItem('access') || localStorage.getItem('access_token') || '';
+  const [reviewEligible, setReviewEligible] = useState(false);
+
+  useEffect(() => {
+    setReviewEligible(false);
+    if (!data || !accessToken) return;
+    const controller = new AbortController();
+    api.get('/testimonials/eligibility/', { signal: controller.signal })
+      .then(({ data: eligibility }) => {
+        if (!controller.signal.aborted) {
+          setReviewEligible(Array.isArray(eligibility?.completed_features) &&
+            eligibility.completed_features.includes('food_walk'));
+        }
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) console.error('Food Walk review eligibility:', error);
+      });
+    return () => controller.abort();
+  }, [data, accessToken]);
   const activeMode = data?.travel_mode || mode;
   const startSuggestions = useLocationSuggestions(start, editingStart && !useGps && !loading);
   const endSuggestions = useLocationSuggestions(end, editingEnd && !loading);
@@ -457,6 +478,23 @@ export default function FoodWalk() {
               <div><span aria-hidden="true">🍽</span><h3>Make every stop count</h3><p>Choose up to four food stops and see estimated spending before you leave.</p></div>
             </div>}
         </section>}
+
+        {data && !loading && (
+          <div style={{ marginTop: 24, width: '100%' }}>
+            {accessToken ? (
+              <ShareExperience
+                feature="food_walk"
+                eligible={reviewEligible}
+                accessToken={accessToken}
+              />
+            ) : (
+              <section className="fwd-panel" style={{ padding: 20 }}>
+                <h2>How was your Food Walk experience?</h2>
+                <p>Sign in and generate a Food Walk to share your review with the community.</p>
+              </section>
+            )}
+          </div>
+        )}
       </section>
     </div>
   </main>;

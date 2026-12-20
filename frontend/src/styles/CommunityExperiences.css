@@ -1,0 +1,414 @@
+/* ==========================================
+   FOODKINDL — COMPACT COMMUNITY EXPERIENCES
+========================================== */
+
+.fk-ce-section {
+  width: 100%;
+  padding: 28px 24px;
+  margin: 0;
+  background: transparent;
+  color: #fff1df;
+  box-sizing: border-box;
+}
+
+.fk-ce-section * {
+  box-sizing: border-box;
+}
+
+/* TWO COLUMN LAYOUT */
+
+.fk-ce-container {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr)
+                         minmax(0, 1.15fr);
+
+  align-items: center;
+  gap: 32px;
+
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 24px;
+
+  border: 1px solid rgba(255, 173, 85, 0.16);
+  border-radius: 18px;
+
+  background: linear-gradient(
+    120deg,
+    rgba(53, 35, 24, 0.32),
+    rgba(27, 18, 13, 0.12)
+  );
+}
+
+/* LEFT COLUMN */
+
+.fk-ce-left {
+  min-width: 0;
+  text-align: left;
+}
+
+.fk-ce-eyebrow {
+  display: block;
+  color: #ffad55;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 8px;
+}
+
+.fk-ce-left h2 {
+  color: #fff1df;
+  font-size: clamp(21px, 2.2vw, 29px);
+  line-height: 1.25;
+  letter-spacing: -0.6px;
+  margin: 0 0 8px;
+}
+
+.fk-ce-left h2 span {
+  color: #ffad55;
+}
+
+.fk-ce-description {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #bda795;
+  margin: 0 0 14px;
+}
+
+/* AVERAGE RATING */
+
+.fk-ce-summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  margin: 12px 0;
+}
+
+.fk-ce-summary > strong {
+  color: #fff1df;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.fk-ce-summary strong small {
+  font-size: 14px;
+  color: #bda795;
+  font-weight: 400;
+}
+
+.fk-ce-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fk-ce-summary span {
+  color: #c5ae99;
+  font-size: 11px;
+}
+
+.fk-ce-stars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* EXPLORE REVIEWS LINK */
+
+.fk-ce-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  width: fit-content;
+  margin-top: 5px;
+  padding: 7px 0;
+
+  color: #ffad55;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: color 0.2s ease;
+}
+
+.fk-ce-view-all:hover {
+  color: #ffd2a5;
+  text-decoration: underline;
+}
+
+/* RIGHT COLUMN */
+
+.fk-ce-right {
+  min-width: 0;
+  width: 100%;
+}
+
+/* REVIEW CARD */
+
+.fk-ce-review {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 150px;
+  padding: 18px 20px;
+
+  background: linear-gradient(
+    135deg,
+    #352318,
+    #271910
+  );
+
+  border: 1px solid rgba(255, 173, 85, 0.19);
+  border-radius: 14px;
+
+  animation: fk-ce-fade 0.4s ease;
+}
+
+.fk-ce-review-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fk-ce-quote {
+  color: #a16b3e;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+/* REVIEW TEXT */
+
+.fk-ce-message {
+  flex: 1;
+  color: #f5e5d5;
+  font-size: 15px;
+  line-height: 1.6;
+
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  max-height: 96px;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color: #976039 transparent;
+}
+
+/* REVIEW AUTHOR */
+
+.fk-ce-review-bottom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.fk-ce-avatar {
+  display: grid;
+  place-items: center;
+
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: #503522;
+  color: #ffbd80;
+}
+
+.fk-ce-author {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+
+  font-size: 11px;
+  color: #c3a58c;
+}
+
+.fk-ce-author strong {
+  color: #f4dcc6;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* NAVIGATION */
+
+.fk-ce-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.fk-ce-controls button {
+  display: grid;
+  place-items: center;
+
+  width: 27px;
+  height: 27px;
+  padding: 0;
+
+  border: 1px solid #65452f;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #ffad55;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.fk-ce-controls button:hover {
+  background: #503522;
+}
+
+/* ROTATION PROGRESS BAR */
+
+.fk-ce-progress-track {
+  height: 3px;
+  width: 100%;
+  margin-top: 10px;
+
+  border-radius: 10px;
+  background: #493020;
+  overflow: hidden;
+}
+
+.fk-ce-progress {
+  height: 100%;
+  width: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #d98135,
+    #ffb96f
+  );
+
+  border-radius: inherit;
+
+  transform-origin: left;
+  animation: fk-ce-progress linear forwards;
+}
+
+.fk-ce-review-count {
+  text-align: right;
+  font-size: 10px;
+  color: #bda795;
+  margin-top: 6px;
+}
+
+/* ACCESSIBILITY */
+
+.fk-ce-section button:focus-visible,
+.fk-ce-section a:focus-visible {
+  outline: 2px solid #ffad55;
+  outline-offset: 4px;
+}
+
+/* ANIMATIONS */
+
+@keyframes fk-ce-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fk-ce-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* TABLET */
+
+@media (max-width: 950px) {
+  .fk-ce-container {
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .fk-ce-left h2 {
+    font-size: 23px;
+  }
+
+  .fk-ce-review {
+    padding: 16px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .fk-ce-section {
+    padding: 20px 14px;
+  }
+
+  .fk-ce-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .fk-ce-left {
+    text-align: center;
+  }
+
+  .fk-ce-summary {
+    justify-content: center;
+  }
+
+  .fk-ce-left h2 {
+    font-size: 22px;
+  }
+
+  .fk-ce-review {
+    min-height: 135px;
+    padding: 15px;
+  }
+
+  .fk-ce-message {
+    font-size: 14px;
+  }
+
+  .fk-ce-summary > strong {
+    font-size: 29px;
+  }
+
+  .fk-ce-review-count {
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fk-ce-review {
+    animation: none;
+  }
+
+  .fk-ce-progress-track {
+    display: none;
+  }
+
+  .fk-ce-controls button,
+  .fk-ce-view-all {
+    transition: none;
+  }
+}

@@ -281,3 +281,143 @@ main.fka-page {
 @media (prefers-reduced-motion: reduce) {
   .fka-page .fka-primary, .fka-page .fka-secondary { transition: none; }
 }
+
+/* MISSION, VISION & IMPACT */
+
+.fka-three-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.fka-three-grid .fka-mission-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.fka-three-grid .fka-mission-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(80, 45, 20, 0.08);
+}
+
+.fka-mission-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 18px;
+  background: #fff2e4;
+  border-radius: 14px;
+  font-size: 26px;
+}
+
+.fka-three-grid .fka-mission-card h3 {
+  margin: 0 0 12px;
+}
+
+.fka-three-grid .fka-mission-card p {
+  margin: 0;
+  line-height: 1.8;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .fka-three-grid {
+    gap: 16px;
+  }
+
+  .fka-three-grid .fka-mission-card {
+    padding: 20px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .fka-three-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================
+   MINIMAL ABOUT FOODKINDL INTRODUCTION
+===================================== */
+
+.fka-simple-nav {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 20px 0 28px;
+}
+
+.fka-simple-nav .fka-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #e3cdbd;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.fka-simple-nav .fka-back:hover {
+  color: #ff8954;
+}
+
+/* INTRODUCTION */
+
+.fka-introduction {
+  position: relative;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+
+  background: linear-gradient(
+    110deg,
+    rgba(255, 137, 84, 0.07),
+    transparent
+  );
+
+  border-left: 3px solid #ff8954;
+  border-radius: 0 12px 12px 0;
+}
+
+.fka-introduction p {
+  max-width: 1050px;
+  margin: 0 0 14px;
+  color: #e5d8cd;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.85;
+}
+
+.fka-introduction p:last-child {
+  margin-bottom: 0;
+}
+
+.fka-introduction strong {
+  color: #ff9c69;
+  font-weight: 700;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .fka-simple-nav {
+    padding: 16px 0 20px;
+  }
+
+  .fka-introduction {
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .fka-introduction p {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+}

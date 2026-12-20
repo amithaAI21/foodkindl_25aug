@@ -565,3 +565,27 @@ class AdminNotification(models.Model):
     def __str__(self):
 
         return self.title
+
+
+# =====================================================
+# FOODKINDL MEMBER PROXY MODEL
+# =====================================================
+
+class FoodKindlMember(Profile):
+
+    class Meta:
+        proxy = True
+        verbose_name = "FoodKindl Member"
+        verbose_name_plural = "FoodKindl Members"
+
+
+# =====================================================
+# RESTAURANT PARTNER PROXY MODEL
+# =====================================================
+
+class RestaurantPartner(Profile):
+
+    class Meta:
+        proxy = True
+        verbose_name = "Restaurant Partner"
+        verbose_name_plural = "Restaurant Partners"

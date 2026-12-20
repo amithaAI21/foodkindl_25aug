@@ -134,7 +134,7 @@ export default function DineOutDetails() {
         } else {
           setError(
             requestError.response?.data?.detail ||
-            "Unable to load the Dine Out invitation."
+            "Unable to load the Dine & Connect invitation."
           );
         }
       } finally {
@@ -224,12 +224,12 @@ export default function DineOutDetails() {
 
       setResponseMessage(
         action === "join"
-          ? "You joined this Dine Out."
+          ? "You joined this Dine & Connect."
           : action === "accept"
-            ? "You accepted this Dine Out invitation."
+            ? "You accepted this Dine & Coonect invitation."
             : invitation.visibility === "public"
-              ? "You left this Dine Out."
-              : "You declined this Dine Out invitation."
+              ? "You left this Dine & Connect."
+              : "You declined this Dine & Connect invitation."
       );
     } catch (requestError) {
       setResponseMessage(
@@ -295,7 +295,7 @@ export default function DineOutDetails() {
       <main className="dineout-details-page">
         <section className="dineout-details-card dineout-details-state">
           <span className="dineout-details-loader" />
-          <p>Loading Dine Out invitation…</p>
+          <p>Loading Dine & Connect invitation…</p>
         </section>
       </main>
     );
@@ -308,7 +308,7 @@ export default function DineOutDetails() {
         <section className="dineout-details-card dineout-details-state">
           <p className="dineout-details-error">{error}</p>
           <Link to="/dine-out" className="dineout-details-button">
-            Return to Dine Out
+            Return to Dine & Connect
           </Link>
         </section>
       </main>
@@ -433,8 +433,8 @@ export default function DineOutDetails() {
   return (
     <main className="dineout-details-page">
       <div className="dineout-details-card dineout-details-shell">
-        <nav className="dineout-details-actions" aria-label="Dine Out navigation">
-          <Link to="/dine-out" className="dineout-back-link">← Back to Dine Out</Link>
+        <nav className="dineout-details-actions" aria-label="Dine & Connect navigation">
+          <Link to="/dine-out" className="dineout-back-link">← Back to Dine & Connect</Link>
           <Link to="/food-invites" className="dineout-my-invites">My invitations <span aria-hidden="true">↗</span></Link>
         </nav>
         <header className="dineout-details-header">
@@ -679,12 +679,12 @@ export default function DineOutDetails() {
               <strong className={`response-${currentResponseStatus}`}>
                 {currentResponseStatus.charAt(0).toUpperCase() + currentResponseStatus.slice(1)}
               </strong>
-              <span>Choose whether you’d like to join this Dine Out.</span>
+              <span>Choose whether you’d like to join this Dine & Connect.</span>
             </div>
 
             <div className="dineout-response-actions">
               <button type="button" className="accept" disabled={responding || responseStatus === "accepted" || isFull} onClick={() => respond("accept")}>
-                <Check size={18} /> {responding ? "Saving..." : responseStatus === "accepted" ? "Accepted" : isFull ? "Dine Out is full" : "Accept invitation"}
+                <Check size={18} /> {responding ? "Saving..." : responseStatus === "accepted" ? "Accepted" : isFull ? "Dine & Connect is full" : "Accept invitation"}
               </button>
               <button type="button" className="decline" disabled={responding || responseStatus === "declined"} onClick={() => respond("decline")}>
                 <X size={18} /> {responseStatus === "declined" ? "Declined" : "Decline invitation"}
@@ -696,7 +696,7 @@ export default function DineOutDetails() {
         {isPublic && !isHost && (
           <section className="dineout-response-panel">
             <div>
-              <h2>Join this Dine Out</h2>
+              <h2>Join this Dine & Connect</h2>
 
               <strong
                 className={
@@ -710,7 +710,7 @@ export default function DineOutDetails() {
                 {hasJoinedPublicEvent
                   ? "You are joining"
                   : isFull
-                    ? "Dine Out is full"
+                    ? "Dine & Connect is full"
                     : `${maximumGuests - acceptedGuests} place${maximumGuests - acceptedGuests === 1 ? "" : "s"} available`
                 }
               </strong>
@@ -725,7 +725,7 @@ export default function DineOutDetails() {
                   onClick={() => respond("decline")}
                 >
                   <X size={18} />
-                  {responding ? "Please wait..." : "Leave Dine Out"}
+                  {responding ? "Please wait..." : "Leave Dine & Connect"}
                 </button>
               ) : (
                 <button
@@ -737,8 +737,8 @@ export default function DineOutDetails() {
                   {responding
                     ? "Joining..."
                     : isFull
-                      ? "Dine Out is full"
-                      : `Join Dine Out (${acceptedGuests}/${maximumGuests})`
+                      ? "Dine & Connect is full"
+                      : `Join Dine & Connect (${acceptedGuests}/${maximumGuests})`
                   }
                 </button>
               )}
@@ -748,7 +748,7 @@ export default function DineOutDetails() {
 
         {isHost && (
           <p className="dineout-response-message">
-            You are hosting this Dine Out. The maximum guest count does not include you.
+            You are hosting this Dine & Connect. The maximum guest count does not include you.
           </p>
         )}
 

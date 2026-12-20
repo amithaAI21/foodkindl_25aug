@@ -287,6 +287,8 @@ INSTALLED_APPS = [
     "dineout",
 
     "foodwalk",
+    "investors",
+     "testimonials",
 
 ]
 

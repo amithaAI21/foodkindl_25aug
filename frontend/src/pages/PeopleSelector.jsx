@@ -92,7 +92,7 @@ export default function PeopleSelector({
   maxSelections = null,
   label = "Invite FoodKindl members",
   helperText =
-    "Add people here. The invite is sent when you click Create Dine Out.",
+    "Add people here. The invite is sent when you click Create Dine & Connect.",
 }) {
   const [
     people,
@@ -676,7 +676,7 @@ export default function PeopleSelector({
           }{" "}
           added. Click{" "}
           <strong>
-            Create Dine Out
+            Create Dine & Connect
           </strong>{" "}
           to send the invitation.
         </div>

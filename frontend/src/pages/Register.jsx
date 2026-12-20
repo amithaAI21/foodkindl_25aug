@@ -5,12 +5,15 @@ import {
   EyeOff,
   Mail,
   Users,
+  Store,
+  ArrowLeft,
+  ChefHat,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../api";
-import "../styles/register.css";
+
 
 function getError(error, fallback) {
   const data = error?.response?.data;
@@ -37,7 +40,7 @@ function getError(error, fallback) {
   }
 
   if (error?.message === "Network Error") {
-    return "Unable to connect to the FoodKindl server.";
+    return "Unable to connect to the server.";
   }
 
   return error?.message && !error?.response
@@ -47,6 +50,7 @@ function getError(error, fallback) {
 
 export default function Register() {
   const { register } = useAuth();
+  const [memberSelected, setMemberSelected] = useState(false);
 
   const [form, setForm] = useState({
     full_name: "",
@@ -210,76 +214,36 @@ export default function Register() {
     }
   }
 
+  if (!memberSelected) return (
+    <main className="fk-join">
+      <div className="fk-join-wrap">
+        <Link className="fk-join-back" to="/"><ArrowLeft size={18}/> Back to Homepage</Link>
+        <header><h1>Choose your account type</h1></header>
+        <section className="fk-join-card"><Users size={32}/><div><h2>Join as a Member</h2><p>Meet people, cook together and discover new food experiences.</p><button onClick={() => setMemberSelected(true)}>Create a Free Account <ArrowRight size={17}/></button></div></section>
+        <section className="fk-join-card fk-join-partner"><Store size={32}/><div><h2>Join as a Restaurant Partner</h2><p>Reach new diners, manage bookings and grow your business.</p><Link to="/partners">Become a Partner <ArrowRight size={17}/></Link></div></section>
+        <p className="fk-join-login">Already have an account? <Link to="/login">Log in</Link></p>
+      </div>
+      <style>{`
+        .fk-join{min-height:85vh;background:radial-gradient(ellipse at top,#352014,#100b08 65%);color:#fff5eb;padding:20px 24px 40px}.fk-join *{box-sizing:border-box}.fk-join-wrap{max-width:760px;margin:auto}.fk-join-back{display:inline-flex;align-items:center;gap:8px;color:#ff9a59;text-decoration:none;font-size:14px}.fk-join header{text-align:center;padding:20px 0}.fk-join header svg,.fk-join-card>svg,.fk-join h1 span{color:#ff873e}.fk-join h1{font-size:clamp(27px,4vw,42px);line-height:1.15;margin:10px 0}.fk-join p{color:#d4c5b8;line-height:1.5;margin:8px 0 16px}.fk-join-card{display:flex;align-items:flex-start;gap:20px;background:#21170f;border:1px solid #69432b;border-radius:18px;padding:24px;margin-bottom:16px}.fk-join-card>svg{flex-shrink:0}.fk-join-card>div{flex:1;min-width:0}.fk-join-card h2{font-size:23px;margin:0}.fk-join-card button,.fk-join-card a{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;padding:12px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.fk-join-card button{background:#ff873e;color:#160c06;border:1px solid #ff873e}.fk-join-partner{background:#19120e}.fk-join-card a{border:1px solid #ff873e;color:#ff873e}.fk-join-login{text-align:center}.fk-join-login a{color:#ff873e}.fk-join :focus-visible{outline:2px solid #ff873e;outline-offset:4px}@media(max-width:520px){.fk-join{padding:14px}.fk-join-card{padding:16px;gap:12px}.fk-join-card h2{font-size:19px}}
+      `}</style>
+    </main>
+  );
+
   return (
-    <main className="register-page">
+    <main className="register-page fk-register-v2">
+      <div className="fk-reg-top"><Link to="/"><ArrowLeft size={17}/> Back to Homepage</Link></div>
       <section className="register-shell">
-        {/* LEFT SIDE */}
-        <aside className="register-story">
-          <div className="register-story-content">
-            <span className="register-story-pill">
-              FOODKINDL CONNECT
-            </span>
-
-            <h1>Meet people through food.</h1>
-
-            <p>
-              Discover people nearby, cook together,
-              dine out and build real friendships
-              through shared food experiences.
-            </p>
-
-            <div className="register-story-points">
-              <article>
-                <span className="register-story-icon">
-                  <Users size={18} aria-hidden="true" />
-                </span>
-
-                <div>
-                  <strong>Meet through food</strong>
-                  <p>
-                    Discover people, Food Invites,
-                    Cook Together, Dine Out and Food Walks.
-                  </p>
-                </div>
-              </article>
-
-              <article>
-                <span className="register-story-icon">
-                  <Mail size={18} aria-hidden="true" />
-                </span>
-
-                <div>
-                  <strong>Connect with confidence</strong>
-                  <p>
-                    Create your account, verify your email,
-                    and start connecting through FoodKindl.
-                  </p>
-                </div>
-              </article>
-            </div>
-          </div>
-        </aside>
-
-        {/* RIGHT SIDE */}
         <section className="register-form-panel">
           <div className="register-form-card">
             <div className="register-form-header">
-              <span className="register-eyebrow">
-                {accountCreated
-                  ? "ACCOUNT CREATED"
-                  : "CREATE YOUR ACCOUNT"}
-              </span>
-
+              {!accountCreated && <button type="button" onClick={() => setMemberSelected(false)} disabled={loading} style={{background:"transparent",border:0,color:"#ff873e",cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6,marginBottom:12}}><ArrowLeft size={16}/> Account options</button>}
               <h2>
                 {accountCreated
-                  ? "Welcome to FoodKindl!"
-                  : "Create your FoodKindl account"}
+                  ? "Account created!"
+                  : "Create your account"}
               </h2>
 
-              <p>
-                Meet people nearby and build real
-                connections through food.
-              </p>
+
             </div>
 
             {accountCreated ? (
@@ -509,7 +473,7 @@ export default function Register() {
                 <button type="submit" disabled={loading}>
                   {loading
                     ? "Creating account..."
-                    : "Create FoodKindl Account"}
+                    : "Create Account"}
 
                   {!loading && (
                     <ArrowRight
@@ -525,7 +489,7 @@ export default function Register() {
             <div className="register-partner-link">
               <span>Own or manage a restaurant?</span>
 
-              <Link to="/register/restaurant">
+              <Link to="/partners">
                 Register as a Restaurant Partner
                 <ArrowRight
                   size={14}
@@ -542,6 +506,15 @@ export default function Register() {
           </div>
         </section>
       </section>
+      <style>{`
+.fk-register-v2{width:100%;min-height:calc(100dvh - 64px);padding:16px clamp(16px,4vw,56px) 32px;background:radial-gradient(ellipse at 12% 15%,#352014,#100c09 65%);color:#fff4e5;box-sizing:border-box;font-family:inherit}
+.fk-register-v2 *{box-sizing:border-box}.fk-register-v2 a{color:#ffad76;text-decoration:none}.fk-register-v2 a:hover{text-decoration:underline}.fk-register-v2 :focus-visible{outline:2px solid #ffad76;outline-offset:3px}
+.fk-register-v2 .fk-reg-top{max-width:540px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.fk-reg-top a{display:inline-flex;align-items:center;gap:7px;font-size:14px}.fk-reg-top strong{color:#ffad76;font-size:20px}
+.fk-register-v2 .register-shell{display:grid;grid-template-columns:minmax(0,1fr);max-width:540px;margin:0 auto;gap:20px;align-items:stretch;min-height:0;background:none;border:0;padding:0;box-shadow:none;width:100%;grid-template-rows:auto}
+.fk-register-v2 .register-eyebrow{display:block;color:#ffad76;font-size:11px;letter-spacing:1.6px;font-weight:700;margin:0 0 10px}.fk-register-v2 p{color:#dfc8b5;line-height:1.5;font-size:14px;margin:0 0 12px}
+.fk-register-v2 .register-form-panel{padding:0;min-width:0;display:block;background:none}.fk-register-v2 .register-form-card{width:100%;max-width:none;margin:0;background:#1c1510;border:1px solid #60402c;border-radius:22px;padding:24px 30px;box-shadow:none}.fk-register-v2 .register-form-header h2{font-size:clamp(25px,2.6vw,34px);line-height:1.13;letter-spacing:-.6px;margin:0 0 8px;color:#fff4e5}.fk-register-v2 form{display:grid;gap:11px}.fk-register-v2 form label{display:grid;gap:5px;font-size:13px;font-weight:600;color:#f1e0d2;margin:0}.fk-register-v2 input{width:100%;min-width:0;height:42px;border:1px solid #604b3b;border-radius:9px;background:#100c09;color:#fff4e5;padding:0 12px;font:inherit;font-weight:400}.fk-register-v2 input::placeholder{color:#ac9b8d}.fk-register-v2 small{font-size:11px;color:#cdbbae;font-weight:400}.fk-register-v2 .register-password-field{position:relative}.fk-register-v2 .register-password-field input{padding-right:44px}.fk-register-v2 .register-password-field button{position:absolute;right:4px;top:3px;width:36px;height:36px;display:grid;place-items:center;background:transparent;border:0;color:#d4c5b8;cursor:pointer;padding:0}.fk-register-v2 form button[type=submit]{display:flex;align-items:center;justify-content:center;gap:8px;min-height:45px;background:#ff873e;color:#201007;border:0;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;margin-top:3px}.fk-register-v2 button:disabled{opacity:.6;cursor:not-allowed}.fk-register-v2 .register-partner-link,.fk-register-v2 .register-login-link{border-top:1px solid #493427;padding-top:12px;margin-top:12px;font-size:13px;text-align:center;color:#dfc8b5}.fk-register-v2 .register-partner-link a{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:5px;font-weight:600}.fk-register-v2 .register-error,.fk-register-v2 .register-success{padding:12px;border-radius:9px;border:1px solid #80503a;background:#302016;color:#fff4e5;overflow-wrap:anywhere}.fk-register-v2 .register-error{color:#ffb5a3}.fk-register-v2 .register-success button{background:#ff873e;color:#201007;border:0;border-radius:8px;font-weight:600}
+@media(max-width:760px){.fk-register-v2 .register-shell{grid-template-columns:1fr}.fk-register-v2 .register-form-card{padding:20px}}
+`}</style>
     </main>
   );
 }

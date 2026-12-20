@@ -21,6 +21,8 @@ import AIRecipeSearch from "../components/AIRecipeSearch";
 import GroceryCompareOptions from "../components/GroceryCompareOptions";
 import "../styles/ai_kitchen.css";
 import "../styles/ai_kitchen_editorial.css";
+import ShareExperience from "../components/ShareExperience";
+
 
 // Separate, bookmarkable pages. In App.jsx, use path="/ai-kitchen/*".
 const KITCHEN_BASE = "/ai-kitchen";
@@ -276,6 +278,13 @@ function GuestDishSearch() {
               </div>
             </div>
           </div>
+          {recipe.steps.length > 0 && (
+            <div className="ak-pantry-shopping">
+              <Link className="ai-simple-back" to="/login">
+                Sign in to share your experience
+              </Link>
+            </div>
+          )}
         </article>
       )}
     </section>
@@ -870,6 +879,21 @@ function cleanGroceryName(rawValue) {
                     </section>
                   )}
                 </div>
+                {ingredientRecipe.steps?.length > 0 && (
+                  <div className="ak-pantry-shopping">
+                    {isGuest ? (
+                      <Link className="ai-simple-back" to="/login">
+                        Sign in to share your experience
+                      </Link>
+                    ) : (
+                      <ShareExperience
+                        feature="ai_kitchen"
+                        eligible={true}
+                        accessToken={localStorage.getItem("foodkindl_access")}
+                      />
+                    )}
+                  </div>
+                )}
               </article>
             )}
             </div>

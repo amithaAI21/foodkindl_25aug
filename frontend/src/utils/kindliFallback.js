@@ -4,7 +4,7 @@ export const KINDLI_SUGGESTIONS = [
   "How does Food Walk work?",
   "What is AI Kitchen?",
   "How do I Cook Together?",
-  "How does Dine Out work?",
+  "How does Dine & Connect work?",
   "What safety features are available?",
   "Investor and partnership enquiries",
 ];
@@ -96,7 +96,7 @@ export function getKindliFallbackReply(question) {
   if (
     /\b(dine out|dining out|shared dining|eat together)\b/.test(q)
   ) {
-    return "Dine Out helps members connect over meals at cafés and restaurants. Sign in to participate in social dining experiences.";
+    return "Dine & Connect helps members connect over meals at cafés and restaurants. Sign in to participate in social dining experiences.";
   }
 
   // FOODKINDL IS NOT A DATING APP
@@ -120,7 +120,7 @@ export function getKindliFallbackReply(question) {
   if (
     /\b(guests?|login|log in|sign in|sign up|signup|register|registration|account)\b/.test(q)
   ) {
-    return "You can explore Food Walk and the basic AI Kitchen features without signing up. Cook Together and Dine Out require an account to participate in social experiences.";
+    return "You can explore Food Walk and the basic AI Kitchen features without signing up. Cook Together and Dine & Connect require an account to participate in social experiences.";
   }
 
   // GREETINGS
@@ -129,7 +129,7 @@ export function getKindliFallbackReply(question) {
     /\b(hi|hello|hey)\b/.test(q) &&
     q.split(/\s+/).length < 4
   ) {
-    return "Hello! I'm Kindli, your FoodKindl guide. Ask me about our purpose, Food Walk, AI Kitchen, Cook Together, Dine Out, safety or partnerships.";
+    return "Hello! I'm Kindli, your FoodKindl guide. Ask me about our purpose, Food Walk, AI Kitchen, Cook Together, Dine & Connect, safety or partnerships.";
   }
 
   // ABOUT FOODKINDL
@@ -137,10 +137,10 @@ export function getKindliFallbackReply(question) {
   if (
     /\b(foodkindl|about|friends|friendship|connect|connections)\b/.test(q)
   ) {
-    return "FoodKindl is a food-first social platform that helps people discover food experiences and find opportunities for meaningful human connections through Food Walk, Cook Together, Dine Out and AI Kitchen. Visit About FoodKindl to learn about our mission.";
+    return "FoodKindl is a food-first social platform that helps people discover food experiences and find opportunities for meaningful human connections through Food Walk, Cook Together, Dine & Connect and AI Kitchen. Visit About FoodKindl to learn about our mission.";
   }
 
   // DEFAULT RESPONSE
 
-  return "I can answer common questions about FoodKindl, its purpose, Food Walk, AI Kitchen, Cook Together, Dine Out, community guidelines and investor enquiries. Try one of the suggested questions.";
+  return "I can answer common questions about FoodKindl, its purpose, Food Walk, AI Kitchen, Cook Together, Dine & Connect, community guidelines and investor enquiries. Try one of the suggested questions.";
 }

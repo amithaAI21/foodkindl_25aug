@@ -21,6 +21,7 @@ from rest_framework import (
 
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from testimonials.services import record_feature_experience
 
 
 # ============================================================
@@ -941,6 +942,8 @@ class AIRecipeGenerateView(APIView):
             recipe = generate_recipe(
                 query
             )
+
+            record_feature_experience(request.user, "ai_kitchen")
 
 
             print(

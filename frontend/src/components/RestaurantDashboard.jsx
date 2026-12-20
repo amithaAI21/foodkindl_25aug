@@ -69,7 +69,7 @@ export default function RestaurantDashboard({ restaurant: r, onClose, onChoose, 
         <h2 id="fk-detail-title">{r.name}</h2><p>{r.category || r.amenity || "Restaurant"}</p>
         <RestaurantSummary restaurant={r}/><p>{r.address || r.formattedAddress || r.location_label || "Address not provided"}</p>
         <div className="fk-detail-actions">
-          <button type="button" className="fk-plan" onClick={() => onChoose?.(r)}>Plan a Dine Out</button>
+          <button type="button" className="fk-plan" onClick={() => onChoose?.(r)}>Plan a Dine & Connect</button>
           <button type="button" onClick={() => onNavigate?.(r)}>Get directions ↗</button>
           {phone && <a href={`tel:${String(phone).replace(/[^+\d]/g, "")}`}>Call restaurant</a>}
           {website && <a href={website} target="_blank" rel="noreferrer">Website ↗</a>}
