@@ -499,6 +499,8 @@ export default function LandingPage() {
   const [learnLoading, setLearnLoading] = useState(true);
   const [learnError, setLearnError] = useState(false);
   const [failedVideoUrl, setFailedVideoUrl] = useState(null);
+  const [failedImageUrl, setFailedImageUrl] = useState(null);
+  const [imageRetry, setImageRetry] = useState(0);
 
   const [kindliOpen, setKindliOpen] = useState(false);
   const [showKindliLauncher, setShowKindliLauncher] = useState(false);
@@ -519,7 +521,9 @@ export default function LandingPage() {
   useEffect(() => {
     let mounted = true;
     const controllers = new Set();
-    const backend = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
+    const backend = (import.meta.env.VITE_BACKEND_URL?.trim() ||
+      (import.meta.env.DEV ? "http://127.0.0.1:8000" : "https://foodkindl-25aug-uns4.onrender.com"))
+      .replace(/\/+$/, "").replace(/\/api$/i, "");
     const endpoints = [
       [import.meta.env.VITE_HOMEPAGE_VIDEO_API_URL || `${backend}/api/website/homepage-video/`, "homepage"],
       [import.meta.env.VITE_LEARN_SHARE_API_URL || `${backend}/api/website/learn-share/`, "learn"],
@@ -531,7 +535,7 @@ export default function LandingPage() {
       await Promise.all(endpoints.map(async ([url, kind]) => {
         const controller = new AbortController();
         controllers.add(controller);
-        const timeout = window.setTimeout(() => controller.abort(), 20000);
+        const timeout = window.setTimeout(() => controller.abort(), 60000);
         try {
           const response = await fetch(url, { signal: controller.signal, cache: "no-store", headers: { Accept: "application/json" } });
           if (!response.ok) throw new Error(`Media request failed: ${response.status}`);
@@ -539,11 +543,13 @@ export default function LandingPage() {
           if (!mounted) return;
           if (kind === "homepage") setHomepageVideo(data.video || null);
           else {
-            setLearnShare(Array.isArray(data.content) ? data.content : []);
+            if (!Array.isArray(data.content)) throw new Error("Invalid editorial response");
+            setLearnShare(data.content);
             setLearnError(false);
           }
         } catch (error) {
           if (mounted && kind === "learn") setLearnError(true);
+          if (mounted) console.warn(`FoodKindl ${kind} media request failed`, error);
         } finally {
           window.clearTimeout(timeout);
           controllers.delete(controller);
@@ -972,9 +978,11 @@ export default function LandingPage() {
           key={position}
         >
           <div className="fk-editorial-media">
-            {item?.image_url ? (
+            {item?.image_url && failedImageUrl !== item.image_url ? (
               <img
+                key={`${item.image_url}-${imageRetry}`}
                 src={item.image_url}
+                onError={() => setFailedImageUrl(item.image_url)}
                 alt={item.title || "Local Flavours"}
                 loading="lazy"
                 decoding="async"
@@ -984,12 +992,20 @@ export default function LandingPage() {
                 <Utensils size={28} />
 
                 <span>
-                  {learnLoading
+                  {item?.image_url && failedImageUrl === item.image_url
+                    ? "Image temporarily unavailable"
+                    : learnLoading
                     ? "Loading..."
                     : learnError
                     ? "Temporarily unavailable"
                     : "Coming soon"}
                 </span>
+                {item?.image_url && failedImageUrl === item.image_url && (
+                  <button type="button" onClick={() => {
+                    setFailedImageUrl(null);
+                    setImageRetry((value) => value + 1);
+                  }}>Retry image</button>
+                )}
               </div>
             )}
           </div>
