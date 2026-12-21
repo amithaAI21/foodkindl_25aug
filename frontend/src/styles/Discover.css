@@ -1186,3 +1186,142 @@
     transition: none;
   }
 }
+
+
+/* =========================================
+   DISCOVER PAGE - REDUCED WIDTH
+========================================= */
+
+/* Main page */
+.discover-page {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Header */
+.discover-header {
+  width: 100%;
+  padding: 35px 24px 20px;
+  box-sizing: border-box;
+}
+
+.discover-header-inner {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Header title */
+.discover-header h1 {
+  max-width: 750px;
+}
+
+/* Header description */
+.discover-header p {
+  max-width: 650px;
+}
+
+/* Switch wrapper */
+.discover-switch-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 20px;
+  box-sizing: border-box;
+}
+
+/* Main discover content */
+.discover-content {
+  width: calc(100% - 48px);
+  max-width: 1100px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Community page */
+.discover-content > .community-page,
+.discover-content .community-page,
+.discover-content > .app-page {
+  width: 100% !important;
+  max-width: 1100px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+/* Community embedded */
+.discover-content .community-page-embedded {
+  width: 100% !important;
+  max-width: 1100px !important;
+  margin: 0 auto !important;
+}
+
+/* Community hero */
+.discover-page .community-page .fk-community-hero,
+
+/* Community toolbar */
+.discover-page .community-page .fk-community-toolbar,
+
+/* Community status */
+.discover-page .community-page .fk-status-area,
+
+/* Community content */
+.discover-page .community-page .fk-community-content {
+  width: 100% !important;
+  max-width: 1100px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* Community feed */
+.discover-page .community-page .fk-feed-column {
+  min-width: 0 !important;
+}
+
+/* Sidebar */
+.discover-page .community-page .fk-community-sidebar {
+  min-width: 0 !important;
+}
+
+/* Remove unnecessary separator width */
+.discover-content::before {
+  max-width: 1100px;
+  width: 100%;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1150px) {
+  .discover-content {
+    width: calc(100% - 40px);
+  }
+
+  .discover-header-inner {
+    max-width: 100%;
+  }
+
+  .discover-switch-wrapper {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .discover-header {
+    padding: 25px 15px 18px;
+  }
+
+  .discover-content {
+    width: calc(100% - 24px);
+  }
+
+  .discover-switch-wrapper {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}

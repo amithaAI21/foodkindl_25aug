@@ -3,34 +3,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { loadGoogleMaps } from "../components/googleMaps";
 import api from "../api";
-import "./FoodWalkDashboard.css";
+import "./FoodJourney.css";
+import { observeStops, projectOnRoute, metres, RETURN_RADIUS, pointOf, formatTravelTime, googleDirectionsUrl, filterAlongRoute, paginateRestaurants } from "./foodWalkLogic.mjs";
 import FoodWalkVoiceAssistant from "../components/FoodWalkVoiceAssistant";
 
 const MAX_STOPS = 4;
+const EMPTY_COORDINATES = [];
 
-function toPoint(place) {
-  const lat = Number(place?.latitude ?? place?.lat);
-  const lng = Number(place?.longitude ?? place?.lng);
+const toPoint = pointOf;
 
-  if (
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lng) ||
-    Math.abs(lat) > 90 ||
-    Math.abs(lng) > 180
-  ) {
-    return null;
-  }
-
-  return { lat, lng };
-}
-
-function readableTime(minutes) {
-  const value = Math.max(0, Math.round(Number(minutes) || 0));
-  const hours = Math.floor(value / 60);
-  const mins = value % 60;
-
-  return hours ? `${hours} hr ${mins} min` : `${mins} min`;
-}
+const readableTime = formatTravelTime;
 
 function decodePolyline(encoded) {
   if (!encoded || typeof encoded !== "string") return [];
@@ -260,10 +242,17 @@ function GoogleJourneyMap({
   const liveOverlays = useRef([]);
 
   const [ready, setReady] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [follow, setFollow] = useState(true);
+  useEffect(() => { if (navigationActive) setFollow(true); }, [navigationActive]);
+  // Keep the map inline when enlarged. Never lock the document scroll.
+  useEffect(() => { if (ready) map.current?.setOptions({gestureHandling:"cooperative"}); }, [ready]);
   const [mapError, setMapError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
+    let observer = null;
+    let dragListener = null;
 
     loadGoogleMaps()
       .then((gm) => {
@@ -273,14 +262,25 @@ function GoogleJourneyMap({
           center: { lat: 12.9716, lng: 77.5946 },
           zoom: 12,
           streetViewControl: false,
-          mapTypeControl: false,
-          fullscreenControl: true,
+          mapTypeControl: true,
+          fullscreenControl: false,
+          gestureHandling: "cooperative",
           zoomControl: true,
           ...(import.meta.env.VITE_GOOGLE_MAP_ID
             ? { mapId: import.meta.env.VITE_GOOGLE_MAP_ID }
             : {}),
         });
 
+        dragListener = map.current.addListener("dragstart", () => setFollow(false));
+        if (typeof ResizeObserver !== "undefined") {
+          observer = new ResizeObserver(() => {
+            if (!map.current || !container.current?.clientWidth || !container.current?.clientHeight) return;
+            const center = map.current.getCenter();
+            gm.event.trigger(map.current, "resize");
+            if (center) map.current.setCenter(center);
+          });
+          observer.observe(container.current);
+        }
         setReady(true);
       })
       .catch((error) => {
@@ -291,6 +291,8 @@ function GoogleJourneyMap({
 
     return () => {
       cancelled = true;
+      observer?.disconnect();
+      dragListener?.remove();
 
       overlays.current.forEach((object) => {
         object.setMap?.(null);
@@ -397,10 +399,10 @@ function GoogleJourneyMap({
       );
     });
 
-    if (!bounds.isEmpty()) {
-      map.current.fitBounds(bounds, 55);
+    if (!bounds.isEmpty() && !navigationActive) {
+      map.current.fitBounds(bounds, container.current?.clientWidth < 600 ? 32 : 55);
     }
-  }, [ready, coordinates, chosen, navigationPoints]);
+  }, [ready, coordinates, chosen, navigationPoints, navigationActive]);
 
   // Keep the GPS marker separate so GPS updates do not redraw or refit the route.
   useEffect(() => {
@@ -447,8 +449,8 @@ function GoogleJourneyMap({
       liveOverlays.current.push(circle);
     }
 
-    map.current.panTo(live);
-    if (navigationActive) {
+    if (follow && navigationActive) {
+      map.current.panTo(live);
       const heading = live.heading != null && Number.isFinite(Number(live.heading))
         ? Number(live.heading)
         : routeBearing(live, navigationPoints.length > 1
@@ -461,30 +463,24 @@ function GoogleJourneyMap({
         map.current.setHeading?.(heading);
         map.current.setTilt?.(35);
       }
-      map.current.setZoom(Math.max(map.current.getZoom() || 0, 17));
+      if ((map.current.getZoom() || 0) < 13) map.current.setZoom(17);
     }
-  }, [ready, live, navigationActive, navigationPoints, coordinates]);
+  }, [ready, live, navigationActive, navigationPoints, coordinates, follow]);
 
   return (
     <div
-      className="fj-google-map-wrap"
-      style={{ width: "100%", minHeight: 440 }}
+      className="fj-map-container"
     >
+      <div className="fj-map-toolbar"><button type="button" onClick={()=>{setFollow(true);if(live&&map.current){map.current.panTo(live);map.current.setZoom(17);}else if(map.current){const gm=window.google.maps,b=new gm.LatLngBounds();plannedRoutePoints(coordinates).forEach(p=>b.extend(p));if(!b.isEmpty())map.current.fitBounds(b,32);}}}>{navigationActive ? follow ? "Following GPS" : "Recenter GPS" : "Fit route"}</button><button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Smaller map":"Enlarge map"}</button></div>
       {mapError && (
-        <p className="fw-error" role="alert">
+        <p className="fj-error" role="alert">
           {mapError}
         </p>
       )}
 
       <div
         ref={container}
-        className="fj-google-map"
-        style={{
-          height: "min(65vh, 620px)",
-          minHeight: 440,
-          width: "100%",
-          borderRadius: 18,
-        }}
+        className={"fj-map-canvas"+(expanded?" fj-map-expanded":"")}
         aria-label="FoodKindl Google route map"
       />
     </div>
@@ -517,10 +513,13 @@ export default function FoodJourney({
   const travelMode =
     inputTravelMode ?? plan.travelMode ?? "car";
 
-  const places = inputPlaces ?? plan.places ?? [];
-
+  const rawPlaces = inputPlaces ?? plan.places;
   const routeCoordinates =
-    inputCoordinates ?? plan.routeCoordinates ?? [];
+    inputCoordinates ?? plan.routeCoordinates ?? EMPTY_COORDINATES;
+  // Recheck eligibility in the journey too, including plans created by older versions.
+  const places = useMemo(() => filterAlongRoute(rawPlaces, routeCoordinates)
+    .map(p => ({...p, routeMinutes: Math.round(p.route_progress * Number(travelMinutes || 0) / 100)})),
+    [rawPlaces, routeCoordinates, travelMinutes]);
 
   const mealPreference =
     inputMealPreference ?? plan.mealPreference ?? "";
@@ -528,15 +527,21 @@ export default function FoodJourney({
   const foodWish = inputFoodWish ?? plan.foodWish ?? "";
 
   const [ids, setIds] = useState(() =>
-    (inputIds || plan.selectedIds || []).map(String)
+    (inputIds || plan.selectedIds || []).map(String).filter(id => places.some(p => String(p.id) === id))
   );
 
   const [departure, setDeparture] = useState(() =>
     new Date().toTimeString().slice(0, 5)
   );
   const [placeQuery, setPlaceQuery] = useState("");
+  const [restaurantPage,setRestaurantPage] = useState(1);
 
   const [navigation, setNavigation] = useState(false);
+  const [statuses, setStatuses] = useState({});
+  const [returnId, setReturnId] = useState(null);
+  const stateRef = useRef({});
+  const observationsRef = useRef({});
+  const previousAlongRef = useRef(null);
   const [live, setLive] = useState(null);
   const [gpsError, setGpsError] = useState("");
   const [routeError, setRouteError] = useState("");
@@ -566,7 +571,34 @@ export default function FoodJourney({
     [places, ids]
   );
 
-  const selectedKey = selected.map((place) => place.id).join(",");
+  const baseline = useMemo(() => plannedRoutePoints(routeCoordinates), [routeCoordinates]);
+  const pending = useMemo(() => selected.filter(p => (statuses[String(p.id)] || "pending") === "pending"), [selected,statuses]);
+  const nextStop = pending.find(p => String(p.id) === returnId) || pending[0] || null;
+  const nextKey = nextStop ? String(nextStop.id) : "destination";
+  const nextPoint = useMemo(() => toPoint(nextStop), [nextStop]);
+
+  useEffect(() => {
+    if (!navigation || !live) return;
+    const result = observeStops({live,path:baseline,stops:selected,statuses:stateRef.current,
+      observations:observationsRef.current,previousAlong:previousAlongRef.current,returnId,activeId:nextStop?.id ?? null});
+    observationsRef.current=result.observations;
+    previousAlongRef.current=result.along;
+    if (JSON.stringify(result.statuses) !== JSON.stringify(stateRef.current)) {
+      stateRef.current=result.statuses;setStatuses(result.statuses);
+      if(returnId && result.statuses[returnId] !== "pending")setReturnId(null);
+    }
+  },[live,navigation,baseline,selected,returnId,nextStop]);
+
+  function changeStopStatus(id,status) {
+    const key=String(id);
+    const next={...stateRef.current,[key]:status};
+    stateRef.current=next;setStatuses(next);delete observationsRef.current[key];
+    if(returnId===key&&status!=="pending")setReturnId(null);
+  }
+  function returnToStop(p) {
+    if(!live || metres(live,toPoint(p)) > RETURN_RADIUS || Number(live.accuracy)>80) return;
+    changeStopStatus(p.id,"pending");setReturnId(String(p.id));
+  }
 
   const filteredPlaces = useMemo(() => {
     const query = placeQuery.trim().toLocaleLowerCase();
@@ -578,6 +610,9 @@ export default function FoodJourney({
         .some((value) => String(value).toLocaleLowerCase().includes(query))
     );
   }, [places, placeQuery]);
+
+  const restaurantPageInfo = useMemo(()=>paginateRestaurants(filteredPlaces,restaurantPage),[filteredPlaces,restaurantPage]);
+  useEffect(()=>setRestaurantPage(1),[placeQuery]);
 
   const totalMinutes =
     Number(travelMinutes) +
@@ -592,25 +627,10 @@ export default function FoodJourney({
     return points.length ? points[points.length - 1] : null;
   }, [routeCoordinates]);
 
-  const stopPoints = useMemo(
-    () => selected.map(toPoint).filter(Boolean),
-    [selected]
-  );
-
-  // User-selected fallback: Bike uses car-road routing (DRIVE).
-  // These are driving directions, not verified bicycle-safe directions.
-  const isBicycle = ["bike", "bicycle", "cycling"].includes(String(travelMode).toLowerCase());
-  const backendMode = {
-    walk: "WALK",
-    walking: "WALK",
-    bike: "DRIVE",
-    bicycle: "DRIVE",
-    cycling: "DRIVE",
-    motorcycle: "TWO_WHEELER",
-    scooter: "TWO_WHEELER",
-    car: "DRIVE",
-    driving: "DRIVE",
-  }[String(travelMode).toLowerCase()] || "WALK";
+  // The planning screen labels "bike" as Motorbike. Use the corresponding route mode.
+  const isBicycle = ["bicycle","cycling"].includes(String(travelMode).toLowerCase());
+  const backendMode = {walk:"WALK",walking:"WALK",bike:"TWO_WHEELER",motorbike:"TWO_WHEELER",
+    motorcycle:"TWO_WHEELER",scooter:"TWO_WHEELER",bicycle:"DRIVE",cycling:"DRIVE",car:"DRIVE",driving:"DRIVE"}[String(travelMode).toLowerCase()] || "WALK";
   const calculateRoute = useCallback(
     async (startPoint) => {
       if (!startPoint || !destinationPoint) {
@@ -632,17 +652,17 @@ export default function FoodJourney({
       setRouteInfo(null);
       setNavigationPoints([]);
       setSpokenInstruction("");
+      setCurrentNavigationPrompt(null);
       stepIndexRef.current = 0;
       spokenStepRef.current = -1;
 
       try {
-        // Routes API: calculate one segment per food stop.
+        // Routes API: calculate only the next pending stop or final destination.
         // Public Food Walk endpoint: same route and step response shape
         // without requiring a Dine Out login.
-        const pointsToVisit = [
-          ...stopPoints,
-          destinationPoint,
-        ];
+        const target = nextPoint || destinationPoint;
+        if (nextStop && !nextPoint) throw new Error("The next food stop has no valid location. Skip it or edit your route.");
+        const pointsToVisit = [target];
 
         let currentPoint = startPoint;
         const fullPath = [];
@@ -731,7 +751,7 @@ export default function FoodJourney({
         }
       }
     },
-    [backendMode, destinationPoint, stopPoints]
+    [backendMode, destinationPoint, nextPoint, nextKey, destination]
   );
 
   // Start or stop GPS tracking.
@@ -748,6 +768,8 @@ export default function FoodJourney({
       setNavigationPoints([]);
       setSpokenInstruction("");
       setCurrentNavigationPrompt(null);
+      observationsRef.current={};
+      previousAlongRef.current=null;
       return;
     }
 
@@ -763,13 +785,14 @@ export default function FoodJourney({
     lastRerouteAtRef.current = 0;
 
     const watchId = navigator.geolocation.watchPosition(
-      ({ coords }) => {
+      ({ coords, timestamp }) => {
         const point = {
           lat: coords.latitude,
           lng: coords.longitude,
           accuracy: coords.accuracy,
           heading: coords.heading,
           speed: coords.speed,
+          timestamp,
         };
 
         liveRef.current = point;
@@ -795,15 +818,14 @@ export default function FoodJourney({
     };
   }, [navigation]);
 
-  // Build the first route immediately. While navigating, refresh it after
-  // 250 m of movement or when GPS shows the user is 75 m off the route.
-  // The first route starts even with coarse GPS; a 45-second minimum interval
-  // and accuracy check prevent excessive or unstable Google Routes requests.
+  // Route to the next pending target, refreshing immediately when the target changes.
+  // Otherwise only request a fresh route when GPS is reliably off that route.
   useEffect(() => {
-    if (!navigation || !live || !destinationPoint || loadingRoute) return;
+    if (!navigation || !live || !destinationPoint) return;
 
-    const key = `${backendMode}:${selectedKey}`;
+    const key = `${backendMode}:${nextKey}`;
     const planChanged = routeKeyRef.current !== key;
+    if (loadingRoute && !planChanged) return;
     const previousOrigin = lastRouteOriginRef.current;
     const accuracy = Number(live.accuracy);
     const needsFirstRoute = !previousOrigin;
@@ -820,9 +842,10 @@ export default function FoodJourney({
     const offRouteMeters = distanceFromRouteMeters(live, path);
     const enoughTimePassed = Date.now() - lastRerouteAtRef.current >= 45000;
     const retryFailedRoute = Boolean(routeError && !routeInfo && enoughTimePassed);
+    if (!nextStop && distanceMeters(live, destinationPoint) < 30 && accuracy <= 35) { setCurrentNavigationPrompt({title:"Destination reached", meters:0}); return; }
     const shouldRefresh = planChanged || needsFirstRoute || retryFailedRoute ||
       (enoughTimePassed && accuracy <= 150 &&
-        (movedMeters >= 250 || offRouteMeters >= 75));
+        (movedMeters >= 35 && offRouteMeters >= Math.max(75, accuracy + 25)));
 
     if (!shouldRefresh) return;
 
@@ -833,7 +856,8 @@ export default function FoodJourney({
     live,
     destinationPoint,
     backendMode,
-    selectedKey,
+    nextKey,
+    nextStop,
     calculateRoute,
     loadingRoute,
     routeInfo,
@@ -857,7 +881,12 @@ export default function FoodJourney({
     while (i < steps.length && !steps[i]?.endPoint) i += 1;
     if (i >= steps.length) return;
     let meters = distanceMeters(live, steps[i].endPoint);
-    while (meters <= 30 && i < steps.length - 1) {
+    const currentProjection = projectOnRoute(live,navigationPoints);
+    const hasPassedManeuver = step => {
+      const end = projectOnRoute(step?.endPoint,navigationPoints);
+      return currentProjection && end && currentProjection.distance < Math.max(35, Number(live.accuracy)) && currentProjection.along > end.along + Math.max(40,Number(live.accuracy));
+    };
+    while ((meters <= 30 || hasPassedManeuver(steps[i])) && i < steps.length - 1) {
       i += 1;
       while (i < steps.length && !steps[i]?.endPoint) i += 1;
       if (i >= steps.length) break;
@@ -877,11 +906,14 @@ export default function FoodJourney({
       spokenStepRef.current = stepIndexRef.current;
       setSpokenInstruction(nextStep.text || maneuverTitle(nextStep));
     }
-  }, [live, navigation, routeInfo]);
+  }, [live, navigation, routeInfo, navigationPoints]);
 
 
   function toggle(id) {
     const value = String(id);
+    if (!places.some(p => String(p.id) === value)) return;
+    if (navigation && stateRef.current[value] && stateRef.current[value] !== "pending") return;
+    if (!navigation && stateRef.current[value]) changeStopStatus(value,"pending");
 
     setIds((previous) =>
       previous.includes(value)
@@ -903,280 +935,159 @@ export default function FoodJourney({
     calculateRoute(liveRef.current);
   }
 
+  const modeLabel = isBicycle ? "Bicycle (car route)" :
+    ({walking:"Walking",walk:"Walking",bike:"Motorbike",motorbike:"Motorbike",motorcycle:"Motorbike",car:"Car",driving:"Car",drive:"Car"}[String(travelMode).toLowerCase()] || String(travelMode));
+  const turnTitle = currentNavigationPrompt?.title || (loadingRoute ? "Finding your route…" : "Follow the highlighted route");
+  const turnDistance = currentNavigationPrompt?.meters;
+  const directions = routeInfo?.directions || [];
+  const targetName = nextStop?.name || destination;
+  const navigationUrl = googleDirectionsUrl({destination:nextStop||destinationPoint||destination,mode:travelMode,navigation:true});
+  const statusTitle = {pending:"Selected",visited:"Reached",passed:"Passed nearby",skipped:"Skipped"};
+
   return (
-    <main className="fj-google-page">
-      <header className="fj-new-header">
-        <div>
-          <b>
-            Food<span>Kindl</span>
-          </b>
-          <small>YOUR FOOD JOURNEY</small>
-        </div>
+    <main className="fj-guide-page">
+      <div className="fj-guide-shell">
+        <header className="fj-guide-header">
+          <div className="fj-guide-title">
+            <span className="fj-guide-kicker">FOOD WALK</span>
+            <h1>Your food journey</h1>
+            <p className="fj-route-line"><span className="fj-route-pin" aria-hidden="true"/> <span>{origin}</span> <span className="fj-route-arrow" aria-hidden="true">→</span> <span>{destination}</span></p>
+          </div>
+          <button type="button" className="fj-secondary fj-edit-route" onClick={()=>navigate("/food-walk")}>← Edit route</button>
+        </header>
 
-        <button onClick={() => navigate("/food-walk")}>
-          ← Edit route
-        </button>
-      </header>
+        <section className="fj-guide-metrics" aria-label="Journey summary">
+          <div><small>Travel time</small><strong>{readableTime(travelMinutes)}</strong></div>
+          <div><small>With food stops</small><strong>{readableTime(totalMinutes)}</strong></div>
+          <div><small>Food stops</small><strong>{navigation ? pending.length+" remaining" : selected.length+" selected"}</strong></div>
+          <div><small>Travel mode</small><strong>{modeLabel}</strong></div>
+        </section>
 
-      <div className="fj-title">
-        <h1>Your food journey</h1>
-        <p>
-          📍 {origin} → {destination}
-        </p>
-      </div>
+        <div className="fj-guide-layout">
+          <div className="fj-guide-main">
+            <section className="fj-guide-card fj-route-card">
+              <header className="fj-section-heading">
+                <div><h2>Route &amp; navigation</h2><p>{navigation ? "Follow your current route to the next stop." : "Review the route and start when you’re ready."}</p></div>
+                <span className={"fj-status-pill"+(navigation?" fj-status-live":"")}><span aria-hidden="true"/> {navigation?"Live navigation":"Route planned"}</span>
+              </header>
+              {isBicycle&&<p className="fj-error" role="note">This bicycle plan uses car-road directions and travel estimates. Check local cycling rules and road signs before riding.</p>}
 
-      <div className="fj-summaries">
-        <div>
-          <small>TRAVEL</small>
-          <b>{readableTime(travelMinutes)}</b>
-        </div>
-
-        <div>
-          <small>WITH STOPS</small>
-          <b>{readableTime(totalMinutes)}</b>
-        </div>
-
-        <div>
-          <small>FOOD STOPS</small>
-          <b>{selected.length} selected</b>
-        </div>
-
-        <div>
-          <small>TRAVEL MODE</small>
-          <b>{isBicycle ? "Bike (car-road route)" : travelMode}</b>
-        </div>
-      </div>
-
-      <div className="fj-journey-body">
-        <div className="fj-journey-map-col">
-          {isBicycle && (
-            <p className="fw-error" role="note">
-              Bike is using car-road directions as requested. This route may include
-              roads unsuitable or prohibited for bicycles, and its ETA is for cars.
-              Check road signs and local cycling rules before riding.
-            </p>
-          )}
-          <GoogleJourneyMap
-            coordinates={routeCoordinates}
-            chosen={selected}
-            live={navigation ? live : null}
-            navigationPoints={navigationPoints}
-            navigationActive={navigation}
-          />
-
-          {navigation && (
-            <section
-              aria-live="polite"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 14,
-                margin: "12px 0",
-                padding: "14px 18px",
-                border: "1px solid #8b452d",
-                borderRadius: 14,
-                color: "#fff",
-                background: "linear-gradient(120deg, #542618, #2b160f)",
-              }}
-            >
-              <span aria-hidden="true" style={{ fontSize: 28, color: "#ff7548" }}>
-                {currentNavigationPrompt?.title?.toLowerCase().includes("left") ? "↰" :
-                  currentNavigationPrompt?.title?.toLowerCase().includes("right") ? "↱" : "↑"}
-              </span>
-              <div>
-                <strong style={{ display: "block", fontSize: 20 }}>
-                  {currentNavigationPrompt?.title ||
-                    (loadingRoute ? "Finding your route…" : "Follow the highlighted route")}
-                </strong>
-                <small style={{ display: "block", opacity: 0.85, marginTop: 3 }}>
-                  {currentNavigationPrompt?.meters != null
-                    ? currentNavigationPrompt.meters < 1000
-                      ? `In about ${Math.max(10, Math.round(currentNavigationPrompt.meters / 10) * 10)} m`
-                      : `In about ${(currentNavigationPrompt.meters / 1000).toFixed(1)} km`
-                    : "Your map follows your current location. Follow road signs and the highlighted route."}
-                </small>
+              <div className={"fj-target-card"+(navigation?" fj-target-active":"")} aria-live="polite">
+                <div className="fj-target-icon" aria-hidden="true">{nextStop?"●":"⚑"}</div>
+                <div className="fj-target-text">
+                  <small>{nextStop?"Next food stop":"Final destination"}</small>
+                  <h3>{targetName}</h3>
+                  <p>{navigation&&nextStop&&live?(metres(live,toPoint(nextStop))/1000).toFixed(2)+" km away (straight line)":navigation&&routeInfo?readableTime(routeInfo.duration/60)+" estimated travel":"Choose your stops before starting, or travel directly."}</p>
+                </div>
+                {navigation&&nextStop&&<div className="fj-target-actions">
+                  <button type="button" className="fj-success" onClick={()=>changeStopStatus(nextStop.id,"visited")}>Mark reached</button>
+                  <button type="button" className="fj-secondary" onClick={()=>changeStopStatus(nextStop.id,"skipped")}>Skip</button>
+                </div>}
               </div>
+
+              {navigation&&selected.filter(p=>statuses[String(p.id)]==="passed").map(p=><div className="fj-passed-card" key={p.id}>
+                <div><b>Passed · {p.name}</b><small>{live?Math.round(metres(live,toPoint(p)))+" m away · Return is optional":"Return is optional"}</small></div>
+                <button type="button" className="fj-secondary" disabled={!live||metres(live,toPoint(p))>RETURN_RADIUS||Number(live.accuracy)>80} onClick={()=>returnToStop(p)}>Go back</button>
+              </div>)}
+
+              <div className="fj-primary-actions">
+                <button type="button" className={navigation?"fj-secondary fj-stop-navigation":"fj-primary"} onClick={()=>setNavigation(value=>!value)}>
+                  {navigation?"■ Stop live navigation":"▶ Start live navigation"}
+                </button>
+                <a className="fj-secondary fj-google-link" href={navigationUrl} target="_blank" rel="noopener noreferrer">Navigate in Google Maps ↗</a>
+              </div>
+
+              {gpsError&&<p className="fj-error" role="alert">{gpsError}</p>}
+              {routeError&&<p className="fj-error" role="alert">{routeError}</p>}
+
+              <GoogleJourneyMap coordinates={routeCoordinates} chosen={navigation?pending:selected}
+                live={navigation?live:null} navigationPoints={navigationPoints} navigationActive={navigation}/>
+
+              {navigation&&<div className="fj-turn-card" aria-live="polite">
+                <span className="fj-turn-icon" aria-hidden="true">{turnTitle.toLowerCase().includes("left")?"↰":turnTitle.toLowerCase().includes("right")?"↱":"↑"}</span>
+                <div>
+                  <strong>{turnTitle}</strong>
+                  <small>{turnDistance!=null?turnDistance<1000?`In about ${Math.max(10,Math.round(turnDistance/10)*10)} m`:`In about ${(turnDistance/1000).toFixed(1)} km`:"Follow road signs and the highlighted route."}</small>
+                </div>
+              </div>}
+
+              {navigation&&<div className="fj-gps-row">
+                <span role="status"><span className="fj-gps-dot" aria-hidden="true"/> {live?"GPS active":"Waiting for GPS"}{live?.accuracy!=null?` · ±${Math.round(live.accuracy)} m`:""}</span>
+                <button type="button" className="fj-secondary" onClick={updateRouteFromCurrentLocation} disabled={!live||loadingRoute}>{loadingRoute?"Calculating…":"↻ Update route"}</button>
+              </div>}
+              <p className="fj-route-note">Google Maps can guide you turn by turn. Return to FoodKindl to mark a stop reached or skip it.</p>
             </section>
-          )}
 
-          <div className="fj-navbar">
-            <button
-              type="button"
-              className="fw-build"
-              onClick={() => setNavigation((value) => !value)}
-            >
-              {navigation
-                ? "■ Stop live navigation"
-                : "▶ Start live navigation"}
-            </button>
+            <div className="fj-guide-card fj-voice-card">
+              <FoodWalkVoiceAssistant navigationActive={navigation} instruction={spokenInstruction}
+                onStopNavigation={()=>setNavigation(false)} onUpdateRoute={updateRouteFromCurrentLocation}/>
+            </div>
 
-            <span>
-              {navigation
-                ? "GPS tracking is active"
-                : "Start navigation from your current location"}
-            </span>
+            {navigation&&routeInfo&&<section className="fj-guide-card fj-live-card">
+              <div className="fj-section-heading"><div><h2>Next leg</h2><p>Current route to {nextStop?"the next food stop":"your destination"}</p></div></div>
+              <div className="fj-leg-metrics"><div><small>Distance</small><strong>{(routeInfo.distance/1000).toFixed(1)} km</strong></div>
+                <div><small>Travel time</small><strong>{readableTime(routeInfo.duration/60)}</strong></div></div>
+              <details className="fj-directions">
+                <summary>Route directions {directions.length>0&&<span>{directions.length} steps</span>}</summary>
+                {directions.length?<ol>{directions.map((step,index)=><li key={index}>
+                  <span>{step.text}</span>{step.distance>0&&<small>{step.distance} m</small>}
+                </li>)}</ol>:<p>Route available. Detailed instructions weren't returned.</p>}
+              </details>
+            </section>}
           </div>
 
-          {navigation && (
-            <div style={{ marginTop: 12 }}>
-              <button
-                type="button"
-                onClick={updateRouteFromCurrentLocation}
-                disabled={!live || loadingRoute}
-              >
-                {loadingRoute
-                  ? "Calculating route..."
-                  : "↻ Update route from here"}
-              </button>
-            </div>
-          )}
+          <aside className="fj-guide-sidebar">
+            <section className="fj-guide-card fj-itinerary-card">
+              <header className="fj-section-heading fj-sidebar-heading">
+                <h2>Your itinerary</h2><span className="fj-count-pill">{selected.length}/{MAX_STOPS}</span>
+              </header>
+              <ol className="fj-timeline">
+                <li><span className="fj-timeline-dot fj-timeline-end">A</span><div><small>Start</small><b>{origin}</b></div></li>
+                {selected.map((p,i)=>{
+                  const state = statuses[String(p.id)] || "pending";
+                  const isNext = nextStop&&String(nextStop.id)===String(p.id);
+                  return <li key={p.id} className={navigation&&isNext?"fj-timeline-active":""}>
+                    <span className={"fj-timeline-dot fj-timeline-"+state}>{state==="visited"?"✓":state==="skipped"?"–":i+1}</span>
+                    <div><b>{p.name}</b><small>{navigation?statusTitle[state]:"About "+formatTravelTime(p.routeMinutes)+" into the trip"}</small></div>
+                  </li>;
+                })}
+                <li><span className="fj-timeline-dot fj-timeline-end">B</span><div><small>Destination</small><b>{destination}</b></div></li>
+              </ol>
+              {!selected.length&&<p className="fj-muted fj-itinerary-hint">No food stops selected. Add one below or continue directly.</p>}
+              <label className="fj-departure-label" htmlFor="fj-departure">Departure time</label>
+              <input className="fj-input" id="fj-departure" type="time" value={departure} onChange={event=>setDeparture(event.target.value)}/>
+              {(mealPreference||foodWish)&&<p className="fj-craving"><span>Craving</span><b>{[mealPreference,foodWish].filter(Boolean).join(" · ")}</b></p>}
+              <button type="button" className="fj-secondary fj-full-width" onClick={()=>navigate("/food-walk")}>Plan another Food Walk →</button>
+            </section>
 
-          {live?.accuracy != null && (
-            <p style={{ fontSize: 13, opacity: 0.8 }}>
-              GPS accuracy: approximately{" "}
-              {Math.round(live.accuracy)} metres.
-            </p>
-          )}
-
-          <FoodWalkVoiceAssistant
-            navigationActive={navigation}
-            instruction={spokenInstruction}
-            onStopNavigation={() => setNavigation(false)}
-            onUpdateRoute={updateRouteFromCurrentLocation}
-          />
-
-          {gpsError && (
-            <p className="fw-error" role="alert">
-              {gpsError}
-            </p>
-          )}
-
-          {routeError && (
-            <p className="fw-error" role="alert">
-              {routeError}
-            </p>
-          )}
-
-          {navigation && routeInfo && (
-            <div className="fj-live-summary">
-              <b>
-                {(routeInfo.distance / 1000).toFixed(1)} km
-                {" · "}
-                {readableTime(routeInfo.duration / 60)}
-              </b>
-
-              <p>
-                Route refreshes as you move and when GPS detects that you are off course.
-              </p>
-
-              <h3>Route directions</h3>
-
-              {routeInfo.directions.length ? (
-                <ol>
-                  {routeInfo.directions.map(
-                    (step, index) => (
-                      <li key={index}>
-                        {step.text}
-                        {step.distance > 0
-                          ? ` · ${step.distance} m`
-                          : ""}
-                      </li>
-                    )
-                  )}
-                </ol>
-              ) : (
-                <p>
-                  Route is available. Detailed turn
-                  instructions were not returned.
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-
-        <aside className="fj-journey-sidebar">
-          <h2>Plan your stops</h2>
-
-          <p>
-            Choose up to four food stops. The route will be
-            recalculated when your selection changes.
-          </p>
-
-          <label className="fw-field">
-            Departure time
-            <input
-              type="time"
-              value={departure}
-              onChange={(event) =>
-                setDeparture(event.target.value)
-              }
-            />
-          </label>
-
-          {(mealPreference || foodWish) && (
-            <p className="fj-wish">
-              🍴 Your wish:{" "}
-              {[mealPreference, foodWish]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          )}
-
-          <input
-            type="search"
-            value={placeQuery}
-            onChange={(event) => setPlaceQuery(event.target.value)}
-            placeholder="Search restaurants, e.g. Nandhana Palace Dasarahalli"
-            aria-label="Search food stops"
-            style={{ width: "100%", margin: "0 0 12px", padding: "10px 12px" }}
-          />
-
-          {filteredPlaces.length ? (
-            filteredPlaces.map((place) => (
-              <article
-                key={place.id}
-                className="fj-stop-row"
-              >
-                <div>
-                  <b>{place.name}</b>
-
-                  <small>
-                    {place.category || "Food stop"}
-                    {" · "}
-                    About {place.routeMinutes || "?"} min
-                    into the trip
-                  </small>
+            <details className="fj-guide-card fj-browse-card" open={!navigation}>
+              <summary className="fj-section-heading fj-browse-heading">
+                <div><h2>Plan your stops</h2><p>{filteredPlaces.length} restaurants along your route</p></div>
+                <span className="fj-chevron" aria-hidden="true"/>
+              </summary>
+              <div className="fj-browse-inner">
+                <input className="fj-input" type="search" value={placeQuery} onChange={event=>setPlaceQuery(event.target.value)} placeholder="Search restaurants…" aria-label="Search food stops"/>
+                <div className="fj-result-range" role="status">{filteredPlaces.length?`Showing ${restaurantPageInfo.first}–${restaurantPageInfo.last} of ${restaurantPageInfo.total}`:"No matching restaurants"}</div>
+                <div className="fj-restaurant-list">
+                  {filteredPlaces.length?restaurantPageInfo.items.map(place=>{
+                    const state=statuses[String(place.id)]||"pending",chosen=ids.includes(String(place.id));
+                    return <article key={place.id} className={"fj-stop-row"+(chosen?" fj-stop-selected":"")}>
+                      <div><b>{place.name}</b><small>{place.category||"Food stop"} · {formatTravelTime(place.routeMinutes)} into trip</small></div>
+                      <button type="button" className={chosen?"fj-add-stop fj-selected-stop":"fj-add-stop"} disabled={navigation&&state!=="pending"} onClick={()=>toggle(place.id)}>
+                        {navigation&&state==="visited"?"Reached":navigation&&state==="passed"?"Passed":navigation&&state==="skipped"?"Skipped":chosen?"✓ Added":"+ Add"}
+                      </button>
+                    </article>;
+                  }):<p className="fj-empty">{placeQuery?"Try another restaurant name.":"No restaurants were returned on this route. You can continue to your destination."}</p>}
                 </div>
-
-                <button
-                  className={
-                    ids.includes(String(place.id))
-                      ? "chosen"
-                      : ""
-                  }
-                  onClick={() => toggle(place.id)}
-                >
-                  {ids.includes(String(place.id))
-                    ? "✓ Selected"
-                    : "+ Add"}
-                </button>
-              </article>
-            ))
-          ) : (
-            <p>
-              {placeQuery
-                ? `No food stops match “${placeQuery}”. Try a shorter name.`
-                : "No food stops were returned for this route. Try building the route again."}
-            </p>
-          )}
-
-          <button
-            className="fw-build"
-            onClick={() => navigate("/food-walk")}
-          >
-            Plan another Food Walk →
-          </button>
-        </aside>
+                {restaurantPageInfo.pageCount>1&&<nav className="fj-result-pages" aria-label="Restaurant pages">
+                  <button type="button" disabled={restaurantPageInfo.page<=1} aria-label="Previous restaurant page" onClick={()=>setRestaurantPage(restaurantPageInfo.page-1)}>‹</button>
+                  <span>Page {restaurantPageInfo.page} of {restaurantPageInfo.pageCount}</span>
+                  <button type="button" disabled={restaurantPageInfo.page>=restaurantPageInfo.pageCount} aria-label="Next restaurant page" onClick={()=>setRestaurantPage(restaurantPageInfo.page+1)}>›</button>
+                </nav>}
+              </div>
+            </details>
+          </aside>
+        </div>
       </div>
     </main>
   );

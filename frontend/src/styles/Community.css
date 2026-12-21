@@ -3403,3 +3403,59 @@
 .community-page .fk-article-error { font-size:13px; margin:6px 0; }
 .community-page .fk-article-meter progress { width:100%; height:6px; display:block; accent-color:#f46d3a; }
 .community-page .fk-article-meter { margin-bottom:12px; }
+
+/* =====================================
+   COMMUNITY FEED PAGINATION
+===================================== */
+
+.fk-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 28px 0 35px;
+}
+
+.fk-page-button {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(130, 95, 65, 0.3);
+  border-radius: 9px;
+  background: #fff;
+  color: #493322;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fk-page-button:hover:not(:disabled) {
+  background: #f5eadf;
+  border-color: #a66b3f;
+}
+
+.fk-page-button.active {
+  background: #75452b;
+  color: #fff;
+  border-color: #75452b;
+}
+
+.fk-page-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .fk-pagination {
+    gap: 5px;
+  }
+
+  .fk-page-button {
+    min-width: 35px;
+    height: 36px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+}

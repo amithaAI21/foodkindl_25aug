@@ -188,3 +188,220 @@
 @media (prefers-reduced-motion: reduce) {
   .fkn-inbox *, .fkn-inbox *::before, .fkn-inbox *::after { animation: none !important; transition: none !important; }
 }
+
+
+/* =========================================
+   FOODKINDL - COMPACT UPCOMING REMINDERS
+========================================= */
+
+.fkn-reminders {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+}
+
+.fkn-reminders .fkn-panel-heading {
+  margin-bottom: 12px;
+}
+
+.fkn-reminders .fkn-panel-heading h2 {
+  font-size: 20px;
+}
+
+.fkn-reminders .fkn-panel-heading p {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.fkn-reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fkn-reminders .fkn-reminder-card {
+  min-height: 0;
+  margin: 0;
+  padding: 11px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-left: 3px solid #ff9a61;
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.fkn-reminder-info {
+  min-width: 0;
+}
+
+.fkn-reminders .fkn-reminder-info h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.fkn-reminders .fkn-reminder-info p {
+  margin: 3px 0 0;
+  color: #b8a99d;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.fkn-reminders .fkn-reminder-card .fkn-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.fkn-reminders .fkn-reminder-card .fkn-detail {
+  min-height: 0;
+  padding: 5px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 760px) {
+  .fkn-reminders {
+    padding: 14px;
+  }
+
+  .fkn-reminders .fkn-reminder-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .fkn-reminders .fkn-reminder-card .fkn-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .fkn-reminders .fkn-reminder-card .fkn-detail {
+    font-size: 10px;
+  }
+}
+
+
+/* =========================================
+   COMPACT UPCOMING EVENT REMINDERS
+========================================= */
+
+.fkn-reminders {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+}
+
+.fkn-reminders .fkn-panel-heading {
+  margin-bottom: 12px;
+}
+
+.fkn-reminders .fkn-panel-heading h2 {
+  font-size: 20px;
+}
+
+.fkn-reminders .fkn-panel-heading p {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.fkn-reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fkn-reminders .fkn-reminder-card {
+  min-height: 0;
+  margin: 0;
+  padding: 11px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  border: 1px solid rgba(255,255,255,0.09);
+  border-left: 3px solid #ff9a61;
+  border-radius: 10px;
+
+  background: rgba(255,255,255,0.025);
+}
+
+.fkn-reminder-info {
+  min-width: 0;
+}
+
+.fkn-reminders .fkn-reminder-info h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.fkn-reminders .fkn-reminder-info p {
+  margin: 3px 0 0;
+  color: #b8a99d;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.fkn-reminders .fkn-reminder-card .fkn-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.fkn-reminders .fkn-reminder-card .fkn-detail {
+  min-height: 0;
+  padding: 5px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* READ STATUS */
+
+.fkn-reminders .fkn-reminder-read {
+  border-left-color: #668c70;
+}
+
+.fkn-reminders .fkn-reminder-read .fkn-detail:disabled {
+  color: #91b99b;
+  opacity: 0.85;
+  cursor: default;
+  background: transparent;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 760px) {
+  .fkn-reminders {
+    padding: 14px;
+  }
+
+  .fkn-reminders .fkn-reminder-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .fkn-reminders .fkn-reminder-card .fkn-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .fkn-reminders .fkn-reminder-card .fkn-detail {
+    font-size: 10px;
+  }
+}

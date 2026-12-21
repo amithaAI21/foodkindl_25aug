@@ -7,6 +7,7 @@ import api from "../api";
 import { useInvitationNotifications } from "../context/InvitationNotifications";
 import { useAuth } from "../context/AuthContext";
 import PublicPosts from "../components/PublicPosts";
+import KindliAssistant from "../components/KindliAssistant";
 import "../styles/connect_dashboard.css";
 
 const API_BASE = (import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
@@ -176,10 +177,27 @@ export default function ConnectDashboard() {
             {stats.map(stat => <Link key={stat.to} to={stat.to}><strong>{loading || stat.value == null ? "—" : stat.value}</strong><span>{stat.name}</span></Link>)}
           </section>
 
-          <section className="fkd-feed" aria-label="Community stories">
-            {/* Keep the real posting, viewing, reacting, sharing and moderation flows in PublicPosts. */}
-            <div className="fkd-feed-content"><PublicPosts /></div>
-          </section>
+          
+<section className="fkd-feed" aria-label="Community stories">
+  <div className="fkd-feed-heading">
+    <div>
+      <h2>Community Stories</h2>
+      <p>Discover what people are sharing about food.</p>
+    </div>
+
+    <Link to="/discover" className="fkd-view-all">
+      View all stories <ArrowUpRight size={16} />
+    </Link>
+  </div>
+
+  <div className="fkd-feed-content">
+    <PublicPosts
+      dashboardPreview={true}
+      randomLimit={5}
+    />
+  </div>
+</section>
+
         </main>
 
         <aside className="fkd-right" aria-label="Your community and experiences">
@@ -230,6 +248,7 @@ export default function ConnectDashboard() {
           <section className="fkd-planet"><Leaf size={24}/><div><h2>People &amp; planet</h2><p>Eat consciously. Connect meaningfully.</p></div></section>
         </aside>
       </div>
+      <KindliAssistant />
     </div>
   );
 }

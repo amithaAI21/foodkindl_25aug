@@ -34,6 +34,7 @@ import "../styles/Community.css";
 /* ============================================================
    REACTIONS
 ============================================================ */
+const POSTS_PER_PAGE = 5;
 
 const REACTIONS = [
   {
@@ -223,6 +224,9 @@ export default function Community({
   const [posts, setPosts] =
     useState([]);
 
+  // Pagination state belongs inside the Community component.
+  const [currentPage, setCurrentPage] = useState(1);
+
   const [myPosts, setMyPosts] =
     useState([]);
 
@@ -307,6 +311,18 @@ export default function Community({
   const selectedMedia = image || video;
   const [videoCheck, setVideoCheck] = useState(null);
   const [mediaError, setMediaError] = useState("");
+  const [expandedMedia, setExpandedMedia] = useState(null);
+  useEffect(() => {
+    if (!expandedMedia) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setExpandedMedia(null);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [expandedMedia]);
+
   const videoReady = Boolean(video && videoCheck?.file === video && videoCheck.valid);
   const checkingVideo = Boolean(video && videoCheck?.file !== video);
 
@@ -1649,6 +1665,26 @@ export default function Community({
     return topicMatches && searchMatches;
   });
 
+  const totalPages = Math.ceil(
+  visibleFeed.length / POSTS_PER_PAGE
+);
+
+const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+
+const paginatedFeed = visibleFeed.slice(
+  startIndex,
+  startIndex + POSTS_PER_PAGE
+);
+
+const pageNumbers = Array.from(
+  { length: totalPages },
+  (_, index) => index + 1
+);
+
+useEffect(() => {
+  setCurrentPage(1);
+}, [searchQuery, selectedTrendingTopic, activeTab]);
+
 
   /* ==========================================================
      POST CARD
@@ -1853,22 +1889,45 @@ export default function Community({
           post.image) && (
 
           <div className="fk-post-media">
-
-            <img
-              src={getMediaUrl(
-                post.image_url ||
-                  post.image
-              )}
-              alt={
-                post.title ||
-                "FoodKindl community post"
-              }
-              className="fk-post-image"
-              loading="lazy"
-            />
-
-            <div className="fk-media-overlay" />
-
+            <button
+              type="button"
+              className="fk-media-thumbnail-button"
+              aria-label={`View image: ${post.title || "FoodKindl community post"}`}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setExpandedMedia({
+                  type: "image",
+                  url: getMediaUrl(post.image_url || post.image),
+                  alt: post.title || "FoodKindl community post",
+                });
+              }}
+              style={{
+                display: "block",
+                width: "min(100%, 280px)",
+                padding: 0,
+                border: 0,
+                borderRadius: 12,
+                overflow: "hidden",
+                background: "transparent",
+                cursor: "zoom-in",
+              }}
+            >
+              <img
+                src={getMediaUrl(post.image_url || post.image)}
+                alt={post.title || "FoodKindl community post"}
+                className="fk-post-image"
+                loading="lazy"
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: 180,
+                  maxHeight: 180,
+                  objectFit: "cover",
+                  borderRadius: 12,
+                }}
+              />
+            </button>
           </div>
         )}
 
@@ -1877,31 +1936,69 @@ export default function Community({
           post.video) && (
 
           <div className="fk-post-media">
-
-            <video
-              src={getMediaUrl(
-                post.video_url ||
-                  post.video
-              )}
-              className="fk-post-video"
-              controls
-              playsInline
-              preload="metadata"
-              onPlay={() =>
-                recordUniqueView(
-                  post
-                )
-              }
-              onClick={
-                (event) =>
-                  event.stopPropagation()
-              }
+            <button
+              type="button"
+              className="fk-media-thumbnail-button"
+              aria-label={`Play video: ${post.title || "FoodKindl community video"}`}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                recordUniqueView(post);
+                setExpandedMedia({
+                  type: "video",
+                  url: getMediaUrl(post.video_url || post.video),
+                  alt: post.title || "FoodKindl community video",
+                });
+              }}
+              style={{
+                position: "relative",
+                display: "block",
+                width: "min(100%, 280px)",
+                height: 180,
+                padding: 0,
+                border: 0,
+                borderRadius: 12,
+                overflow: "hidden",
+                background: "#111",
+                cursor: "zoom-in",
+              }}
             >
-              Your browser does
-              not support video
-              playback.
-            </video>
-
+              <video
+                src={getMediaUrl(post.video_url || post.video)}
+                className="fk-post-video"
+                muted
+                playsInline
+                preload="metadata"
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  pointerEvents: "none",
+                }}
+              />
+              <span
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "50%",
+                  top: "50%",
+                  transform: "translate(-50%, -50%)",
+                  display: "grid",
+                  placeItems: "center",
+                  width: 48,
+                  height: 48,
+                  borderRadius: "50%",
+                  color: "#fff",
+                  background: "rgba(0,0,0,.65)",
+                  fontSize: 22,
+                }}
+              >
+                ▶
+              </span>
+            </button>
           </div>
         )}
 
@@ -2888,13 +2985,66 @@ export default function Community({
             </div>
 
           ) : (
+            <>
+              <div className="fk-feed-list">
+                {paginatedFeed.map(renderFeedCard)}
+              </div>
 
-            <div className="fk-feed-list">
-              {visibleFeed.map(
-                renderFeedCard
+              {totalPages > 1 && (
+  <nav
+    className="fk-pagination"
+    aria-label="Community feed pages"
+  >
+    <button
+      type="button"
+      className="fk-page-button"
+      disabled={currentPage === 1}
+      onClick={() =>
+        setCurrentPage((page) => page - 1)
+      }
+    >
+      Previous
+    </button>
+
+    {pageNumbers.map((page) => (
+      <button
+        type="button"
+        key={page}
+        className={
+          currentPage === page
+            ? "fk-page-button active"
+            : "fk-page-button"
+        }
+        aria-current={
+          currentPage === page ? "page" : undefined
+        }
+        onClick={() => {
+          setCurrentPage(page);
+          document
+            .querySelector(".fk-feed-heading")
+            ?.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+        }}
+      >
+        {page}
+      </button>
+    ))}
+
+    <button
+      type="button"
+      className="fk-page-button"
+      disabled={currentPage === totalPages}
+      onClick={() =>
+        setCurrentPage((page) => page + 1)
+      }
+    >
+      Next
+    </button>
+              </nav>
               )}
-            </div>
-
+            </>
           )}
 
         </div>
@@ -2997,6 +3147,84 @@ export default function Community({
         </aside>
 
       </section>
+
+      {expandedMedia && (
+        <div
+          className="fk-media-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={expandedMedia.type === "image" ? "Expanded image" : "Video player"}
+          onClick={() => setExpandedMedia(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 20000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+            background: "rgba(0, 0, 0, .88)",
+          }}
+        >
+          <button
+            type="button"
+            aria-label="Close expanded media"
+            onClick={() => setExpandedMedia(null)}
+            style={{
+              position: "absolute",
+              top: 16,
+              right: 20,
+              zIndex: 1,
+              width: 44,
+              height: 44,
+              border: 0,
+              borderRadius: "50%",
+              color: "#fff",
+              background: "rgba(255,255,255,.16)",
+              fontSize: 30,
+              lineHeight: 1,
+              cursor: "pointer",
+            }}
+          >
+            ×
+          </button>
+
+          {expandedMedia.type === "image" ? (
+            <img
+              src={expandedMedia.url}
+              alt={expandedMedia.alt}
+              onClick={(event) => event.stopPropagation()}
+              style={{
+                display: "block",
+                maxWidth: "min(1100px, 92vw)",
+                maxHeight: "88vh",
+                width: "auto",
+                height: "auto",
+                objectFit: "contain",
+                borderRadius: 10,
+                boxShadow: "0 12px 48px rgba(0,0,0,.45)",
+              }}
+            />
+          ) : (
+            <video
+              src={expandedMedia.url}
+              controls
+              autoPlay
+              playsInline
+              onClick={(event) => event.stopPropagation()}
+              style={{
+                display: "block",
+                width: "min(1100px, 92vw)",
+                maxHeight: "88vh",
+                background: "#000",
+                borderRadius: 10,
+              }}
+            >
+              Your browser does not support video playback.
+            </video>
+          )}
+        </div>
+      )}
 
     </PageTag>
   );
