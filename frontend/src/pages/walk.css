@@ -1,0 +1,354 @@
+.foodwalk3 {
+  --o: #ff861f;
+  --edge: #a96738;
+  background: radial-gradient(at top right, #381b0d, transparent 50%), #120704;
+  color: #ffefd9;
+  min-height: 100dvh;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  color-scheme: dark;
+}
+.foodwalk3 * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.foodwalk3 [hidden] {
+  display: none !important;
+}
+.foodwalk3 .wwrap {
+  max-width: 1640px;
+  margin: auto;
+  padding: 0 1.4vw 36px;
+}
+.foodwalk3 :is(h1, h2, h3, .brand) {
+  font:
+    bold clamp(24px, 2.3vw, 38px)/1.12 Georgia,
+    serif;
+  margin: 8px 0;
+  color: #fff2de;
+  overflow-wrap: anywhere;
+}
+.foodwalk3 h2 {
+  font-size: clamp(22px, 2vw, 32px);
+}
+.foodwalk3 h3 {
+  font-size: 21px;
+}
+.foodwalk3 :is(button, input, select, .wcta, header a:not(.brand)) {
+  background: #190b06;
+  border: 1px solid #c58b56;
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #fff4e5;
+  max-width: 100%;
+  font: inherit;
+  min-height: 43px;
+}
+.foodwalk3 :is(button, a, summary, select) {
+  cursor: pointer;
+}
+.foodwalk3 :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+}
+.foodwalk3 button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.foodwalk3 button:not(:disabled):hover,
+.foodwalk3 a:hover {
+  border-color: var(--o);
+  color: #ffb76e;
+}
+.foodwalk3 :focus-visible {
+  outline: 3px solid #ffc273;
+  outline-offset: 2px;
+}
+.foodwalk3 .wcta,
+.foodwalk3 button[aria-pressed="true"] {
+  background: linear-gradient(#fc850c, #dc4c00);
+  border-color: var(--o);
+  font-weight: 700;
+  color: white;
+}
+.foodwalk3 svg {
+  width: 20px;
+  flex-shrink: 0;
+}
+.foodwalk3 .wrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.foodwalk3 .grow {
+  flex: 1 1 145px;
+}
+.foodwalk3 .brand {
+  justify-content: flex-start;
+  flex-basis: 280px;
+}
+.foodwalk3 .brand svg,
+.foodwalk3 .kind h1 svg {
+  color: var(--o);
+  width: 32px;
+  height: 32px;
+}
+.foodwalk3 header,
+.foodwalk3 nav {
+  border-bottom: 1px solid var(--edge);
+}
+.foodwalk3 nav button,
+.foodwalk3 nav button[aria-pressed="true"] {
+  background: transparent;
+  font: bold clamp(16px, 1.6vw, 23px) Georgia;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 4px solid transparent;
+}
+.foodwalk3 nav button[aria-pressed="true"] {
+  border-color: var(--o);
+}
+.foodwalk3 .wbox,
+.foodwalk3 .wm {
+  padding: clamp(12px, 1vw, 22px);
+  background: linear-gradient(125deg, #251108, #110605);
+  border: 1px solid #da8b40;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.foodwalk3 .wnear,
+.foodwalk3 .wplan {
+  display: grid;
+  grid-template-columns: minmax(185px, 17fr) 41fr 42fr;
+  gap: 14px;
+  margin-top: 14px;
+  align-items: start;
+}
+.foodwalk3 .wplan {
+  grid-template-columns: 69fr 31fr;
+}
+.foodwalk3 label {
+  display: block;
+  color: #f5d9b9;
+  font-weight: 500;
+}
+.foodwalk3 :is(label input:not([type="checkbox"], [type="radio"]), select) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.foodwalk3 input:is([type="checkbox"], [type="radio"]) {
+  min-height: 0;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+  accent-color: var(--o);
+}
+.foodwalk3 .filters,
+.foodwalk3 .kind {
+  display: grid;
+  gap: 16px;
+}
+.foodwalk3 .kind p {
+  padding: 16px;
+  background: #563124;
+  color: white;
+  border-radius: 16px;
+  margin: 0;
+}
+.foodwalk3 .kind .wcta {
+  font-size: 22px;
+  padding: 14px;
+}
+.foodwalk3 .chips button,
+.foodwalk3 .pill {
+  border-radius: 28px;
+  border-color: #fd9a39;
+}
+.foodwalk3 .wcard {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 8px 0;
+  padding: 9px 4px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--edge);
+}
+.foodwalk3 .wpick {
+  border: 2px solid var(--o);
+  border-radius: 12px;
+}
+.foodwalk3 .wname {
+  flex: 1;
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  gap: 5px;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  padding: 2px;
+}
+.foodwalk3 .wname strong {
+  font: bold 19px Georgia;
+  overflow-wrap: anywhere;
+}
+.foodwalk3 .wphoto {
+  width: 25%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 74px;
+  border-radius: 9px;
+  background: #442313;
+  color: #ffbc80;
+  overflow: hidden;
+}
+.foodwalk3 .wphoto img {
+  width: 100%;
+  height: 78px;
+  object-fit: cover;
+}
+.foodwalk3 .wphoto a {
+  font-size: 10px;
+}
+.foodwalk3 .pages {
+  gap: 4px;
+  justify-content: center;
+}
+.foodwalk3 .pages button {
+  padding: 6px 9px;
+  min-height: 36px;
+}
+.foodwalk3 .wm {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(#293036, #13191e);
+  height: clamp(290px, 29vw, 470px);
+  margin-bottom: 12px;
+}
+.foodwalk3 .wmCanvas {
+  position: absolute;
+  inset: 0;
+}
+
+.foodwalk3 .wmCanvas * {
+  box-sizing: content-box;
+}
+.foodwalk3 .wplan .wm {
+  height: clamp(175px, 15vw, 290px);
+  margin-top: 12px;
+}
+.foodwalk3 .controls label {
+  flex: 1 1 113px;
+}
+.foodwalk3 .meal {
+  border-bottom: 1px solid #844821;
+  padding: 4px 0;
+}
+.foodwalk3 .meal .wrow {
+  align-items: end;
+  font-size: 14px;
+  gap: 6px;
+}
+.foodwalk3 .meal .grow {
+  flex-basis: 106px;
+}
+.foodwalk3 .meal input[type="number"] {
+  width: 74px;
+}
+.foodwalk3 .meal .wphoto {
+  max-width: 90px;
+}
+.foodwalk3 small {
+  color: #e4c5a6;
+}
+.foodwalk3 details {
+  margin: 16px 0;
+}
+@media (max-width: 1100px) {
+  .foodwalk3 .wnear {
+    grid-template-columns: 1fr 1fr;
+  }
+  .foodwalk3 .filters {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .foodwalk3 .wplan {
+    grid-template-columns: 1fr 320px;
+  }
+}
+@media (max-width: 800px) {
+  .foodwalk3 .wplan,
+  .foodwalk3 .wnear {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .foodwalk3 .wwrap {
+    padding: 5px 10px 30px;
+  }
+  .foodwalk3 .wrow {
+    gap: 6px;
+  }
+  .foodwalk3 .filters label {
+    flex: 1 1 135px;
+  }
+  .foodwalk3 .wname strong {
+    font-size: 17px;
+  }
+  .foodwalk3 .wrow nav button,
+  .foodwalk3 nav button {
+    padding: 7px;
+  }
+  .foodwalk3 .wcard {
+    gap: 5px;
+  }
+  .foodwalk3 .kind {
+    gap: 10px;
+  }
+  .foodwalk3 .brand {
+    flex-basis: 100%;
+  }
+  .foodwalk3 .wphoto {
+    width: 21%;
+  }
+  .foodwalk3 .meal label {
+    flex: 1 1 95px;
+  }
+}
+.foodwalk3 .foodwalk-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-right: auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.foodwalk3 .foodwalk-logo img {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .foodwalk3 .foodwalk-logo img {
+    height: 36px;
+  }
+}
