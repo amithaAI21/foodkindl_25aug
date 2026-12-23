@@ -1,5 +1,6 @@
 import api from "../api";
 
+
 /* ============================================================
    FOOD WALK API BASE
 ============================================================ */
@@ -34,7 +35,9 @@ export async function call(action, body, signal) {
   }
 
   if (!res.data || typeof res.data !== "object") {
-    throw new Error("Check the Food Walk API base URL.");
+    throw new Error(
+      "Check the Food Walk API base URL."
+    );
   }
 
   return res.data;
@@ -81,12 +84,14 @@ export const mapsLink = (p) =>
 
 /* ============================================================
    GOOGLE MAPS JOURNEY NAVIGATION
-   WITH RESTAURANT AND DESTINATION PLACE IDS
+   PRESERVE START, RESTAURANTS AND DESTINATION PLACE IDS
 ============================================================ */
 
 export function navigate(start, end, stops, mode) {
 
-  // Extract Google Place IDs from selected restaurants
+  // ----------------------------------------------------------
+  // EXTRACT GOOGLE PLACE IDS FROM SELECTED RESTAURANTS
+  // ----------------------------------------------------------
 
   const ids = stops.map(
     (p) =>
@@ -97,14 +102,17 @@ export function navigate(start, end, stops, mode) {
   );
 
 
-  // Verify that every restaurant has a Google Place ID
+  // ----------------------------------------------------------
+  // CHECK WHETHER ALL RESTAURANTS HAVE GOOGLE PLACE IDS
+  // ----------------------------------------------------------
 
   const named =
     ids.length > 0 && ids.every(Boolean);
 
 
-  // Use restaurant names when Place IDs are available
-  // Otherwise use latitude and longitude
+  // ----------------------------------------------------------
+  // PRESERVE RESTAURANT NAMES AND JOURNEY ORDER
+  // ----------------------------------------------------------
 
   const way = stops.map((p) =>
     named && p.name
@@ -113,25 +121,50 @@ export function navigate(start, end, stops, mode) {
   );
 
 
-  // Generate Google Maps directions URL
+  // ----------------------------------------------------------
+  // GENERATE GOOGLE MAPS DIRECTIONS URL
+  // ----------------------------------------------------------
 
   return (
     "https://www.google.com/maps/dir/?" +
+
     new URLSearchParams({
+
       api: 1,
 
-      // Starting location
 
-      origin: coords(start),
+      // ------------------------------------------------------
+      // STARTING LOCATION
+      // Example: Nagasandra, Bengaluru
+      // ------------------------------------------------------
 
-      // Destination location
+      origin:
+        start.place_id && start.name
+          ? start.name
+          : coords(start),
+
+
+      // Preserve exact starting Google Place ID
+
+      ...(start.place_id
+        ? {
+            origin_place_id: start.place_id,
+          }
+        : {}),
+
+
+      // ------------------------------------------------------
+      // DESTINATION LOCATION
+      // Example: Gopalan Global Axis, Whitefield
+      // ------------------------------------------------------
 
       destination:
         end.place_id && end.name
           ? end.name
           : coords(end),
 
-      // Exact destination Google Place ID
+
+      // Preserve exact destination Google Place ID
 
       ...(end.place_id
         ? {
@@ -139,7 +172,10 @@ export function navigate(start, end, stops, mode) {
           }
         : {}),
 
-      // Exact restaurant Google Place IDs
+
+      // ------------------------------------------------------
+      // SELECTED RESTAURANT GOOGLE PLACE IDS
+      // ------------------------------------------------------
 
       ...(named
         ? {
@@ -147,7 +183,10 @@ export function navigate(start, end, stops, mode) {
           }
         : {}),
 
-      // Travel mode
+
+      // ------------------------------------------------------
+      // TRAVEL MODE
+      // ------------------------------------------------------
 
       travelmode: {
         car: "driving",
@@ -155,13 +194,17 @@ export function navigate(start, end, stops, mode) {
         walking: "walking",
       }[mode],
 
-      // Selected food stops in journey order
+
+      // ------------------------------------------------------
+      // RESTAURANTS IN SELECTED JOURNEY ORDER
+      // ------------------------------------------------------
 
       ...(way.length
         ? {
             waypoints: way.join("|"),
           }
         : {}),
+
     })
   );
 }

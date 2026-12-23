@@ -21,7 +21,8 @@ import {
 } from "./service";
 
 import WalkMap from "./WalkMaps";
-import Planner from "./Planner";
+import WalkLoader from "./WalkLoader";
+import Planner from "./Planner.jsx";
 
 import "./walk.css";
 
@@ -683,6 +684,7 @@ const storeKey = "foodkindl.walk.ids.v3";
 ============================================================ */
 
 export default function FoodWalkDashboard() {
+  const [visited, visit] = useState(false);
   const [plan, set] = useState(false);
 
   const [saved, show] = useState(false);
@@ -726,7 +728,7 @@ export default function FoodWalkDashboard() {
      SAVE RESTAURANT OR MULTIPLE STOPS
   ========================================================== */
 
-  function save(places, mode = "walking") {
+  function save(places, mode = "walking", end, start) {
     const ids = places.map((p) => p.id);
 
     persist(
@@ -734,6 +736,8 @@ export default function FoodWalkDashboard() {
         {
           ids,
           mode,
+          originId: start?.place_id || undefined,
+          destinationId: end?.place_id || undefined,
         },
 
         ...list.filter(
@@ -754,6 +758,19 @@ export default function FoodWalkDashboard() {
         ids: x.ids,
       });
 
+      if (x.destinationId) {
+        const params = new URLSearchParams({
+          api: 1, destination: "place_id:" + x.destinationId,
+          destination_place_id: x.destinationId,
+          ...(x.originId ? { origin: "place_id:" + x.originId, origin_place_id: x.originId } : {}),
+          waypoints: places.map(p => p.name).join("|"),
+          travelmode: {car:"driving",walking:"walking",bike:"two-wheeler"}[x.mode],
+        });
+        if (places.every(p => p.id.startsWith("google-")))
+          params.set("waypoint_place_ids",places.map(p => p.id.slice(7)).join("|"));
+        window.location.assign("https://www.google.com/maps/dir/?" + params);
+        return;
+      }
       const url =
         places.length === 1
           ? mapsLink(places[0])
@@ -918,7 +935,7 @@ export default function FoodWalkDashboard() {
 
           <button
             aria-pressed={plan}
-            onClick={() => set(true)}
+            onClick={() => { visit(true); set(true); }}
           >
             <MapIcon />
             Food Trails
@@ -944,10 +961,11 @@ export default function FoodWalkDashboard() {
 
         <div hidden={!plan}>
 
-          <Planner
-            save={save}
-            active={plan}
-          />
+          {visited && (
+            <WalkLoader title="Food Trails">
+              <Planner save={save} active={plan} />
+            </WalkLoader>
+          )}
 
         </div>
 

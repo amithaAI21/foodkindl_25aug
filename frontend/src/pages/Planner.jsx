@@ -1,3 +1,5 @@
+import { resolveOrigin } from "./origin.mjs";
+import { hasAxis, officeName, validAxis } from "./office.mjs";
 import React, { useEffect, useState, useRef } from "react";
 import { Mic, Send, Sparkles } from "lucide-react";
 import { call, errorText, navigate, mapsLink } from "./service";
@@ -15,8 +17,8 @@ import {
   departure,
   atTime,
 } from "./engine.mjs";
-import LocationField from "./LocationField";
-import WalkMap, { maps } from "./WalkMaps";
+import LocationField from "./LocationField.jsx";
+import WalkMap, { maps } from "./WalkMaps.jsx";
 import "./route-design.css";
 const now = new Date();
 const blank = (time, meal = mealAt(time)) => ({
@@ -27,7 +29,7 @@ const blank = (time, meal = mealAt(time)) => ({
 });
 const initial = clock(now.getHours() * 60 + now.getMinutes());
 const prompts = [
-  "I need to reach office by 9 PM on Gopalan Global Axis. Find breakfast under ₹200 by car.",
+  "I need to reach office by 9 AM on Goplan Global Axix. Find breakfast under ₹200. by car",
   "Plan a three-stop food walk under ₹500.",
   "Find Kerala meals and coffee on my way to Whitefield.",
 ];
@@ -183,7 +185,7 @@ export default function Planner({ save, active }) {
   }
   function adjust(t) {
     const reroute =
-      t.start !== trip.start ||
+      t.start !== trip.start || t.startId !== trip.startId ||
       t.end !== trip.end ||
       t.endId !== trip.endId ||
       t.mode !== trip.mode;
@@ -261,14 +263,8 @@ export default function Planner({ save, active }) {
         normalized.replace(/[.!?]+$/, "").toLowerCase(),
     );
     const { changes, items } = parseCommand(normalized);
-    if (preset === 0) {
-  Object.assign(changes, {
-    by: changes.by || "21:00",
-    budget: changes.budget || 200,
-    mode: changes.mode || "car",
-    count: 1,
-  });
-}
+    if (preset === 0)
+      Object.assign(changes, { by: "09:00", budget: 200, count: 1 });
     if (preset === 1) Object.assign(changes, { count: 3, budget: 500 });
     if (preset === 2) Object.assign(changes, { end: "Whitefield", count: 2 });
     if (
@@ -279,6 +275,10 @@ export default function Planner({ save, active }) {
       delete changes.mode;
     const t = { ...trip, ...changes };
     delete t.count;
+    if (t.start !== trip.start) {
+      if (trip.startId && /^nagasandra$/i.test(t.start) && /^nagasandra,/i.test(trip.start)) t.start = trip.start;
+      else delete t.startId;
+    }
     if (t.end !== trip.end) delete t.endId;
     if (changes.leave && !changes.by && t.by === t.leave) t.by = "";
     if (
@@ -410,10 +410,12 @@ export default function Planner({ save, active }) {
     }
   }
   async function compute(list, signal, b, config = trip) {
+    const origin = b?.start || await resolveOrigin(config.start, config.startId, maps);
+    signal.throwIfAborted();
     const endpoint = b?.end || (await officePoint(config.end, config.endId));
     signal.throwIfAborted();
     const args = {
-      start: b?.start || resolveArea(config.start),
+      start: origin || resolveArea(config.start),
       end: endpoint || resolveArea(config.end),
       travel_mode: config.mode,
       departure: departure(config.leave).toISOString(),
@@ -421,12 +423,12 @@ export default function Planner({ save, active }) {
     };
     const r = await call("plan", args, signal);
     signal.throwIfAborted();
-    const startName = b?.start.name || r.start.name || config.start;
+    const startName = origin?.name || r.start.name || config.start;
     const endName = endpoint?.name || r.end.name || config.end || startName;
     return {
       ...r,
-      start: { ...r.start, name: startName },
-      end: { ...r.end, name: endName, place_id: endpoint?.place_id },
+      start: { ...r.start, ...origin, name: startName },
+      end: { ...r.end, ...endpoint, name: endName, place_id: endpoint?.place_id || r.end.place_id },
     };
   }
   async function baseline(signal) {
@@ -785,7 +787,7 @@ export default function Planner({ save, active }) {
           <LocationField
             origin
             value={trip.start}
-            update={(v) => setTrip("start", v)}
+            update={(v, id) => adjust({ ...trip, start: v, startId: id })}
           />
           <LocationField
             value={trip.end}
@@ -1234,7 +1236,9 @@ export default function Planner({ save, active }) {
                   </p>
                 )}
                 <div className="wrow">
-                  <button onClick={() => save(places, trip.mode)}>
+                  <p>From · {route.start.name}</p>
+                  <p>Destination · {route.end.name}</p>
+                  <button onClick={() => save(places, trip.mode, route.end, route.start)}>
                     Save stops
                   </button>
                   <button
@@ -1384,7 +1388,7 @@ function resolveArea(value) {
 }
 
 async function officePoint(text, id) {
-  const axis = /\bgopa?lan\s+global\s+axis\b/i.test(text);
+  const axis = hasAxis(text);
   if (
     !id &&
     !axis &&
@@ -1398,22 +1402,16 @@ async function officePoint(text, id) {
     if (id) {
       match = new Place({ id });
       await match.fetchFields({ fields });
-    } else {
-      const query = axis ? "Gopalan Global Axis, Whitefield, Bengaluru" : text;
+      if (axis && !validAxis(match)) match = null;
+    }
+    if (!match) {
+      const query = axis ? officeName : text;
       const { places } = await Place.searchByText({
-        textQuery: query,
-        fields,
-        region: "in",
-        maxResultCount: 5,
+        textQuery: query, fields, region: "in", maxResultCount: 5,
       });
-      const normalize = (v) =>
-        (v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const names = places.filter((p) =>
-        axis
-          ? normalize(p.displayName).includes("gopalanglobalaxis") &&
-            /bengaluru|bangalore|whitefield/i.test(p.formattedAddress || "")
-          : normalize(p.displayName) === normalize(query.split(",")[0]),
-      );
+      const normalize = v => (v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const names = places.filter(p => axis ? validAxis(p) :
+        normalize(p.displayName) === normalize(query.split(",")[0]));
       if (names.length === 1) match = names[0];
     }
     if (!match?.id || !match.location) throw Error();
@@ -1425,7 +1423,7 @@ async function officePoint(text, id) {
       latitude,
       longitude,
       place_id: match.id,
-      name: match.displayName || text,
+      name: axis ? officeName : match.displayName || text,
     };
   } catch {
     throw Error(

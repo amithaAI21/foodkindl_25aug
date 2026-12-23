@@ -261,7 +261,7 @@ export function parseCommand(raw) {
     // Handle Goplan / Gopalan and Axis / Axix
 
     .replace(
-      /\bgopa?lan\s+global\s+axi[sx]\b/gi,
+      /\bgopa?lan\s+gloa?bal\s+axi[sx]\b/gi,
       "Gopalan Global Axis"
     )
 
