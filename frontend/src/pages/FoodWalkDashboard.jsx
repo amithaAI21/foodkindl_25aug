@@ -1,6 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 
 import {
+  Utensils,
   Bookmark,
   MapPin,
   Map as MapIcon,
@@ -9,7 +14,12 @@ import {
   Share2,
 } from "lucide-react";
 
-import { call, errorText, mapsLink } from "./service";
+import {
+  call,
+  errorText,
+  mapsLink,
+} from "./service";
+
 import WalkMap from "./WalkMaps";
 import Planner from "./Planner";
 
@@ -25,9 +35,9 @@ import {
 } from "./Shared";
 
 
-// ============================================================
-// RESTAURANT PREVIEW
-// ============================================================
+/* ============================================================
+   RESTAURANT PREVIEW
+============================================================ */
 
 function Preview({ p, save }) {
   const [details, set] = useState();
@@ -35,10 +45,13 @@ function Preview({ p, save }) {
 
   return (
     <section className="wbox">
+
       <div className="wrow">
+
         <Photo p={p} />
 
         <div className="grow">
+
           <h2>{p.name}</h2>
 
           <p>
@@ -51,8 +64,11 @@ function Preview({ p, save }) {
           </p>
 
           <small>{p.address}</small>
+
         </div>
+
       </div>
+
 
       {/* RESTAURANT DETAILS */}
 
@@ -97,21 +113,17 @@ function Preview({ p, save }) {
           ))}
       </details>
 
+
       {/* RESTAURANT ACTIONS */}
 
       <div className="wrow">
-        <button
-          type="button"
-          onClick={() => save([p])}
-        >
+
+        <button onClick={() => save([p])}>
           <Bookmark />
           Save
         </button>
 
-        <button
-          type="button"
-          onClick={() => share(mapsLink(p))}
-        >
+        <button onClick={() => share(mapsLink(p))}>
           <Share2 />
           Share
         </button>
@@ -131,15 +143,17 @@ function Preview({ p, save }) {
           <Navigation />
           Directions
         </a>
+
       </div>
+
     </section>
   );
 }
 
 
-// ============================================================
-// DEFAULT FILTERS
-// ============================================================
+/* ============================================================
+   DEFAULT RESTAURANT FILTERS
+============================================================ */
 
 const defaults = {
   radius: 3,
@@ -151,27 +165,31 @@ const defaults = {
 };
 
 
-// ============================================================
-// NEAR ME
-// ============================================================
+/* ============================================================
+   NEAR ME
+============================================================ */
 
 function Nearby({ save }) {
   const [location, loc] = useState("");
   const [term, type] = useState("");
+
   const [f, filter] = useState(defaults);
   const [data, result] = useState();
+
   const [msg, warn] = useState("");
   const [busy, loading] = useState(false);
+
   const [sort, order] = useState("Nearest");
   const [page, setPage] = useState(0);
+
   const [id, pick] = useState();
 
   const request = useRef();
 
 
-  // ==========================================================
-  // RESET SEARCH
-  // ==========================================================
+  /* ==========================================================
+     RESET SEARCH
+  ========================================================== */
 
   function reset() {
     request.current?.abort();
@@ -179,25 +197,20 @@ function Nearby({ save }) {
     loading(false);
     result(null);
     warn("");
+
     setPage(0);
     pick(null);
   }
 
 
-  // ==========================================================
-  // CLEANUP API REQUESTS
-  // ==========================================================
-
   useEffect(() => {
-    return () => {
-      request.current?.abort();
-    };
+    return () => request.current?.abort();
   }, []);
 
 
-  // ==========================================================
-  // FIND NEARBY RESTAURANTS
-  // ==========================================================
+  /* ==========================================================
+     FIND NEARBY RESTAURANTS
+  ========================================================== */
 
   async function find(
     q = term,
@@ -207,9 +220,7 @@ function Nearby({ save }) {
     reset();
 
     if (!center.trim()) {
-      return warn(
-        "Use GPS or enter an area and city."
-      );
+      return warn("Use GPS or enter an area and city.");
     }
 
     const c = new AbortController();
@@ -233,9 +244,7 @@ function Nearby({ save }) {
         result(r);
 
         if (r.partial) {
-          warn(
-            "Some matches could not be loaded."
-          );
+          warn("Some matches could not be loaded.");
         }
       }
     } catch (e) {
@@ -250,46 +259,42 @@ function Nearby({ save }) {
   }
 
 
-  // ==========================================================
-  // RESTAURANT FILTERING
-  // ==========================================================
+  /* ==========================================================
+     APPLY RESTAURANT FILTERS
+  ========================================================== */
 
   const rows = (data?.places || []).filter(
     (p) =>
       (!+f.rating || p.rating >= +f.rating) &&
-      (!+f.budget ||
-        (p.cost && p.cost <= +f.budget)) &&
+      (!+f.budget || (p.cost && p.cost <= +f.budget)) &&
       (f.kind === "All" || p.kind === f.kind)
   );
 
 
-  // ==========================================================
-  // SORT RESTAURANTS
-  // ==========================================================
+  /* ==========================================================
+     SORT RESTAURANTS
+  ========================================================== */
 
   if (sort === "Nearest") {
     rows.sort((a, b) => a.km - b.km);
   }
 
   if (sort === "Rating") {
-    rows.sort(
-      (a, b) =>
-        (b.rating ?? 0) - (a.rating ?? 0)
-    );
+    rows.sort((a, b) => b.rating - a.rating);
   }
 
   if (sort === "Price") {
     rows.sort(
       (a, b) =>
-        (a.cost ?? Infinity) -
-        (b.cost ?? Infinity)
+        (a.cost || Infinity) -
+        (b.cost || Infinity)
     );
   }
 
 
-  // ==========================================================
-  // PAGINATION — MAXIMUM 5 RESTAURANTS
-  // ==========================================================
+  /* ==========================================================
+     PAGINATION - MAXIMUM FIVE RESTAURANTS
+  ========================================================== */
 
   const visible = rows.slice(
     page * 5,
@@ -301,9 +306,9 @@ function Nearby({ save }) {
     visible[0];
 
 
-  // ==========================================================
-  // UPDATE FILTERS
-  // ==========================================================
+  /* ==========================================================
+     UPDATE FILTERS
+  ========================================================== */
 
   function update(k, v) {
     const next = {
@@ -324,10 +329,6 @@ function Nearby({ save }) {
   }
 
 
-  // ==========================================================
-  // REUSABLE DROPDOWN
-  // ==========================================================
-
   const control = (k, title, options) => (
     <Select
       title={title}
@@ -338,13 +339,12 @@ function Nearby({ save }) {
   );
 
 
-  // ==========================================================
-  // NEAR ME UI
-  // ==========================================================
-
   return (
     <>
-      {/* SEARCH SECTION */}
+
+      {/* ======================================================
+          SEARCH SECTION
+      ====================================================== */}
 
       <form
         className="wbox"
@@ -353,8 +353,11 @@ function Nearby({ save }) {
           find();
         }}
       >
+
         <div className="wrow">
+
           <h1>Find food nearby</h1>
+
 
           {/* CURRENT LOCATION */}
 
@@ -365,7 +368,8 @@ function Nearby({ save }) {
             }}
           />
 
-          {/* MANUAL LOCATION */}
+
+          {/* LOCATION INPUT */}
 
           <input
             className="grow"
@@ -378,12 +382,13 @@ function Nearby({ save }) {
             }}
           />
 
+
           {/* FOOD CRAVING */}
 
           <input
             className="grow"
             aria-label="Craving"
-            placeholder="What are you craving?"
+            placeholder="Dish or restaurant"
             value={term}
             onChange={(e) => {
               reset();
@@ -391,24 +396,25 @@ function Nearby({ save }) {
             }}
           />
 
+
           {/* SEARCH BUTTON */}
 
           <button
-            type="submit"
             className="wcta"
             disabled={busy}
           >
             <Search />
-
-            {busy ? "Searching…" : "Find food"}
+            Find food
           </button>
+
         </div>
 
 
-        {/* POPULAR CRAVINGS */}
+        {/* POPULAR FOOD OPTIONS */}
 
         <div className="wrow chips">
-          <span>Popular</span>
+
+          Popular{" "}
 
           {[
             "Shawarma",
@@ -429,24 +435,29 @@ function Nearby({ save }) {
               {x}
             </button>
           ))}
+
         </div>
+
       </form>
 
 
-      {/* =====================================================
-          THREE-COLUMN LAYOUT
-      ===================================================== */}
+      {/* ======================================================
+          NEAR ME MAIN LAYOUT
+      ====================================================== */}
 
       <div className="wnear">
 
-        {/* ===================================================
-            LEFT COLUMN — FILTERS
-        =================================================== */}
+
+        {/* ====================================================
+            LEFT SIDE FILTERS
+        ==================================================== */}
 
         <aside className="wbox filters">
+
           <h2>Filters</h2>
 
-          {/* RADIUS */}
+
+          {/* SEARCH RADIUS */}
 
           {control("radius", "Radius", {
             1: "1 km",
@@ -454,6 +465,7 @@ function Nearby({ save }) {
             5: "5 km",
             10: "10 km",
           })}
+
 
           {/* BUDGET */}
 
@@ -466,6 +478,7 @@ function Nearby({ save }) {
             1000: "₹1,000",
           })}
 
+
           {/* FOOD PREFERENCE */}
 
           {control("diet", "Food preference", {
@@ -474,7 +487,8 @@ function Nearby({ save }) {
             "non-veg": "Non-vegetarian",
           })}
 
-          {/* RATING */}
+
+          {/* RESTAURANT RATING */}
 
           {control("rating", "Rating", {
             0: "Any rating",
@@ -482,6 +496,7 @@ function Nearby({ save }) {
             4: "4★ & up",
             4.5: "4.5★ & up",
           })}
+
 
           {/* RESTAURANT TYPE */}
 
@@ -492,6 +507,7 @@ function Nearby({ save }) {
             Bakery: "Bakery",
           })}
 
+
           {/* OPEN NOW */}
 
           <label>
@@ -501,19 +517,16 @@ function Nearby({ save }) {
               onChange={(e) =>
                 update("open", e.target.checked)
               }
-            />
-
+            />{" "}
             Open now
           </label>
+
 
           {/* RESET FILTERS */}
 
           <button
-            type="button"
             onClick={() => {
               filter(defaults);
-              setPage(0);
-              pick(null);
 
               if (data || busy) {
                 find(term, defaults);
@@ -522,18 +535,24 @@ function Nearby({ save }) {
           >
             Reset filters
           </button>
+
         </aside>
 
 
-        {/* ===================================================
-            CENTRE COLUMN — RESTAURANT RESULTS
-        =================================================== */}
+        {/* ====================================================
+            CENTER RESTAURANT RESULTS
+        ==================================================== */}
 
         <section className="wbox">
+
           <div className="wrow">
+
             <h2 className="grow">
               {term || "Food"} nearby
             </h2>
+
+
+            {/* SORT OPTIONS */}
 
             <Select
               title="Sort by"
@@ -550,16 +569,22 @@ function Nearby({ save }) {
                 setPage(0);
               }}
             />
+
           </div>
 
-          {/* SEARCH STATUS */}
+
+          {/* LOADING AND ERROR MESSAGE */}
 
           <p role="status">
             {busy ? "Searching…" : msg}
           </p>
 
+
+          {/* RESTAURANT LIST */}
+
           {data ? (
             <>
+
               <Results
                 rows={rows}
                 focus={focus}
@@ -568,13 +593,14 @@ function Nearby({ save }) {
                 onFocus={(p) => pick(p.id)}
               />
 
-              {/* NO RESULTS */}
+
+              {/* NO MATCHING RESTAURANTS */}
 
               {!rows.length && (
                 <div className="wrow">
+
                   {+f.radius < 10 && (
                     <button
-                      type="button"
                       onClick={() =>
                         update(
                           "radius",
@@ -587,7 +613,6 @@ function Nearby({ save }) {
                   )}
 
                   <button
-                    type="button"
                     onClick={() => {
                       type("");
                       filter(defaults);
@@ -596,25 +621,28 @@ function Nearby({ save }) {
                   >
                     All nearby places
                   </button>
+
                 </div>
               )}
+
             </>
           ) : (
             !busy && (
               <p>
-                Choose your location and search
-                for a dish.
+                Choose your location and search for a dish.
               </p>
             )
           )}
+
         </section>
 
 
-        {/* ===================================================
-            RIGHT COLUMN — MAP AND RESTAURANT PREVIEW
-        =================================================== */}
+        {/* ====================================================
+            RIGHT SIDE GOOGLE MAP
+        ==================================================== */}
 
         <div>
+
           <WalkMap
             center={data?.center}
             places={visible}
@@ -623,6 +651,9 @@ function Nearby({ save }) {
             onPick={(p) => pick(p.id)}
           />
 
+
+          {/* SELECTED RESTAURANT PREVIEW */}
+
           {focus && (
             <Preview
               key={focus.id}
@@ -630,56 +661,50 @@ function Nearby({ save }) {
               save={save}
             />
           )}
+
         </div>
 
       </div>
+
     </>
   );
 }
 
 
-// ============================================================
-// LOCAL STORAGE KEY
-// ============================================================
+/* ============================================================
+   LOCAL STORAGE
+============================================================ */
 
 const storeKey = "foodkindl.walk.ids.v3";
 
 
-// ============================================================
-// MAIN FOOD WALK DASHBOARD
-// ============================================================
+/* ============================================================
+   FOOD WALK DASHBOARD
+============================================================ */
 
 export default function FoodWalkDashboard() {
   const [plan, set] = useState(false);
+
   const [saved, show] = useState(false);
+
   const [status, note] = useState("");
 
   const [list, replace] = useState(() => {
     try {
-      const value = JSON.parse(
-        localStorage.getItem(storeKey)
+      return (
+        JSON.parse(
+          localStorage.getItem(storeKey)
+        ) || []
       );
-
-      return Array.isArray(value)
-        ? value.filter(
-            (entry) =>
-              Array.isArray(entry?.ids) &&
-              entry.ids.length > 0 &&
-              entry.ids.length <= 4 &&
-              entry.ids.every(
-                (id) => typeof id === "string"
-              )
-          )
-        : [];
     } catch {
       return [];
     }
   });
 
 
-  // ==========================================================
-  // SAVE TO LOCAL STORAGE
-  // ==========================================================
+  /* ==========================================================
+     SAVE JOURNEYS ON DEVICE
+  ========================================================== */
 
   function persist(next) {
     try {
@@ -697,16 +722,20 @@ export default function FoodWalkDashboard() {
   }
 
 
-  // ==========================================================
-  // SAVE FOOD JOURNEY
-  // ==========================================================
+  /* ==========================================================
+     SAVE RESTAURANT OR MULTIPLE STOPS
+  ========================================================== */
 
   function save(places, mode = "walking") {
     const ids = places.map((p) => p.id);
 
     persist(
       [
-        { ids, mode },
+        {
+          ids,
+          mode,
+        },
+
         ...list.filter(
           (x) => x.ids.join() !== ids.join()
         ),
@@ -715,18 +744,15 @@ export default function FoodWalkDashboard() {
   }
 
 
-  // ==========================================================
-  // RESTORE SAVED FOOD JOURNEY
-  // ==========================================================
+  /* ==========================================================
+     RESTORE SAVED JOURNEY
+  ========================================================== */
 
   async function restore(x) {
     try {
-      const { places } = await call(
-        "restore",
-        {
-          ids: x.ids,
-        }
-      );
+      const { places } = await call("restore", {
+        ids: x.ids,
+      });
 
       const url =
         places.length === 1
@@ -735,8 +761,7 @@ export default function FoodWalkDashboard() {
             new URLSearchParams({
               api: 1,
 
-              destination:
-                places.at(-1).name,
+              destination: places.at(-1).name,
 
               destination_place_id:
                 places.at(-1).id.slice(7),
@@ -765,239 +790,169 @@ export default function FoodWalkDashboard() {
   }
 
 
-  // ==========================================================
-  // MAIN DASHBOARD UI
-  // ==========================================================
+  /* ==========================================================
+     MAIN DASHBOARD UI
+  ========================================================== */
 
   return (
     <main className="foodwalk3">
+
       <div className="wwrap">
 
-        {/* ===================================================
-            HEADER — EXISTING FOODKINDL LOGO
-        =================================================== */}
 
-        <header
-          className="wrow"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            gap: "8px",
-            paddingBottom: "8px",
-          }}
-        >
+        {/* ====================================================
+            HEADER
+        ==================================================== */}
 
-          {/* FOODKINDL LOGO */}
+        <header className="wrow">
+
+
+          {/* EXISTING FOODKINDL LOGO */}
 
           <a
             href="/"
-            className="brand foodwalk-logo"
-            aria-label="FoodKindl home"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              flex: "1 1 70px",
-              margin: 0,
-              marginRight: "auto",
-              justifyContent: "flex-start",
-              background: "transparent",
-              border: "none",
-              padding: 0,
-              textDecoration: "none",
-            }}
+            className="brand grow"
           >
             <img
-              src="public/images/icon.webp"
+              src="/images/icon.png"
               alt="FoodKindl"
               style={{
-                display: "block",
-                height: "clamp(36px, 5vw, 52px)",
-                width: "auto",
-                maxWidth: "min(100%, 180px)",
+                height: 44,
+                maxWidth: 150,
                 objectFit: "contain",
-                objectPosition: "left center",
               }}
               onError={(e) => {
-                e.currentTarget.hidden = true;
-
-                e.currentTarget.style.display =
-                  "none";
+                e.currentTarget.style.display = "none";
 
                 e.currentTarget.nextElementSibling.hidden =
                   false;
               }}
             />
 
-            {/* FALLBACK IF LOGO IS UNAVAILABLE */}
-
-            <span
-              hidden
-              style={{
-                fontSize:
-                  "clamp(13px, 3vw, 24px)",
-              }}
-            >
+            <span hidden>
+              <Utensils />
               FoodKindl
             </span>
+
           </a>
 
 
           {/* SAVED JOURNEYS */}
 
-          <button
-            type="button"
-            aria-expanded={saved}
-            onClick={() =>
-              show((prev) => !prev)
-            }
-            style={{
-              fontSize:
-                "clamp(13px, 2vw, 16px)",
-              paddingInline: "8px",
-            }}
-          >
-            <Bookmark aria-hidden="true" />
+          <button onClick={() => show(!saved)}>
+            <Bookmark />
             Saved journeys
           </button>
-
-
-          {/* SIGN IN */}
-
-          <a
-            href="/login"
-            style={{
-              fontSize:
-                "clamp(13px, 2vw, 16px)",
-              paddingInline: "8px",
-            }}
-          >
-            Sign in
-          </a>
 
         </header>
 
 
-        {/* ===================================================
+        {/* ====================================================
             STATUS MESSAGE
-        =================================================== */}
+        ==================================================== */}
 
         {status && (
-          <button
-            type="button"
-            onClick={() => note("")}
-          >
+          <button onClick={() => note("")}>
             {status} ×
           </button>
         )}
 
 
-        {/* ===================================================
-            SAVED JOURNEYS PANEL
-        =================================================== */}
+        {/* ====================================================
+            SAVED JOURNEYS LIST
+        ==================================================== */}
 
         {saved && (
           <section className="wbox">
-            <h2>Saved journeys</h2>
 
-            <small>
-              Saved food stops on this device.
-              Private start and end locations
-              are excluded.
-            </small>
-
-            {!list.length && (
-              <p>No saved journeys yet.</p>
-            )}
+            Saved food stops on this device · excludes
+            private start and end locations
 
             {list.map((x, i) => (
               <div
                 className="wrow"
                 key={i}
               >
-                <button
-                  type="button"
-                  onClick={() => restore(x)}
-                >
-                  Open #{i + 1} ·{" "}
-                  {x.ids.length} stop(s) in
-                  Google Maps
+
+                <button onClick={() => restore(x)}>
+                  Open #{i + 1} · {x.ids.length} stop(s)
+                  in Google Maps
                 </button>
 
                 <button
-                  type="button"
                   onClick={() =>
                     persist(
-                      list.filter(
-                        (y) => x !== y
-                      )
+                      list.filter((y) => x !== y)
                     )
                   }
                 >
                   Remove
                 </button>
+
               </div>
             ))}
+
           </section>
         )}
 
 
-        {/* ===================================================
-            FOOD WALK NAVIGATION
-        =================================================== */}
+        {/* ====================================================
+            NAVIGATION TABS
+        ==================================================== */}
 
-        <nav
-          className="wrow"
-          aria-label="Food Walk navigation"
-        >
+        <nav className="wrow">
+
 
           {/* NEAR ME */}
 
           <button
-            type="button"
             aria-pressed={!plan}
             onClick={() => set(false)}
           >
             <MapPin />
-            Near Me
+            Near me
           </button>
 
 
           {/* PLAN A FOOD WALK */}
 
           <button
-            type="button"
             aria-pressed={plan}
             onClick={() => set(true)}
           >
             <MapIcon />
-            Plan a Food Walk
+            Food Trails
           </button>
 
         </nav>
 
 
-        {/* ===================================================
-            NEAR ME PAGE
-        =================================================== */}
+        {/* ====================================================
+            NEAR ME CONTENT
+        ==================================================== */}
 
         <div hidden={plan}>
+
           <Nearby save={save} />
+
         </div>
 
 
-        {/* ===================================================
+        {/* ====================================================
             PLAN A FOOD WALK WITH KINDLI
-        =================================================== */}
+        ==================================================== */}
 
         <div hidden={!plan}>
+
           <Planner
             save={save}
             active={plan}
           />
+
         </div>
 
       </div>
+
     </main>
   );
 }
