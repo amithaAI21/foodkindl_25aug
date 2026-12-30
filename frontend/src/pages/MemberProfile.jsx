@@ -34,60 +34,51 @@ function getErrorMessage(data, fallback = "The request could not be completed.")
   return typeof detail === "string" && detail.trim() ? detail : fallback;
 }
 
-function MemberPhoto({
-  src,
-  name,
-  gallery = false,
-  index = 1,
-}) {
+function PhotoWatermark({ viewerId, compact = false }) {
+  return (
+    <span aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", userSelect: "none", display: "grid", placeItems: "center" }}>
+      <span style={{ display: "grid", gridTemplateColumns: compact ? "1fr" : "repeat(3, 1fr)", gap: compact ? 24 : 60, width: "140%", transform: "rotate(-30deg)", textAlign: "center" }}>
+        {Array.from({ length: compact ? 5 : 21 }, (_, i) => (
+          <span key={i} style={{ color: "rgba(255,255,255,.48)", textShadow: "0 1px 3px rgba(0,0,0,.8)", fontSize: compact ? 10 : 14, fontWeight: 700, whiteSpace: "nowrap" }}>
+            FoodKindl · Private Profile<br />{viewerId != null ? `Viewer #${viewerId}` : "Do not share"}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function MemberPhoto({ src, name, gallery = false, index = 1 }) {
+  const { user } = useAuth();
   const [failed, setFailed] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  const [viewerFailed, setViewerFailed] = useState(false);
+  const dialogRef = useRef(null);
   const triggerRef = useRef(null);
 
   useEffect(() => {
     setFailed(false);
-    setIsOpen(false);
+    setViewerFailed(false);
+    if (dialogRef.current?.open) dialogRef.current.close();
   }, [src]);
 
-  function closePhoto() {
-    setIsOpen(false);
-    triggerRef.current?.focus();
+  function openPhoto(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    setViewerFailed(false);
+    if (dialogRef.current && !dialogRef.current.open) {
+      dialogRef.current.showModal();
+    }
   }
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        closePhoto();
-      }
-    };
-
-    window.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-
-      window.removeEventListener(
-        "keydown",
-        handleEscape
-      );
-    };
-  }, [isOpen]);
+  function closePhoto(event) {
+    event?.preventDefault();
+    event?.stopPropagation();
+    dialogRef.current?.close();
+  }
 
   if (!src || failed) {
     return (
-      <div
-        className={
-          gallery
-            ? "fkm-gallery-placeholder"
-            : "fkm-avatar fkm-avatar-placeholder"
-        }
-      >
+      <div className={gallery ? "fkm-gallery-placeholder" : "fkm-avatar fkm-avatar-placeholder"}>
         <UserRound size={42} />
       </div>
     );
@@ -98,98 +89,71 @@ function MemberPhoto({
       <button
         ref={triggerRef}
         type="button"
-        className={
-          gallery
-            ? "fkm-gallery-photo-button"
-            : "fkm-avatar-link"
-        }
-        onClick={() => setIsOpen(true)}
+        className={gallery ? "fkm-gallery-photo-button" : "fkm-avatar-link"}
+        style={gallery ? { position: "relative", display: "block", width: "100%", padding: 0, border: 0, borderRadius: 14, overflow: "hidden", background: "#241a14", cursor: "zoom-in", WebkitTouchCallout: "none", userSelect: "none", aspectRatio: "1 / 1" } : { position: "relative", overflow: "hidden", borderRadius: "50%", WebkitTouchCallout: "none", userSelect: "none" }}
+        onClick={openPhoto}
+        onContextMenu={event => event.preventDefault()}
+        onDragStart={event => event.preventDefault()}
         aria-label={`View ${name}'s profile photo ${index}`}
       >
         <img
-          className={
-            gallery
-              ? "fkm-gallery-image"
-              : "fkm-avatar"
-          }
+          className={gallery ? "fkm-gallery-image" : "fkm-avatar"}
+          style={gallery ? { display: "block", width: "100%", height: "100%", objectFit: "cover" } : undefined}
           src={src}
           alt={`${name} profile photo ${index}`}
           loading={gallery ? "lazy" : "eager"}
           draggable={false}
           onError={() => setFailed(true)}
         />
-
-        {gallery && (
-          <span className="fkm-gallery-open">
-            <ArrowUpRight size={18} />
-          </span>
-        )}
+        <PhotoWatermark viewerId={user?.id} compact />
+        {gallery && <span className="fkm-gallery-open"><ArrowUpRight size={18} aria-hidden="true" /></span>}
       </button>
 
-      {isOpen &&
-        createPortal(
-          <div
-            className="fkm-fullscreen-viewer"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${name}'s profile photo`}
-            onClick={closePhoto}
-          >
-            {/* PHOTO VIEWER HEADER */}
-
-            <div
-              className="fkm-viewer-header"
-              onClick={(event) =>
-                event.stopPropagation()
-              }
-            >
-              <button
-                type="button"
-                className="fkm-viewer-back"
-                onClick={closePhoto}
-                autoFocus
-              >
-                <ArrowLeft size={19} />
-                Back to profile details
+      {createPortal(
+        <dialog
+          ref={dialogRef}
+          aria-label={`${name}'s profile photo`}
+          onClose={() => triggerRef.current?.focus()}
+          onClick={event => event.stopPropagation()}
+          onContextMenu={event => event.preventDefault()}
+          onDragStart={event => event.preventDefault()}
+          style={{
+            position: "fixed", inset: 0, margin: 0, padding: 0,
+            width: "100%", maxWidth: "none", height: "100dvh",
+            maxHeight: "none", border: 0, borderRadius: 0,
+            background: "#0b0908", color: "#fff", overflow: "hidden",
+            boxSizing: "border-box"
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
+            <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "calc(12px + env(safe-area-inset-top, 0px)) 14px 12px", borderBottom: "1px solid #59402e" }}>
+              <button type="button" autoFocus onClick={closePhoto}
+                style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 14px", background: "#302219", color: "#fff", border: "1px solid #59402e", borderRadius: 10, cursor: "pointer" }}>
+                <ArrowLeft size={18} aria-hidden="true" /> Back to profile details
               </button>
-
-              <button
-                type="button"
-                className="fkm-viewer-close"
-                onClick={closePhoto}
-                aria-label="Close photo"
-              >
-                ×
-              </button>
+              <button type="button" onClick={closePhoto} aria-label="Close photo"
+                style={{ background: "#302219", color: "#fff", border: "1px solid #59402e", borderRadius: 10, fontSize: 24, padding: "4px 12px", cursor: "pointer" }}>×</button>
+            </header>
+            <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 12, overflow: "hidden" }}>
+              {viewerFailed ? (
+                <p role="alert">This photo could not be loaded. Please return to profile details.</p>
+              ) : (
+                <div style={{ position: "relative", display: "grid", placeItems: "center", width: "100%", height: "100%", minHeight: 0, overflow: "hidden", userSelect: "none", WebkitTouchCallout: "none" }}>
+                  <img src={src} alt={`${name} profile photo ${index}`} draggable={false}
+                    onError={() => setViewerFailed(true)}
+                    style={{ display: "block", width: "100%", height: "100%", minHeight: 0, objectFit: "contain", pointerEvents: "none" }} />
+                  <PhotoWatermark viewerId={user?.id} />
+                </div>
+              )}
             </div>
-
-            {/* EXPANDED PROFILE PHOTO */}
-
-            <div className="fkm-viewer-content">
-              <img
-                className="fkm-viewer-image"
-                src={src}
-                alt={`${name} profile photo ${index}`}
-                draggable={false}
-                onClick={(event) =>
-                  event.stopPropagation()
-                }
-                onError={() => {
-                  setFailed(true);
-                  closePhoto();
-                }}
-              />
-            </div>
-
-            {/* MEMBER NAME */}
-
-            <div className="fkm-viewer-caption">
+            <footer style={{ textAlign: "center", padding: "12px 16px calc(12px + env(safe-area-inset-bottom, 0px))" }}>
               <strong>{name}</strong>
-              <span>Profile photo {index}</span>
-            </div>
-          </div>,
-          document.body
-        )}
+              <div style={{ color: "#b6a396", fontSize: 13 }}>Profile photo {index}</div>
+            </footer>
+          </div>
+        </dialog>,
+        document.body
+      )}
     </>
   );
 }
