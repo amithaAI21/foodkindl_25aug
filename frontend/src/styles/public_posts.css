@@ -811,3 +811,39 @@
   outline: 2px solid #ff873e;
   outline-offset: 4px;
 }
+
+/* CLICKABLE MEMBER PROFILE */
+
+.cd-member-avatar-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cd-member-name-link {
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.cd-member-name-link:hover,
+.cd-member-name-link:hover strong {
+  color: #ff9d62;
+  text-decoration: underline;
+}
+
+.cd-member-avatar-link:hover {
+  opacity: 0.85;
+}
+
+.cd-member-name-link:focus-visible,
+.cd-member-avatar-link:focus-visible {
+  outline: 2px solid #ff9d62;
+  outline-offset: 4px;
+}

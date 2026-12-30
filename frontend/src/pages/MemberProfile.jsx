@@ -8,6 +8,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import "../styles/MemberProfile.css";
+import { createPortal } from "react-dom";
 
 const API_BASE = (import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
@@ -33,35 +34,61 @@ function getErrorMessage(data, fallback = "The request could not be completed.")
   return typeof detail === "string" && detail.trim() ? detail : fallback;
 }
 
-function MemberPhoto({ src, name }) {
+function MemberPhoto({
+  src,
+  name,
+  gallery = false,
+  index = 1,
+}) {
   const [failed, setFailed] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     setFailed(false);
     setIsOpen(false);
   }, [src]);
 
+  function closePhoto() {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }
+
   useEffect(() => {
     if (!isOpen) return;
 
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
     const handleEscape = (event) => {
       if (event.key === "Escape") {
-        setIsOpen(false);
+        closePhoto();
       }
     };
 
     window.addEventListener("keydown", handleEscape);
 
     return () => {
-      window.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = previousOverflow;
+
+      window.removeEventListener(
+        "keydown",
+        handleEscape
+      );
     };
   }, [isOpen]);
 
   if (!src || failed) {
     return (
-      <div className="fkm-avatar fkm-avatar-placeholder">
-        {name?.charAt(0)?.toUpperCase() || <UserRound size={42} />}
+      <div
+        className={
+          gallery
+            ? "fkm-gallery-placeholder"
+            : "fkm-avatar fkm-avatar-placeholder"
+        }
+      >
+        <UserRound size={42} />
       </div>
     );
   }
@@ -69,47 +96,100 @@ function MemberPhoto({ src, name }) {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
-        className="fkm-avatar-link"
+        className={
+          gallery
+            ? "fkm-gallery-photo-button"
+            : "fkm-avatar-link"
+        }
         onClick={() => setIsOpen(true)}
-        aria-label={`View ${name}'s profile photo`}
+        aria-label={`View ${name}'s profile photo ${index}`}
       >
         <img
-          className="fkm-avatar"
+          className={
+            gallery
+              ? "fkm-gallery-image"
+              : "fkm-avatar"
+          }
           src={src}
-          alt={name}
+          alt={`${name} profile photo ${index}`}
+          loading={gallery ? "lazy" : "eager"}
           draggable={false}
           onError={() => setFailed(true)}
         />
+
+        {gallery && (
+          <span className="fkm-gallery-open">
+            <ArrowUpRight size={18} />
+          </span>
+        )}
       </button>
 
-      {isOpen && (
-        <div
-          className="fkm-photo-overlay"
-          onClick={() => setIsOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Profile photo"
-        >
-          <button
-            type="button"
-            className="fkm-photo-close"
-            onClick={() => setIsOpen(false)}
-            aria-label="Close photo"
-            autoFocus
+      {isOpen &&
+        createPortal(
+          <div
+            className="fkm-fullscreen-viewer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${name}'s profile photo`}
+            onClick={closePhoto}
           >
-            ×
-          </button>
+            {/* PHOTO VIEWER HEADER */}
 
-          <img
-            className="fkm-photo-expanded"
-            src={src}
-            alt={name}
-            draggable={false}
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      )}
+            <div
+              className="fkm-viewer-header"
+              onClick={(event) =>
+                event.stopPropagation()
+              }
+            >
+              <button
+                type="button"
+                className="fkm-viewer-back"
+                onClick={closePhoto}
+                autoFocus
+              >
+                <ArrowLeft size={19} />
+                Back to profile details
+              </button>
+
+              <button
+                type="button"
+                className="fkm-viewer-close"
+                onClick={closePhoto}
+                aria-label="Close photo"
+              >
+                ×
+              </button>
+            </div>
+
+            {/* EXPANDED PROFILE PHOTO */}
+
+            <div className="fkm-viewer-content">
+              <img
+                className="fkm-viewer-image"
+                src={src}
+                alt={`${name} profile photo ${index}`}
+                draggable={false}
+                onClick={(event) =>
+                  event.stopPropagation()
+                }
+                onError={() => {
+                  setFailed(true);
+                  closePhoto();
+                }}
+              />
+            </div>
+
+            {/* MEMBER NAME */}
+
+            <div className="fkm-viewer-caption">
+              <strong>{name}</strong>
+              <span>Profile photo {index}</span>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }
@@ -380,10 +460,28 @@ export default function MemberProfile() {
                         <p>{visible.bio || "This member has not added a bio yet."}</p>
                       </section>
 
-                      {additionalImages.length > 0 && <section className="fkm-panel" aria-labelledby="fkm-gallery-heading">
-                        <h2 id="fkm-gallery-heading">FoodKindl gallery</h2>
-                        <div className="fkm-gallery">{additionalImages.map((src, index) => <a key={src} href={src} target="_blank" rel="noreferrer noopener" aria-label={`Open photo ${index + 2}`}><img src={src} alt={`${name} profile photo ${index + 2}`} loading="lazy" /><span className="fkm-gallery-open"><ArrowUpRight size={18} aria-hidden="true" /></span></a>)}</div>
-                      </section>}
+                    {additionalImages.length > 0 && (
+                      <section
+                        className="fkm-panel"
+                        aria-labelledby="fkm-gallery-heading"
+                      >
+                        <h2 id="fkm-gallery-heading">
+                          FoodKindl gallery
+                        </h2>
+
+                        <div className="fkm-gallery">
+                          {additionalImages.map((src, index) => (
+                            <MemberPhoto
+                              key={src}
+                              src={src}
+                              name={name}
+                              gallery={true}
+                              index={index + 2}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}    
                     </>
                   )}
                 </div>

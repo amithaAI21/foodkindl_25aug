@@ -206,3 +206,189 @@
     padding: 20px;
   }
 }
+
+/* ==========================================
+   FOODKINDL PROFILE GALLERY
+========================================== */
+
+.fkm-gallery-photo-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #241a14;
+  overflow: hidden;
+  cursor: zoom-in;
+  aspect-ratio: 1 / 1;
+}
+
+.fkm-gallery-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.fkm-gallery-photo-button:hover
+.fkm-gallery-image {
+  transform: scale(1.04);
+}
+
+.fkm-gallery-open {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+}
+
+.fkm-gallery-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  background: #302219;
+  color: #d7a575;
+}
+
+/* ==========================================
+   FULLSCREEN PROFILE PHOTO VIEWER
+========================================== */
+
+.fkm-fullscreen-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  background: #0b0908;
+  color: #ffffff;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.fkm-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  padding-top: calc(
+    18px + env(safe-area-inset-top, 0px)
+  );
+  flex-shrink: 0;
+  border-bottom: 1px solid #33261e;
+}
+
+.fkm-viewer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 18px;
+  background: #2c2018;
+  color: #f5d3b6;
+  border: 1px solid #59402e;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fkm-viewer-back:hover {
+  background: #49301f;
+  color: #ffffff;
+}
+
+.fkm-viewer-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: 1px solid #59402e;
+  border-radius: 50%;
+  background: #241a14;
+  color: #ffffff;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.fkm-viewer-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.fkm-viewer-image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.fkm-viewer-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px;
+  padding-bottom: calc(
+    18px + env(safe-area-inset-bottom, 0px)
+  );
+  flex-shrink: 0;
+}
+
+.fkm-viewer-caption strong {
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.fkm-viewer-caption span {
+  color: #b6a396;
+  font-size: 13px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+  .fkm-viewer-header {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .fkm-viewer-back {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+
+  .fkm-viewer-content {
+    padding: 10px;
+  }
+
+  .fkm-viewer-close {
+    width: 36px;
+    height: 36px;
+  }
+
+  .fkm-viewer-image {
+    border-radius: 8px;
+  }
+}

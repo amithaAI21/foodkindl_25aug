@@ -963,10 +963,21 @@ export default function PublicPosts({
             if (post.itemType === "partner-menu") {
               return <PartnerMenuCard key={post.key} restaurant={post.restaurant} dish={post.dish} />;
             }
+            
             const author = post.author || {};
 
-            const authorName =
-              getAuthorName(author);
+const authorName = getAuthorName(author);
+
+const authorId =
+  author.id ??
+  author.user_id ??
+  post.author_id ??
+  (typeof post.author === "number" ? post.author : null);
+
+const memberProfileUrl =
+  authorId != null && /^\d+$/.test(String(authorId))
+    ? `/connect/member/${authorId}`
+    : null;
 
             const image = getMediaUrl(
               post.image_url || post.image
@@ -985,21 +996,45 @@ export default function PublicPosts({
               >
                 {/* AUTHOR INFORMATION */}
 
-                <div className="cd-feed-author">
-                  <AuthorAvatar author={author} />
+<div className="cd-feed-author">
 
-                  <div className="cd-feed-author-info">
-                    <strong>{authorName}</strong>
+  {memberProfileUrl ? (
+    <Link
+      to={memberProfileUrl}
+      className="cd-member-avatar-link"
+      aria-label={`View ${authorName}'s profile`}
+    >
+      <AuthorAvatar author={author} />
+    </Link>
+  ) : (
+    <AuthorAvatar author={author} />
+  )}
 
-                    <span>
-                      {getPostDate(post.created_at)}
+  <div className="cd-feed-author-info">
 
-                      <Globe2 size={12} />
+    {memberProfileUrl ? (
+      <Link
+        to={memberProfileUrl}
+        className="cd-member-name-link"
+      >
+        <strong>{authorName}</strong>
+      </Link>
+    ) : (
+      <strong>{authorName}</strong>
+    )}
 
-                      Public
-                    </span>
-                  </div>
-                </div>
+    <span>
+      {getPostDate(post.created_at)}
+
+      <Globe2 size={12} />
+
+      Public
+    </span>
+
+  </div>
+
+</div>
+               
 
                 {/* POST LOCATION */}
 
