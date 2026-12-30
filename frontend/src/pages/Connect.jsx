@@ -131,10 +131,24 @@ function getErrorMessage(data) {
 function MemberAvatar({ member }) {
   const photo = getMemberPhoto(member);
   const [failed, setFailed] = useState(false);
-  useEffect(() => { setFailed(false); }, [photo]);
-  return photo && !failed
-    ? <img src={photo} alt={getMemberName(member)} className="fk-avatar" loading="lazy" onError={() => setFailed(true)} />
-    : <span className="fk-avatar fk-avatar-placeholder" aria-hidden="true">{getMemberName(member).charAt(0).toUpperCase()}</span>;
+
+  useEffect(() => {
+    setFailed(false);
+  }, [photo]);
+
+  return (
+    <img
+      src={
+        photo && !failed
+          ? photo
+          : "/images/default-avatar.svg"
+      }
+      alt={getMemberName(member)}
+      className="fk-avatar"
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 export default function Connect({ embedded = false }) {

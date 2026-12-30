@@ -657,3 +657,12 @@
     font-size: 16px !important;
   }
 }
+
+@media (max-width: 768px) {
+  .fk-kindli-widget.fk-kindli-closed {
+    width: 44px;
+    height: 44px;
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}

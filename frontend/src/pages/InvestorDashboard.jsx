@@ -507,7 +507,11 @@ export default function InvestorDashboard() {
                     </strong>
 
                     <small>
-                      {title}
+                      {key === "registered_restaurants"
+                        ? stats[key] === 1
+                          ? "Restaurant partner"
+                          : "Restaurant partners"
+                        : title}
                     </small>
 
                   </div>

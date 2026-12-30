@@ -247,3 +247,11 @@
   color: #fff;
   font-size: 14px;
 }
+
+.fkc-connect img.fk-avatar {
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  background-color: #302219;
+  flex-shrink: 0;
+}

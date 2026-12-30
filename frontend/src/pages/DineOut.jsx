@@ -315,7 +315,7 @@ function DineOutPartnerOffer({ restaurant, showPartner = true }) {
         </span>
       )}
       <span
-        aria-label="5 percent off at FoodKindl Partner restaurants"
+        aria-label="Table reservation available"
         style={{
           display: "inline-block",
           padding: "5px 9px",
@@ -329,7 +329,7 @@ function DineOutPartnerOffer({ restaurant, showPartner = true }) {
           whiteSpace: "nowrap",
         }}
       >
-        Immediate table reservation
+        Table reservation available
       </span>
     </span>
   );
@@ -692,84 +692,533 @@ function RestaurantListingCredit({ restaurant }) {
   );
 }
 
-function RestaurantDetailsSection({ restaurant, onClose, onChoose, onNavigate, searchedFood = "" }) {
+function formatMenuPrice(value) {
+  if (value == null || String(value).trim() === "") {
+    return "";
+  }
+
+  const amount = Number(value);
+
+  if (!Number.isFinite(amount)) {
+    return String(value);
+  }
+
+  return amount.toLocaleString("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+}
+
+function formatRestaurantPhone(value) {
+  const original = String(value || "").trim();
+  const digits = original.replace(/\D/g, "");
+
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+
+  return original;
+}
+
+// function RestaurantDetailsSection({ restaurant, onClose, onChoose, onNavigate, searchedFood = "" }) {
+//   if (!restaurant) return null;
+//   const rawMenu = Array.isArray(restaurant.menu_items) ? restaurant.menu_items : Array.isArray(restaurant.menu) ? restaurant.menu : [];
+//   const menuItems = rawMenu.map((item) => typeof item === "string"
+//     ? { name: item, price: "", description: "" }
+//     : { name: item?.name || item?.title || item?.item_name || "", price: item?.price || item?.price_label || "", description: item?.description || "" }
+//   ).filter((item) => item.name);
+//   const phone = googleField(restaurant, "phone", "phone_number", "nationalPhoneNumber", "internationalPhoneNumber", "national_phone_number", "international_phone_number");
+//   const phoneHref = phone ? `tel:${String(phone).replace(/[^+\d]/g, "")}` : null;
+//   const website = safeWebsiteUrl(googleField(restaurant, "website", "websiteUri", "website_uri", "website_url"));
+//   const address = googleField(restaurant, "address", "formattedAddress", "formatted_address", "location_label");
+//   const mapsUrl = googleField(restaurant, "google_maps_uri", "googleMapsUri", "google_maps_url");
+//   const validMapsUrl = typeof mapsUrl === "string" && /^https?:\/\//i.test(mapsUrl) ? mapsUrl : null;
+//   const cuisine = googleField(restaurant, "cuisine", "primaryTypeDisplayName", "primaryType");
+//   const rating = googleField(restaurant, "rating");
+//   const reviews = googleField(restaurant, "userRatingCount", "review_count", "user_ratings_total");
+//   const readableHours = [
+//     restaurant.currentOpeningHours,
+//     restaurant.current_opening_hours,
+//     restaurant.regularOpeningHours,
+//     restaurant.regular_opening_hours,
+//     restaurant.opening_hours,
+//   ].map(hours => {
+//     const lines = Array.isArray(hours) ? hours
+//       : Array.isArray(hours?.weekdayDescriptions) ? hours.weekdayDescriptions
+//       : Array.isArray(hours?.weekday_descriptions) ? hours.weekday_descriptions
+//       : Array.isArray(hours?.weekday_text) ? hours.weekday_text
+//       : typeof hours === "string"
+//         ? hours.split(/\s*·\s*|\n+|;\s*(?=(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s*:)/i)
+//         : [];
+//     return lines.filter(item => typeof item === "string" && item.trim());
+//   }).find(lines => lines.length) || [];
+//   return (
+//     <section id="fk-restaurant-details" className="fk-restaurant-detail" aria-labelledby="fk-restaurant-detail-title" tabIndex="-1">
+//         <button className="fk-restaurant-detail-close" type="button" onClick={onClose} aria-label="Close restaurant details"><X size={20} /></button>
+//         <div className="fk-restaurant-detail-heading">
+//           <RestaurantImage restaurant={restaurant} />
+//           <div>
+//             <span className="fk-detail-eyebrow">RESTAURANT DETAILS</span>
+//             <h2 id="fk-restaurant-detail-title">{restaurant.name}</h2>
+//             <DineOutPartnerOffer restaurant={restaurant} />
+//             {rating != null && <p className="fk-detail-rating">★ {rating}{reviews ? ` · ${Number(reviews).toLocaleString("en-IN")} ratings` : ""}</p>}
+//             {cuisine && <p className="fk-detail-cuisine">{String(cuisine).replaceAll("_", " ")}</p>}
+//           </div>
+//         </div>
+//         <div className="fk-restaurant-detail-facts">
+//           <div><strong>Address</strong><span>{address || "Address not provided by the listing."}</span></div>
+//           <div><strong>Phone</strong>{phoneHref ? <a href={phoneHref}>{phone}</a> : <span>Phone number not listed.</span>}</div>
+//           <div><strong>Website</strong>{website ? <a href={website} target="_blank" rel="noopener noreferrer">Visit website</a> : <span>Website not listed.</span>}</div>
+//           {validMapsUrl && <div><strong>Google Maps</strong><a href={validMapsUrl} target="_blank" rel="noopener noreferrer">View listing</a></div>}
+//           <div className="fk-detail-hours-row">
+//             <strong>Opening hours</strong>
+//             {readableHours.length ? (
+//               <ul className="fk-detail-hours-list">
+//                 {readableHours.map((line, index) => <li key={index}>{line}</li>)}
+//               </ul>
+//             ) : <span>Opening hours not provided by the listing.</span>}
+//           </div>
+//         </div>
+//         <section className="fk-restaurant-menu-panel" aria-labelledby="fk-restaurant-menu-title">
+//           <h3 id="fk-restaurant-menu-title">Menu</h3>
+//           {menuItems.length > 0 ? (
+//             <ul className="fk-menu-items">{menuItems.map((item, index) => <li key={`${item.name}-${index}`}><span><strong>{item.name}</strong>{item.description && <small>{item.description}</small>}</span>{item.price && <strong className="fk-menu-price">{item.price}</strong>}</li>)}</ul>
+//           ) : <p className="fk-menu-unavailable">This restaurant hasn’t shared menu items with FoodKindl yet.</p>}
+//           {searchedFood && phoneHref && <a className="fk-confirm-food-button" href={phoneHref}><Phone size={16} /> Call to confirm {searchedFood}</a>}
+//           {searchedFood && !phoneHref && <p className="fk-menu-unavailable">No phone number is listed, so availability can’t be confirmed from this page.</p>}
+//         </section>
+//         <RestaurantListingCredit restaurant={restaurant} />
+//         {!hasValidCoordinates(restaurant) && <p className="fk-menu-unavailable">Map location pending. The restaurant can still be contacted directly.</p>}
+//         <div className="fk-restaurant-detail-actions">
+//           <button type="button" className="primary-button" disabled={!hasValidCoordinates(restaurant)} title={!hasValidCoordinates(restaurant) ? "Map location pending" : undefined} onClick={() => onChoose(restaurant)}><CalendarDays size={16} /> Plan a Dine & Connect</button>
+//           <button type="button" className="secondary-button" disabled={!hasValidCoordinates(restaurant)} title={!hasValidCoordinates(restaurant) ? "Map location pending" : undefined} onClick={() => onNavigate(restaurant)}><MapIcon size={16} /> View on map</button>
+//           <button type="button" className="secondary-button" onClick={onClose}>Close</button>
+//         </div>
+//     </section>
+//   );
+// }
+
+function RestaurantDetailsSection({
+  restaurant,
+  onClose,
+  onChoose,
+  onNavigate,
+  searchedFood = "",
+}) {
   if (!restaurant) return null;
-  const rawMenu = Array.isArray(restaurant.menu_items) ? restaurant.menu_items : Array.isArray(restaurant.menu) ? restaurant.menu : [];
-  const menuItems = rawMenu.map((item) => typeof item === "string"
-    ? { name: item, price: "", description: "" }
-    : { name: item?.name || item?.title || item?.item_name || "", price: item?.price || item?.price_label || "", description: item?.description || "" }
-  ).filter((item) => item.name);
-  const phone = googleField(restaurant, "phone", "phone_number", "nationalPhoneNumber", "internationalPhoneNumber", "national_phone_number", "international_phone_number");
-  const phoneHref = phone ? `tel:${String(phone).replace(/[^+\d]/g, "")}` : null;
-  const website = safeWebsiteUrl(googleField(restaurant, "website", "websiteUri", "website_uri", "website_url"));
-  const address = googleField(restaurant, "address", "formattedAddress", "formatted_address", "location_label");
-  const mapsUrl = googleField(restaurant, "google_maps_uri", "googleMapsUri", "google_maps_url");
-  const validMapsUrl = typeof mapsUrl === "string" && /^https?:\/\//i.test(mapsUrl) ? mapsUrl : null;
-  const cuisine = googleField(restaurant, "cuisine", "primaryTypeDisplayName", "primaryType");
-  const rating = googleField(restaurant, "rating");
-  const reviews = googleField(restaurant, "userRatingCount", "review_count", "user_ratings_total");
+
+  const rawMenu = Array.isArray(restaurant.menu_items)
+    ? restaurant.menu_items
+    : Array.isArray(restaurant.menu)
+      ? restaurant.menu
+      : [];
+
+  const menuItems = rawMenu
+    .filter(item => item?.is_available !== false)
+    .map(item =>
+      typeof item === "string"
+        ? {
+            name: item,
+            price: "",
+            description: "",
+          }
+        : {
+            name:
+              item?.name ||
+              item?.title ||
+              item?.item_name ||
+              "",
+
+            price: formatMenuPrice(
+              item?.price ?? item?.price_label
+            ),
+
+            description: String(
+              item?.description || ""
+            ).trim(),
+          }
+    )
+    .filter(item => item.name);
+
+  const phone = googleField(
+    restaurant,
+    "phone",
+    "phone_number",
+    "nationalPhoneNumber",
+    "internationalPhoneNumber",
+    "national_phone_number",
+    "international_phone_number"
+  );
+
+  const phoneHref = phone
+    ? `tel:${String(phone).replace(/[^+\d]/g, "")}`
+    : null;
+
+  const website = safeWebsiteUrl(
+    googleField(
+      restaurant,
+      "website",
+      "websiteUri",
+      "website_uri",
+      "website_url"
+    )
+  );
+
+  /* COMPLETE RESTAURANT ADDRESS */
+
+  const addressParts = [
+    googleField(
+      restaurant,
+      "formattedAddress",
+      "formatted_address",
+      "address",
+      "location_label"
+    ),
+    restaurant.locality,
+    restaurant.city,
+    restaurant.pincode,
+  ];
+
+  const uniqueAddressParts = [];
+
+  addressParts.forEach(value => {
+    const part = String(value || "").trim();
+
+    if (
+      part &&
+      !uniqueAddressParts.some(existing =>
+        existing.toLowerCase().includes(
+          part.toLowerCase()
+        )
+      )
+    ) {
+      uniqueAddressParts.push(part);
+    }
+  });
+
+  const address = uniqueAddressParts.join(", ");
+
+  const mapsUrl = googleField(
+    restaurant,
+    "google_maps_uri",
+    "googleMapsUri",
+    "google_maps_url"
+  );
+
+  const validMapsUrl =
+    typeof mapsUrl === "string" &&
+    /^https?:\/\//i.test(mapsUrl)
+      ? mapsUrl
+      : null;
+
+  const cuisine = googleField(
+    restaurant,
+    "cuisine",
+    "primaryTypeDisplayName",
+    "primaryType"
+  );
+
+  const rating = googleField(
+    restaurant,
+    "rating"
+  );
+
+  const reviews = googleField(
+    restaurant,
+    "userRatingCount",
+    "review_count",
+    "user_ratings_total"
+  );
+
   const readableHours = [
     restaurant.currentOpeningHours,
     restaurant.current_opening_hours,
     restaurant.regularOpeningHours,
     restaurant.regular_opening_hours,
     restaurant.opening_hours,
-  ].map(hours => {
-    const lines = Array.isArray(hours) ? hours
-      : Array.isArray(hours?.weekdayDescriptions) ? hours.weekdayDescriptions
-      : Array.isArray(hours?.weekday_descriptions) ? hours.weekday_descriptions
-      : Array.isArray(hours?.weekday_text) ? hours.weekday_text
-      : typeof hours === "string"
-        ? hours.split(/\s*·\s*|\n+|;\s*(?=(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s*:)/i)
-        : [];
-    return lines.filter(item => typeof item === "string" && item.trim());
-  }).find(lines => lines.length) || [];
+  ]
+    .map(hours => {
+      const lines = Array.isArray(hours)
+        ? hours
+        : Array.isArray(hours?.weekdayDescriptions)
+          ? hours.weekdayDescriptions
+          : Array.isArray(hours?.weekday_descriptions)
+            ? hours.weekday_descriptions
+            : Array.isArray(hours?.weekday_text)
+              ? hours.weekday_text
+              : typeof hours === "string"
+                ? hours.split(
+                    /\s*·\s*|\n+|;\s*(?=(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s*:)/i
+                  )
+                : [];
+
+      return lines.filter(
+        item =>
+          typeof item === "string" &&
+          item.trim()
+      );
+    })
+    .find(lines => lines.length) || [];
+
+  /* PARTNER RESTAURANT OPENING TIMES */
+
+  const openingHours = readableHours.length
+    ? readableHours
+    : restaurant.opening_time &&
+        restaurant.closing_time
+      ? [
+          `${String(restaurant.opening_time).slice(0, 5)} – ${String(
+            restaurant.closing_time
+          ).slice(0, 5)}`,
+        ]
+      : [];
+
+  const mapped = hasValidCoordinates(restaurant);
+
+  const acceptsBooking =
+    isRegisteredPartner(restaurant) &&
+    restaurant.accepts_foodkindl_booking === true;
+
   return (
-    <section id="fk-restaurant-details" className="fk-restaurant-detail" aria-labelledby="fk-restaurant-detail-title" tabIndex="-1">
-        <button className="fk-restaurant-detail-close" type="button" onClick={onClose} aria-label="Close restaurant details"><X size={20} /></button>
-        <div className="fk-restaurant-detail-heading">
-          <RestaurantImage restaurant={restaurant} />
+    <section
+      id="fk-restaurant-details"
+      className="fk-restaurant-detail"
+      aria-labelledby="fk-restaurant-detail-title"
+      tabIndex={-1}
+    >
+      {/* CLOSE BUTTON */}
+
+      <button
+        className="fk-restaurant-detail-close"
+        type="button"
+        onClick={onClose}
+        aria-label="Close restaurant details"
+      >
+        <X size={20} />
+      </button>
+
+      {/* RESTAURANT HEADER */}
+
+      <div className="fk-restaurant-detail-heading">
+
+        <RestaurantImage restaurant={restaurant} />
+
+        <div>
+          <span className="fk-detail-eyebrow">
+            RESTAURANT DETAILS
+          </span>
+
+          <h2 id="fk-restaurant-detail-title">
+            {restaurant.name}
+          </h2>
+
+          <DineOutPartnerOffer
+            restaurant={restaurant}
+          />
+
+          {rating != null && Number(rating) > 0 && (
+            <p className="fk-detail-rating">
+              ★ {rating}
+
+              {reviews
+                ? ` · ${Number(reviews).toLocaleString(
+                    "en-IN"
+                  )} ratings`
+                : ""}
+            </p>
+          )}
+
+          {cuisine && (
+            <p className="fk-detail-cuisine">
+              {cuisineLabel(
+                String(cuisine).replaceAll("_", " ")
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* RESTAURANT INFORMATION */}
+
+      <div className="fk-restaurant-detail-facts">
+
+        {address && (
           <div>
-            <span className="fk-detail-eyebrow">RESTAURANT DETAILS</span>
-            <h2 id="fk-restaurant-detail-title">{restaurant.name}</h2>
-            <DineOutPartnerOffer restaurant={restaurant} />
-            {rating != null && <p className="fk-detail-rating">★ {rating}{reviews ? ` · ${Number(reviews).toLocaleString("en-IN")} ratings` : ""}</p>}
-            {cuisine && <p className="fk-detail-cuisine">{String(cuisine).replaceAll("_", " ")}</p>}
+            <strong>Address</strong>
+            <span>{address}</span>
           </div>
-        </div>
-        <div className="fk-restaurant-detail-facts">
-          <div><strong>Address</strong><span>{address || "Address not provided by the listing."}</span></div>
-          <div><strong>Phone</strong>{phoneHref ? <a href={phoneHref}>{phone}</a> : <span>Phone number not listed.</span>}</div>
-          <div><strong>Website</strong>{website ? <a href={website} target="_blank" rel="noopener noreferrer">Visit website</a> : <span>Website not listed.</span>}</div>
-          {validMapsUrl && <div><strong>Google Maps</strong><a href={validMapsUrl} target="_blank" rel="noopener noreferrer">View listing</a></div>}
+        )}
+
+        {phoneHref && (
+          <div>
+            <strong>Phone</strong>
+
+            <a href={phoneHref}>
+              {formatRestaurantPhone(phone)}
+            </a>
+          </div>
+        )}
+
+        {website && (
+          <div>
+            <strong>Website</strong>
+
+            <a
+              href={website}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit website
+            </a>
+          </div>
+        )}
+
+        {validMapsUrl && (
+          <div>
+            <strong>Google Maps</strong>
+
+            <a
+              href={validMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View listing
+            </a>
+          </div>
+        )}
+
+        {openingHours.length > 0 && (
           <div className="fk-detail-hours-row">
+
             <strong>Opening hours</strong>
-            {readableHours.length ? (
-              <ul className="fk-detail-hours-list">
-                {readableHours.map((line, index) => <li key={index}>{line}</li>)}
-              </ul>
-            ) : <span>Opening hours not provided by the listing.</span>}
+
+            <ul className="fk-detail-hours-list">
+              {openingHours.map((line, index) => (
+                <li key={index}>{line}</li>
+              ))}
+            </ul>
+
           </div>
-        </div>
-        <section className="fk-restaurant-menu-panel" aria-labelledby="fk-restaurant-menu-title">
-          <h3 id="fk-restaurant-menu-title">Menu</h3>
-          {menuItems.length > 0 ? (
-            <ul className="fk-menu-items">{menuItems.map((item, index) => <li key={`${item.name}-${index}`}><span><strong>{item.name}</strong>{item.description && <small>{item.description}</small>}</span>{item.price && <strong className="fk-menu-price">{item.price}</strong>}</li>)}</ul>
-          ) : <p className="fk-menu-unavailable">This restaurant hasn’t shared menu items with FoodKindl yet.</p>}
-          {searchedFood && phoneHref && <a className="fk-confirm-food-button" href={phoneHref}><Phone size={16} /> Call to confirm {searchedFood}</a>}
-          {searchedFood && !phoneHref && <p className="fk-menu-unavailable">No phone number is listed, so availability can’t be confirmed from this page.</p>}
-        </section>
-        <RestaurantListingCredit restaurant={restaurant} />
-        {!hasValidCoordinates(restaurant) && <p className="fk-menu-unavailable">Map location pending. The restaurant can still be contacted directly.</p>}
-        <div className="fk-restaurant-detail-actions">
-          <button type="button" className="primary-button" disabled={!hasValidCoordinates(restaurant)} title={!hasValidCoordinates(restaurant) ? "Map location pending" : undefined} onClick={() => onChoose(restaurant)}><CalendarDays size={16} /> Plan a Dine & Connect</button>
-          <button type="button" className="secondary-button" disabled={!hasValidCoordinates(restaurant)} title={!hasValidCoordinates(restaurant) ? "Map location pending" : undefined} onClick={() => onNavigate(restaurant)}><MapIcon size={16} /> View on map</button>
-          <button type="button" className="secondary-button" onClick={onClose}>Close</button>
-        </div>
+        )}
+      </div>
+
+      {/* RESTAURANT MENU */}
+
+      <section
+        className="fk-restaurant-menu-panel"
+        aria-labelledby="fk-restaurant-menu-title"
+      >
+        <h3 id="fk-restaurant-menu-title">
+          Menu
+        </h3>
+
+        {menuItems.length > 0 ? (
+          <ul className="fk-menu-items">
+
+            {menuItems.map((item, index) => (
+              <li key={`${item.name}-${index}`}>
+
+                <span>
+                  <strong>{item.name}</strong>
+
+                  {item.description && (
+                    <small>
+                      {item.description}
+                    </small>
+                  )}
+                </span>
+
+                {item.price !== "" && (
+                  <strong className="fk-menu-price">
+                    {item.price}
+                  </strong>
+                )}
+
+              </li>
+            ))}
+
+          </ul>
+        ) : (
+          <p className="fk-menu-unavailable">
+            This restaurant hasn’t shared menu
+            items with FoodKindl yet.
+          </p>
+        )}
+
+        {searchedFood && phoneHref && (
+          <a
+            className="fk-confirm-food-button"
+            href={phoneHref}
+          >
+            <Phone size={16} />
+            Call to confirm {searchedFood}
+          </a>
+        )}
+
+        {searchedFood && !phoneHref && (
+          <p className="fk-menu-unavailable">
+            Contact details are unavailable.
+          </p>
+        )}
+
+      </section>
+
+      <RestaurantListingCredit
+        restaurant={restaurant}
+      />
+
+      {!mapped && (
+        <p className="fk-menu-unavailable">
+          Map location pending.
+        </p>
+      )}
+
+      {/* RESERVATION INFORMATION */}
+
+      {acceptsBooking && (
+        <p className="fk-reservation-note">
+          Plan your dining experience first.
+          Table reservations are subject to
+          restaurant confirmation.
+        </p>
+      )}
+
+      {/* ACTION BUTTONS */}
+
+      <div className="fk-restaurant-detail-actions">
+
+        <button
+          type="button"
+          className="primary-button"
+          disabled={!mapped}
+          title={!mapped ? "Map location pending" : undefined}
+          onClick={() => onChoose(restaurant)}
+        >
+          <CalendarDays size={16} />
+          Plan a Dine &amp; Connect
+        </button>
+
+        <button
+          type="button"
+          className="secondary-button"
+          disabled={!mapped}
+          title={!mapped ? "Map location pending" : undefined}
+          onClick={() => onNavigate(restaurant)}
+        >
+          <MapIcon size={16} />
+          View on map
+        </button>
+
+      </div>
     </section>
   );
 }
-
 /* ============================================================
 
    DINE OUT PAGE

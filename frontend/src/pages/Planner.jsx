@@ -44,7 +44,7 @@ const blank = (time, meal = mealAt(time)) => ({
 });
 const initial = clock(now.getHours() * 60 + now.getMinutes());
 const prompts = [
-  "I need to reach office by 9 AM on TVS Electronic City. Find breakfast under ₹200. by car",
+  "Near TVS Electronic City. Find breakfast under ₹200 by car.",
   "Plan a three-stop food walk under ₹500.",
   "Find Kerala meals and coffee on my way to Whitefield.",
 ];
@@ -930,14 +930,13 @@ export default function Planner({ save, active }) {
           <Select
             title="Minimum rating"
             options={{
-              0: "Any",
-              3: "3+",
-              3.5: "3.5+",
-              4: "4+",
-              4.5: "4.5+",
-              ...(trip.rating ? { [trip.rating]: trip.rating + "+" } : {}),
+              "0.0": "Any",
+              "3.0": "3+",
+              "3.5": "3.5+",
+              "4.0": "4+",
+              "4.5": "4.5+",
             }}
-            value={trip.rating}
+            value={Number(trip.rating || 0).toFixed(1)}
             onChange={(v) => setTrip("rating", Number(v))}
           />
           <Select

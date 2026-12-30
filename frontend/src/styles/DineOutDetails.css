@@ -319,3 +319,63 @@
   #fk-dineout-results .restaurant-card.fk-dine-result-card { grid-template-columns:78px minmax(0,1fr) !important; gap:9px !important; padding:9px !important; }
   #fk-dineout-results .fk-dine-result-card > .restaurant-image { height:94px !important; max-height:94px !important; }
 }
+
+
+/* RESTAURANT DETAILS POLISH */
+
+#fk-restaurant-details {
+  border: none !important;
+  box-shadow: none;
+  min-height: 0;
+  height: auto;
+  margin-bottom: 0;
+}
+
+#fk-restaurant-details:focus {
+  outline: none;
+}
+
+.fk-detail-cuisine {
+  text-transform: capitalize;
+}
+
+.fk-menu-price {
+  color: #ff9d62;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fk-reservation-note {
+  color: #b9aa9c;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 16px 0 10px;
+}
+
+.fk-restaurant-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+dialog:has(#fk-restaurant-details) {
+  border: none;
+  padding: 0;
+  height: auto;
+  max-height: 90dvh;
+  border-radius: 20px;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .fk-restaurant-detail-actions {
+    flex-direction: column;
+  }
+
+  .fk-restaurant-detail-actions button {
+    width: 100%;
+  }
+}

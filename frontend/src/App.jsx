@@ -24,6 +24,8 @@ import NotFound from "./pages/NotFound";
 import { BookingNotificationsProvider } from "./context/BookingNotifications";
 import InstallAppBanner from "./components/InstallAppBanner";
 import ContentProtection from "./components/ContentProtection";
+import PageTitle from "./components/PageTitle";
+
 // ============================================================
 // LOGGED-IN APP PAGES
 // ============================================================
@@ -426,7 +428,7 @@ export default function App() {
     >
 
       <ContentProtection />
-      
+      <PageTitle />
       <ScrollToTop />
       <CanonicalUrl />
       <ThemeController />
@@ -449,7 +451,22 @@ export default function App() {
       {/* =====================================================
           ROUTES
       ===================================================== */}
-      <Suspense fallback={<span role="status">Loading…</span>}>
+      <Suspense
+  fallback={
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "#0b0908",
+        color: "#ffffff",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      Loading…
+    </div>
+  }
+>
         <Routes>
           {/* ===============================================
               PUBLIC WEBSITE

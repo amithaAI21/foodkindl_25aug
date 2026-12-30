@@ -406,6 +406,10 @@ const LANDING_STYLES = `
 
 @media (max-width: 768px) {
 
+  .fk-landing {
+    padding-bottom: 80px;
+  }
+
   .fk-landing .fk-experience-grid {
     grid-template-columns: 1fr;
   }
@@ -943,7 +947,11 @@ export default function LandingPage() {
                       >
                         <img
                           src={image}
-                          alt=""
+                          alt={
+                            kind === "connect"
+                              ? "People cooking together"
+                              : "Friends dining out together"
+                          }
                           width={824}
                           height={676}
                           loading="eager"
@@ -1062,13 +1070,13 @@ export default function LandingPage() {
 
             <p>
               FoodKindl is a purpose-driven technology platform that transforms everyday food
-              experiences into oppurtunity for meaningful human connection.
+              experiences into opportunity for meaningful human connection.
             </p>
 
             <p>
               Through shared cooking, dining experiences, intelligent food discovery and AI-powered
               tools, we aim to reduce social isolation, connect generations and strengthen local food
-              economies
+              economies.
             </p>
 
             <ul className="fk-vision-values" aria-label="Our core values">
